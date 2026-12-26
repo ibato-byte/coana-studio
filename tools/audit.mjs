@@ -20,8 +20,10 @@ const FREEZE = `
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const ng = [];
 const all = [];
-for (const w of widths) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, hasTouch: w < 1000, deviceScaleFactor: 1 });
+// 幅ごとに高さ 900、PC の幅はさらに低い画面（高さ 620）でも見る（ヒーローの札と文字の重なりは高さで変わる）
+const sizes = widths.flatMap((w) => (w >= 1024 ? [[w, 900], [w, 620]] : [[w, 900]]));
+for (const [w, h] of sizes) {
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
   for (const p of only) {
     await page.goto(BASE + p, { waitUntil: "load" });
@@ -94,19 +96,19 @@ for (const w of widths) {
       return out;
     }, w < 1000);
     const dedupe = (arr) => [...new Set(arr)];
-    for (const o of dedupe(r.overlap)) ng.push(`${p} @${w}: 文字が重なる ${o}`);
-    for (const o of dedupe(r.onTile)) ng.push(`${p} @${w}: ${o}`);
-    for (const o of dedupe(r.tap)) ng.push(`${p} @${w}: 押しにくい ${o}`);
-    for (const o of dedupe(r.longLine)) ng.push(`${p} @${w}: 1行が長い ${o}`);
-    for (const o of dedupe(r.offscreen)) ng.push(`${p} @${w}: 画面の外 ${o}`);
-    for (const o of dedupe(r.anchors)) ng.push(`${p} @${w}: 行き先のないアンカー ${o}`);
+    for (const o of dedupe(r.overlap)) ng.push(`${p} @${w}×${h}: 文字が重なる ${o}`);
+    for (const o of dedupe(r.onTile)) ng.push(`${p} @${w}×${h}: ${o}`);
+    for (const o of dedupe(r.tap)) ng.push(`${p} @${w}×${h}: 押しにくい ${o}`);
+    for (const o of dedupe(r.longLine)) ng.push(`${p} @${w}×${h}: 1行が長い ${o}`);
+    for (const o of dedupe(r.offscreen)) ng.push(`${p} @${w}×${h}: 画面の外 ${o}`);
+    for (const o of dedupe(r.anchors)) ng.push(`${p} @${w}×${h}: 行き先のないアンカー ${o}`);
     all.push({ page: p, width: w, ...r });
   }
   await ctx.close();
-  process.stdout.write(`… ${w}px 済み\n`);
+  process.stdout.write(`… ${w}×${h} 済み\n`);
 }
 await browser.close();
 if (process.env.JSON) writeFileSync(ROOT + "docs/audit-last.json", JSON.stringify(all, null, 1));
 const uniq = [...new Set(ng)];
 if (uniq.length) { console.log("NG " + uniq.length + "\n" + uniq.join("\n")); process.exit(1); }
-console.log(`audit: NG なし（${only.length} ページ × ${widths.length} 幅）`);
+console.log(`audit: NG なし（${only.length} ページ × ${sizes.length} 画面）`);
