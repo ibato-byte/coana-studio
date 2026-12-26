@@ -182,8 +182,16 @@ const secHead = (title, lead = "", tag = "h2", label = "") => `
   ${lead ? `<p>${esc(lead)}</p>` : ""}
 </div>`;
 
-const workCard = (w, { h = "h3", cls = "" } = {}) => {
-  const img = w.vertical
+// 作品ページの「結果」：「何が　前 → 後」の形なら、数字を大きく、後の値にしるしを付ける（結果がいちばん目に入るように）
+const resultHtml = (t) => {
+  const m = /^(.*?)\s+(\S+)\s*→\s*(\S+)$/.exec(String(t));
+  return m ? `<span class="res-what">${esc(m[1])}</span><span class="res-num"><span>${esc(m[2])}</span><span class="res-arrow" aria-hidden="true">→</span><span class="visually-hidden">から</span><b>${esc(m[3])}</b></span>` : esc(t);
+};
+// tall：縦長の枠（トップの「つくったもの」の中央）では、横長の画面を切らずに、スマホの画面を上から見せる
+const workCard = (w, { h = "h3", cls = "", tall = false } = {}) => {
+  const img = tall && w.image_sp && !w.vertical
+    ? `<div class="frame"><img src="${w.image_sp}" alt="${esc(w.alt)}" class="from-top" loading="lazy" width="600" height="1300" decoding="async"></div>`
+    : w.vertical
     ? `<div class="frame frame-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></div>`
     : `<div class="frame"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 92vw, (max-width: 1000px) 60vw, 40vw")} alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></div>`;
   return `
@@ -293,7 +301,7 @@ ${header(path)}
 <main id="main" data-theme="light">
 ${realSizes(noWidow(phrase(body)))}
 </main>
-${noWidow(phrase(cta()))}
+${path === "/contact/" ? "" : noWidow(phrase(cta())) /* お問い合わせのページでは、フォームのすぐ下に「お問い合わせフォーム」への帯を出さない */}
 ${footer()}
 <script src="/assets/main.js?v=${VER}" defer></script>
 ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` : ""}
@@ -334,7 +342,7 @@ const home = () => `
   <div class="wrap">
     <div class="collage">
       <div class="ttl"><h2 class="big split">つくったもの</h2></div>
-      ${homeWorks.map((w, i) => workCard(w, { cls: "w" + (i + 1) })).join("")}
+      ${homeWorks.map((w, i) => workCard(w, { cls: "w" + (i + 1), tall: i === 2 })).join("")}
     </div>
     <div class="more-bar">
       <div class="blob" aria-hidden="true"></div>
@@ -410,7 +418,7 @@ const workPage = (w) => {
       </section>
       ${w.result || (w.specs || []).length ? `<aside class="facts">
         <dl>
-          ${w.result ? `<dt>結果</dt><dd>${esc(w.result)}</dd>` : ""}
+          ${w.result ? `<dt>結果</dt><dd class="result">${resultHtml(w.result)}</dd>` : ""}
           ${(w.specs || []).map((sp) => `<dt>${esc(sp.label)}</dt><dd>${dots(sp.value)}</dd>`).join("")}
         </dl>
       </aside>` : "" /* 担当範囲は上の仕様の表にあるので、ここではくり返さない */}
@@ -501,7 +509,15 @@ const aboutPage = () => `
       <a class="link" href="${site.operator.company_page}">運営会社の会社概要 ${icon.ext}</a>
     </div>
   </div>
-</section>`;
+</section>
+<section class="sec about-works" data-theme="light">
+  <div class="wrap">
+    ${secHead(site.about.works_title, site.about.works_lead)}
+    <div class="grid2">${(site.about.works || []).map((k) => workBy[k]).filter(Boolean).map((w) => workCard(w)).join("")}</div>
+    <p class="about-more"><a class="link" href="/works/">つくったものをすべて見る ${icon.arrow}</a></p>
+  </div>
+</section>
+${flow()}`;
 
 const contactPage = () => `
 <section class="sec sec-top">

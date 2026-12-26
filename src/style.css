@@ -766,3 +766,26 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 @media (forced-colors:active){.tile,.frame,.f input,.f select,.f textarea,.btn{border:1px solid CanvasText}.hero-wall{-webkit-mask-image:none;mask-image:none}}
 /* P-17 作品一覧：最後の1つだけが半分の幅で残るとき、その1つを横いっぱいに（右が空かない） */
 @media (min-width:761px){.grid2>.card:last-child:nth-child(odd){grid-column:1/-1}.grid2>.card:last-child:nth-child(odd) .frame{aspect-ratio:21/9}}
+
+/* ── 9回目の作り込み（2026-12-27）。記録は docs/polish-8.md の Q の項 ── */
+/* Q-01 トップ「つくったもの」の中央（縦長の枠）：横長の画面を左右で切らず、スマホの画面を上から見せる（見出しの字が欠けていた） */
+.frame img.from-top{object-fit:cover;object-position:50% 0}
+/* Q-02 正方形の枠に入る業務システムの画面：左上（画面の名前と最初の列）から見せる */
+.collage .w5 .frame img{object-position:0 0}
+/* Q-03 作品ページの「結果」：前の値は小さく、後の値を表示書体でいちばん大きく（黄色のしるしの上に）。1行に並べて折れていたのを、2段に組む */
+.facts dd.result{display:grid;gap:4px}
+.res-what{font-size:14px;color:var(--sub);font-weight:700}
+.res-num{display:grid;justify-items:start;gap:2px;font-variant-numeric:tabular-nums}
+.res-num>span:first-child{font-size:17px;font-weight:700;color:var(--sub)}
+.res-arrow{display:none}
+.res-num>span:first-child::after{content:" →";font-weight:500}
+.res-num b{font-family:var(--disp);font-weight:400;font-size:clamp(40px,3.6vw,56px);line-height:1.15;color:var(--ink);padding:0 .12em;margin-left:-.06em;background:linear-gradient(var(--sun),var(--sun)) left bottom/100% 42% no-repeat}
+/* Q-04 スタジオについて：文と表だけだったページに、作品2つ（見せるもの・支えるもの）と進め方を足す */
+.about-works{padding-top:0}
+.about-more{margin:28px 0 0}
+/* Q-05 お問い合わせ：フォームの下に同じ行き先の帯を出さない（フッターとの間に罫線だけ） */
+/* Q-06 固定ヘッダー：紺・黄色の章の上では地が透けて、下を通る見出しがロゴに重なって見えていた → 透けない地に */
+.hd.hd-dark{--hd-bg:#0d2338}
+.hd.hd-sun{--hd-bg:#fcbb38}
+/* Q-07 横いっぱいの最後の1枚：説明の1行が長くなりすぎていた（audit の「1行が長い」）→ 44字までで折る */
+@media (min-width:761px){.grid2>.card:last-child:nth-child(odd)>p{max-width:44em}}
