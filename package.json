@@ -7,7 +7,9 @@
   "scripts": {
     "build": "vite build -c demo/vite.config.mjs && node build.mjs && node tools/check.mjs",
     "build:site": "node build.mjs && node tools/check.mjs",
-    "preview": "node tools/serve.mjs"
+    "preview": "node tools/serve.mjs",
+    "qa": "node tools/responsive.mjs && node tools/contrast.mjs",
+    "og": "node tools/og/render.mjs"
   },
   "engines": {
     "node": ">=18"
@@ -18,6 +20,7 @@
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
     "@types/react": "^19.1.0",
-    "@types/react-dom": "^19.1.0"
+    "@types/react-dom": "^19.1.0",
+    "playwright-core": "^1.49.0"
   }
 }

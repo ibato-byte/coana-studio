@@ -2,21 +2,28 @@
 (function () {
   "use strict";
 
-  // スマホのメニュー
+  // 全画面のメニュー（黄色の面）
   var btn = document.querySelector(".menu-btn");
-  var nav = document.getElementById("nav");
-  if (btn && nav) {
-    btn.addEventListener("click", function () {
-      var open = nav.classList.toggle("is-open");
+  var menu = document.getElementById("menu");
+  if (btn && menu) {
+    var closeBtn = menu.querySelector(".menu-close");
+    function setMenu(open) {
+      menu.hidden = !open;
+      menu.classList.toggle("is-open", open);
+      document.body.classList.toggle("menu-open", open);
       btn.setAttribute("aria-expanded", open ? "true" : "false");
-    });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && nav.classList.contains("is-open")) { nav.classList.remove("is-open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); } });
+      if (open) { (menu.querySelector(".menu-list a") || closeBtn).focus(); } else { btn.focus(); }
+    }
+    btn.addEventListener("click", function () { setMenu(true); });
+    closeBtn.addEventListener("click", function () { setMenu(false); });
+    menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
+    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
   }
 
   // 画面に入ったら少し浮かぶ（カードと章の見出しだけ。動きを減らす設定では何もしない）
   var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (!reduce && "IntersectionObserver" in window) {
-    var targets = document.querySelectorAll(".card, .svc, .pt, .steps li, .plan");
+    var targets = document.querySelectorAll(".card, .svc-row, .pt, .steps li, .plan");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });

@@ -1,6 +1,13 @@
 # 引き継ぎメモ（HANDOFF）
 
-最終更新：2026-12-26（初版）
+最終更新：2026-12-26（3回目）
+
+## 2026-12-26（3回目）rovebeyond.com をモデルにしたデザインへ作り直し
+- オーナー指示「COANA STUDIO は https://www.rovebeyond.com/ をモデルにしたオマージュデザインに。いまは AI すぎる」「Google ドライブのロゴなど必要な情報を使ってよい」「最終完成版に近いように、ファビコンなど細かい部分ももれなく作り込み、最終チェックも、全てのレスポンシブでも」。
+- 変えたもの：`src/style.css` を全面に書き直し（クリーム地・Dela Gothic One・黄色の面・曲線・角丸の枠・丸いボタン）、`build.mjs` の部品（ヘッダー＋全画面メニュー・ヒーロー・作品の非対称な並び・考え方・できること（sticky）・進め方・相談の帯・フッター・各下層ページ）、`src/main.js`（全画面メニュー）。文言は `site.json` に `hero.title_mark`・`hero.sticker`・`works_more`・`manifesto`・`cta.title_mark` を追加。
+- 素材：ロゴの印 `public/images/brand/mark.svg`（ドライブ「ロゴ（20261202）」のカラー SVG から）、キャラクター `public/images/chars/`（renjill-site の `img/char/` から mochi／yuzu／kuri の happy・open・puff）。favicon.svg・apple-touch-icon.png・icon-192/512.png・og-image.jpg は `tools/og/render.mjs` で作り直した。
+- 検査：`npm run build` OK、`tools/responsive.mjs` 21 ページ × 12 幅 NG なし、`tools/contrast.mjs` NG なし（LINE のボタンは緑の字だと 2.2:1 なので、紺の字＋緑の丸＋緑の枠に）。メニューの開閉（フォーカス移動・Esc）を PC・スマホで確認。
+- 残り：本番（Cloudflare Pages）で Google Fonts の Dela Gothic One が読めているかを公開後に目で確認。コーポレート側の2回目の整理（経理・バックオフィス専門）は coana-website の `claude/backoffice-focus`。
 
 ## 2026-12-26（2回目）システム開発と開発事例を STUDIO へ
 - オーナー決定：コーポレートは経理・バックオフィス専門に。自動化・システム開発／生成AIの業務組み込み（LP の内容・料金）と、開発事例3つ（顧客管理・自動化の管理・AIチャット）を STUDIO へ移した。サービスは6つ（web・system・ai・sns・video・game）、作品は9つ。

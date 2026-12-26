@@ -6,8 +6,9 @@ COANA TOKYO合同会社のデザイン・コンテンツ制作ブランド「COA
 - coana.co.jp ＝ 経理・バックオフィスの専門会社（経理代行・バックオフィス代行・クラウド会計導入・業務改善・IT化支援・創業支援）。「COANA」検索で一番上に出す本体。
 - studio.coana.co.jp ＝ LP・Webサイト制作／業務システム開発・自動化／生成AIの業務組み込み／SNS運用代行／動画・アニメ制作／ゲーム・キャラクター制作と、そのポートフォリオ（2026-12-26 の2回目の決定で、システム開発と開発事例＝顧客管理・自動化の管理・AIチャットもこちらへ。コーポレートは経理・バックオフィス専門に）。
 - コーポレートから STUDIO へのリンクはフッター1行と会社概要の1行だけ。STUDIO からコーポレートへは「運営：COANA TOKYO合同会社」。
-- ブランド色：コーポレートは水色、STUDIO は黄色（#ffd85a）。**黄色は「しるし」だけ**（ロゴの印・相談のボタン・札）。大きな面には使わない。紺・文字色・線の色はコーポレートと同じ値（`src/style.css` の `:root`）。
-- 書体：見出しは明朝（Shippori Mincho）、本文は Noto Sans JP。英字用の書体・等幅は使わない。
+- **デザイン（2026-12-26 3回目のオーナー指示「rovebeyond.com をモデルにしたオマージュに。いまは AI すぎる」）**：手本は https://www.rovebeyond.com/ 。①クリーム色の地（`--cream` #fffbea）に、太い表示書体 **Dela Gothic One** の大きな見出し（本文は Noto Sans JP。英字用・等幅・明朝は使わない）。②黄色はロゴの羽の色 **#fcbb38**（`--sun`）で、**面として使ってよい**（「できること」の章・メニュー・ボタン・札）。黄色の面は上を曲線で始める（`.sun::before` の clip-path）。黄色の上の文字は紺（4.5:1 以上）。黄色の文字は紺の上だけ（クリームの上に黄色の字を置かない）。③紺（`--ink-deep` #0d2338）はトップのヒーローと相談の帯。④**キャラクター**は東京うさぎオフィスのモチ・ユズ・クリ（`public/images/chars/`。元は renjill-site の `img/char/`。自分たちのブランドなので出してよい）：ヒーローの3人＋黄色いランプ、作品の「もっと見る？」でクリが顔を出す、考え方の章、メニューの隅、相談の帯のユズ、お問い合わせのモチ。顔のあるイラストが使えるのはこのキャラクターだけ（AI の人物イラストは使わない）。⑤**作品は左右非対称に並べる**（トップの `.collage`：大きな見出しを右上に、5つの作品を大きさを変えて）。⑥「できること」は左に名前・説明・札・料金（PC では `position:sticky`）、右に作品の画面を2枚（2枚目は少し傾けて後ろに）。⑦角丸の枠（`.frame`：白いふち＋影）、丸いボタン、丸い札（`.pill`）。⑧ヘッダーはページの上に重ね、右に「メニュー」の丸いボタン → 黄色の全画面メニュー（大きな行＋番号＋3人）。PC では行のナビも出す。⑨ロゴは COANA の印（C＋羽、`public/images/brand/mark.svg`。Google ドライブ「ロゴ（20261202）」のカラー版から印だけ取り出し、C は `currentColor`、羽は `var(--feather)`）＋「COANA STUDIO」。favicon・apple-touch-icon・OG 画像は `node tools/og/render.mjs` が作る（フォントを読める状態＝`LOCAL_FONTS` でビルドしてから）。
+- 書体の読み込みは Google Fonts（Dela Gothic One・Noto Sans JP 400/500/700）。作業環境から Google Fonts に届かないときは `LOCAL_FONTS=/tmp/qa-fonts/node_modules/@fontsource node build.mjs`（`npm i @fontsource/dela-gothic-one @fontsource/noto-sans-jp` を /tmp/qa-fonts に入れておく）で手元のフォントを使う。本番のビルドには付けない。
+- 以前の決定（白地・黄色はしるしだけ・見出し明朝）は 2026-12-26 の3回目の指示で置き換えた。戻さない。
 
 ## つくり
 - **さわれる見本（顧客管理・自動化の管理）**は `demo/`（Vite＋React。`demo/src/` の CrmDemo・HubDemo・demoParts・tour・demo.css はコーポレートの `src/works/` から移したもの）。`npm run build` が先に `public/assets/demo/demo.js`・`demo.css` を作り、作品ページ（`works.json` の `demo` が crm／hub のもの）だけが読み込む。見本の決まり（データは作りもの・通信しない・本物にある機能だけ・「流れを見る／さわってみる」・動きを減らす設定でも自動で始めるがすべる動きはしない）はコーポレートの CLAUDE.md の「開発事例」の節と同じ。見本の中の左上の印は作りものの印（`demo/src/logo.tsx`。実在のロゴは出さない）。
@@ -27,6 +28,8 @@ COANA TOKYO合同会社のデザイン・コンテンツ制作ブランド「COA
 - お問い合わせに返信の日数を書かない。電話番号・メールアドレスは載せない（LINE とフォームだけ）。
 
 ## 変えたら
-1. `npm run build` が OK であること。
-2. `google-chrome --headless=new --screenshot` などで PC（1440）とスマホ（390）を撮って、はみ出し・重なり・切れがないことを見る。
+1. `npm run build` が OK であること（`tools/check.mjs`：リンク・画像の alt と大きさ・h1・OG/テーマ色/アイコン・使わない言葉・明朝の名残）。
+2. `node tools/serve.mjs` を立ち上げて `npm run qa`（`tools/responsive.mjs`＝全ページ × 12 の幅で横はみ出し・文字の切れ・12px 未満・壊れた画像・JS エラー／`tools/contrast.mjs`＝文字と背景のコントラスト AA）が NG なしであること。環境変数 `PLAYWRIGHT_MODULE=playwright-core CHROME_PATH=/usr/bin/google-chrome`。
+3. `google-chrome --headless=new --screenshot` などで PC（1440）とスマホ（390）を撮って目でも見る（ヒーローの3人と見出しの重なり、見出しの改行、黄色の面の曲線）。
+4. ヒーローの文言・ロゴ・色を変えたら `node tools/og/render.mjs` で OG 画像とアイコンを作り直す。
 3. 作品を足したら `content/works.json` と `public/images/works/`、関係するサービスの `works` に slug を足す。

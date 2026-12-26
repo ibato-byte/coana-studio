@@ -13,9 +13,15 @@ const services = read("content/services.json").items;
 const css = readFileSync(join(ROOT, "src/style.css"), "utf8");
 const js = readFileSync(join(ROOT, "src/main.js"), "utf8");
 const BUILD = new Date().toISOString().slice(0, 10);
+const MARK = readFileSync(join(ROOT, "public/images/brand/mark.svg"), "utf8").replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
+const LOCAL_FONTS = process.env.LOCAL_FONTS || ""; // 手元の検査用：fontsource のフォルダを指すと Google Fonts を読まない
 
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const nl = (s = "") => esc(s).replace(/\n/g, "<br>");
+// 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
+const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
+const CHARS = { mochi: { src: "/images/chars/mochi.webp", alt: "モチ（たれ耳のうさぎの課長）" }, yuzu: { src: "/images/chars/yuzu.webp", alt: "ユズ（メガネのうさぎ）" }, kuri: { src: "/images/chars/kuri.webp", alt: "クリ（新人のハムスター）" } };
+const charImg = (k, cls = "", { file = CHARS[k].src, w = 600, h = 600 } = {}) => `<img class="${cls}" src="${file}" alt="${esc(CHARS[k].alt)}" width="${w}" height="${h}" loading="lazy" decoding="async">`;
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
 const serviceBy = Object.fromEntries(services.map((s) => [s.slug, s]));
 
@@ -24,77 +30,124 @@ const icon = {
   arrow: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   ext: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4H4v12h12v-4M11 3h6v6M17 3l-8 8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   check: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-  menu: '<svg viewBox="0 0 20 14" width="20" height="14" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>',
+  menu: '<svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  close: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  play: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
 };
 
+const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="COANA STUDIO トップ">${MARK}<span class="wm">COANA STUDIO</span></a>`;
 const header = (path) => `
-<header class="hd">
+<header class="hd${path === "/" ? " hd-dark" : ""}">
   <div class="wrap hd-in">
-    <a class="logo" href="/" aria-label="COANA STUDIO トップ"><span class="logo-dot"></span><span>COANA STUDIO</span></a>
-    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="nav" aria-label="メニュー">${icon.menu}</button>
-    <nav class="nav" id="nav" aria-label="サイト内">
-      ${site.nav.map((n) => `<a href="${n.href}"${path.startsWith(n.href.replace(/#.*$/, "")) && n.href !== "/#flow" ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`).join("")}
-      <a class="btn btn-y" href="/contact/">相談する</a>
-    </nav>
+    ${logo()}
+    <div class="hd-r">
+      <nav class="nav" aria-label="サイト内">
+        ${site.nav.map((n) => `<a href="${n.href}"${path !== "/" && path.startsWith(n.href.replace(/#.*$/, "")) && n.href !== "/#flow" ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`).join("")}
+      </nav>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">メニュー ${icon.menu}</button>
+    </div>
   </div>
-</header>`;
+</header>
+<div class="menu" id="menu" hidden>
+  <div class="wrap menu-top">
+    ${logo()}
+    <button class="menu-close" type="button">閉じる ${icon.close}</button>
+  </div>
+  <nav class="wrap" aria-label="メニュー">
+    <ul class="menu-list">
+      ${site.nav.map((n, i) => `<li><a href="${n.href}"><small>0${i + 1}</small>${esc(n.label)}</a></li>`).join("")}
+      <li><a href="/contact/"><small>0${site.nav.length + 1}</small>相談する</a></li>
+    </ul>
+  </nav>
+  <div class="wrap menu-foot">
+    <div class="btns"><a class="btn btn-n" href="/contact/">お問い合わせフォーム</a><a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">LINEで相談</a></div>
+    <div class="menu-chars">${charImg("mochi", "", { w: 84, h: 84 })}${charImg("yuzu", "", { w: 84, h: 84 })}${charImg("kuri", "", { w: 84, h: 84 })}</div>
+  </div>
+</div>`;
 
 const cta = () => `
 <section class="cta" id="contact-cta">
   <div class="wrap cta-in">
-    <h2 class="serif">${nl(site.cta.title)}</h2>
-    <p>${esc(site.cta.text)}</p>
-    <div class="btns">
-      <a class="btn btn-y" href="/contact/">${esc(site.cta.form_label)}</a>
-      <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
+    <div class="cta-txt">
+      <h2>${em(site.cta.title, site.cta.title_mark)}</h2>
+      <p>${esc(site.cta.text)}</p>
+      <div class="btns">
+        <a class="btn btn-y" href="/contact/">${esc(site.cta.form_label)}</a>
+        <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
+      </div>
     </div>
+    ${charImg("yuzu", "cta-cast", { file: "/images/chars/yuzu-open.webp" })}
   </div>
 </section>`;
 
 const footer = () => `
 <footer class="ft">
   <div class="wrap ft-in">
-    <div class="ft-brand"><a class="logo" href="/"><span class="logo-dot"></span><span>COANA STUDIO</span></a><p>運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></p></div>
-    <nav class="ft-nav" aria-label="フッター">
-      <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
-    </nav>
-    <p class="ft-copy">© COANA TOKYO LLC.</p>
+    <div class="ft-top">
+      <div class="ft-brand">${logo()}<p>運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></p></div>
+      <nav class="ft-nav" aria-label="フッター">
+        <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
+      </nav>
+    </div>
+    <p class="ft-copy"><span>© COANA TOKYO LLC.</span><span>東京うさぎオフィスのキャラクターは COANA TOKYO合同会社のものです。</span></p>
   </div>
 </footer>`;
 
 const secHead = (title, lead = "", tag = "h2") => `
 <div class="sec-head">
-  <${tag} class="serif">${esc(title)}</${tag}>
+  <${tag}>${esc(title)}</${tag}>
   ${lead ? `<p>${esc(lead)}</p>` : ""}
 </div>`;
 
-const workCard = (w, { h = "h3" } = {}) => {
+const workCard = (w, { h = "h3", cls = "" } = {}) => {
   const img = w.vertical
-    ? `<div class="thumb thumb-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="600" height="1298"></div>`
-    : `<div class="thumb"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000">${w.status ? `<span class="tag tag-y">${esc(w.status)}</span>` : ""}</div>`;
+    ? `<div class="frame frame-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="600" height="1298"></div>`
+    : `<div class="frame"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></div>`;
   return `
-<a class="card" href="/works/${w.slug}/">
+<a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
-  <div class="card-row"><${h}>${esc(w.name)}</${h}><span class="kind">${esc(w.kind)}</span></div>
+  <div class="card-row"><${h}>${esc(w.name)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
   <p>${esc(w.summary)}<span class="scope">${esc(w.scope)}</span></p>
 </a>`;
 };
 
-const serviceCard = (s) => `
-<a class="svc" href="/services/${s.slug}/">
-  <span class="serif num">${s.num}</span>
-  <h3>${esc(s.name)}</h3>
-  <p>${esc(s.short)}</p>
-  <p class="price">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
-  <span class="more">くわしく見る ${icon.arrow}</span>
-</a>`;
+// できること：左に名前と説明（PC では画面に付いてくる）、右に作品の画面
+const serviceRow = (s, { h = "h3" } = {}) => {
+  const ws = s.works.map((k) => workBy[k]).filter(Boolean);
+  const art = (w, extra = "") => w.vertical
+    ? `<a class="frame frame-dark${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="600" height="1298"></a>`
+    : `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></a>`;
+  const tags = (s.plans.length ? s.plans.map((p) => p.name) : s.why.map((p) => p.name)).slice(0, 4);
+  return `
+<div class="svc-row" id="svc-${s.slug}">
+  <div class="svc-side">
+    <span class="n">${s.num}</span>
+    <${h}><a href="/services/${s.slug}/">${esc(s.name)}</a></${h}>
+    <p>${esc(s.short)}</p>
+    <div class="pills">${tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <span class="price">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</span>
+    <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
+  </div>
+  <div class="svc-art">
+    ${ws[0] ? `<div class="svc-main">${art(ws[0])}<span class="cap">${esc(ws[0].name)}</span></div>` : ""}
+    ${ws[1] ? art(ws[1], " second") : ""}
+  </div>
+</div>`;
+};
+const servicesBlock = (tag = "h2", title = "できること") => `
+<section class="sun" id="services">
+  <div class="wrap">
+    ${secHead(title, site.services_intro, tag)}
+    <div class="svc-rows">${services.map((s) => serviceRow(s, { h: tag === "h1" ? "h2" : "h3" })).join("")}</div>
+  </div>
+</section>`;
 
 const flow = () => `
 <section class="sec" id="flow">
   <div class="wrap">
     ${secHead("進め方", site.flow.lead)}
     <ol class="steps">
-      ${site.flow.steps.map((s, i) => `<li><span class="step-n">STEP 0${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
+      ${site.flow.steps.map((s, i) => `<li><span class="step-n">${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
     </ol>
   </div>
 </section>`;
@@ -125,9 +178,10 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
+<meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
+${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}
 <link rel="stylesheet" href="/assets/style.css?v=${BUILD}">
 ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${BUILD}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
@@ -147,50 +201,55 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${BUILD}"></script>`
 };
 
 /* ───────── トップ ───────── */
-const featured = workBy[site.hero.featured];
+const homeWorks = works.filter((w) => !w.vertical).slice(0, 5);
 const home = () => `
 <section class="hero">
+  <div class="hero-lamp" aria-hidden="true"></div>
+  <div class="hero-cast" aria-hidden="true">
+    <img class="c1" src="/images/chars/mochi.webp" alt="" width="600" height="600" fetchpriority="high">
+    <img class="c2" src="/images/chars/yuzu.webp" alt="" width="600" height="600">
+    <img class="c3" src="/images/chars/kuri.webp" alt="" width="600" height="600">
+  </div>
+  <a class="sticker" href="${site.hero.sticker.href}">${icon.play}<b>DEMO</b><span>${nl(site.hero.sticker.label)}</span></a>
   <div class="wrap hero-in">
-    <div class="hero-txt">
-      <h1 class="serif">${nl(site.hero.title)}</h1>
-      <p class="lead">${nl(site.hero.lead)}</p>
-      <div class="btns"><a class="btn btn-y" href="/works/">つくったものを見る</a><a class="btn btn-o" href="/contact/">相談する</a></div>
-      <p class="note">${esc(site.hero.note)}</p>
-    </div>
-    <div class="hero-art">
-      <a class="thumb thumb-hero" href="/works/${featured.slug}/"><img src="${featured.image}" alt="${esc(featured.alt)}" width="1600" height="1000" fetchpriority="high"></a>
-      <div class="hero-cap"><span>${esc(featured.name)} ─ ${esc(featured.scope)}</span><span class="tag tag-y">${esc(site.hero.featured_badge)}</span></div>
-    </div>
+    <h1 class="disp">${em(site.hero.title, site.hero.title_mark)}</h1>
+    <p class="lead">${nl(site.hero.lead)}</p>
+    <div class="btns"><a class="btn btn-c" href="/works/">つくったものを見る</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
+    <p class="note">${esc(site.hero.note)}</p>
   </div>
 </section>
 
-<section class="sec" id="works">
+<section class="sec sec-works" id="works">
   <div class="wrap">
-    ${secHead("つくったもの", site.works_intro)}
-    <div class="grid2">${works.slice(0, 6).map((w) => workCard(w)).join("")}</div>
-    <p class="more-row"><a class="link" href="/works/">つくったものをすべて見る ${icon.arrow}</a></p>
-    <p class="policy">${esc(site.works_policy)}</p>
-  </div>
-</section>
-
-<section class="sec sec-tint" id="services">
-  <div class="wrap">
-    ${secHead("できること", site.services_intro)}
-    <div class="grid3 svc-grid">${services.map(serviceCard).join("")}</div>
-  </div>
-</section>
-
-${flow()}
-
-<section class="sec" id="about">
-  <div class="wrap about-row">
-    <h2 class="serif">${esc(site.about.title)}</h2>
-    <div class="about-txt">
-      ${site.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
-      <a class="link" href="/about/">スタジオについて、くわしく ${icon.arrow}</a>
+    <div class="collage">
+      <div class="ttl"><h2 class="big">つくったもの</h2></div>
+      ${homeWorks.map((w, i) => workCard(w, { cls: "w" + (i + 1) })).join("")}
+    </div>
+    <div class="more-bar">
+      <div class="blob" aria-hidden="true"></div>
+      ${charImg("kuri", "peek", { file: "/images/chars/kuri-puff.webp" })}
+      <div class="txt">
+        <p class="big">${esc(site.works_more)}</p>
+        <p>${esc(site.works_intro)}</p>
+        <a class="btn btn-n" href="/works/">つくったものをすべて見る ${icon.arrow}</a>
+      </div>
     </div>
   </div>
-</section>`;
+</section>
+
+<section class="manifesto" id="about">
+  <div class="wrap">
+    <h2 class="big">${nl(site.manifesto.title).replace(/。(?!.*。)/, '<span class="dot" aria-hidden="true"></span><span class="visually-hidden">。</span>')}</h2>
+    <p>${esc(site.manifesto.text)}</p>
+    <div class="cast" aria-hidden="true">${charImg("mochi")}${charImg("yuzu")}${charImg("kuri")}</div>
+    <p class="cast-note">${esc(site.manifesto.cast_note)}</p>
+    <a class="link" href="/about/">スタジオについて ${icon.arrow}</a>
+  </div>
+</section>
+
+${servicesBlock()}
+
+${flow()}`;
 
 /* ───────── 作品 ───────── */
 const worksIndex = () => `
@@ -210,25 +269,25 @@ const workPage = (w) => {
   <div class="wrap">
     <p class="crumb"><a href="/works/">つくったもの</a> / ${esc(w.kind)}</p>
     <div class="work-head">
-      <h1 class="serif">${esc(w.name)}</h1>
-      <div class="work-meta"><span class="kind">${esc(w.kind)}</span>${w.status ? `<span class="tag tag-y">${esc(w.status)}</span>` : ""}</div>
+      <h1>${esc(w.name)}</h1>
+      <div class="work-meta"><span class="pill">${esc(w.kind)}</span>${w.status ? `<span class="pill pill-y">${esc(w.status)}</span>` : ""}</div>
     </div>
     <p class="lead">${esc(w.purpose)}</p>
     ${w.link ? `<p><a class="btn btn-y" href="${w.link.url}" target="_blank" rel="noopener">${esc(w.link.label)} ${icon.ext}</a></p>` : ""}
     ${w.demo ? `
     <section class="demo-sec">
-      <h2>さわれる見本</h2>
+      <h2 class="h2s">さわれる見本</h2>
       <p class="demo-lead">画面に入ると自動で流れを紹介します。「さわってみる」に切り替えると、そのまま操作できます。</p>
       <div class="demo-mount" data-demo="${w.demo}"><noscript>見本を動かすには JavaScript が必要です。下の画面写真をご覧ください。</noscript></div>
       <script type="application/json" id="demo-data">${JSON.stringify({ steps: w.try, doneText: works_meta.demo_done, cta: works_meta.demo_cta, note: works_meta.demo_note, consultHref: "/contact/?type=" + encodeURIComponent("業務システム開発・自動化"), tourTexts: w.tour, tourLabels: works_meta.tour_labels }).replace(/</g, "\\u003c")}</script>
     </section>` : ""}
     ${w.demo ? "" : `<div class="shots">
-      <figure class="shot-pc"><img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000"></figure>
-      ${w.image_sp ? `<figure class="shot-sp"><img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy"></figure>` : ""}
+      <figure class="shot-pc frame"><img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000"></figure>
+      ${w.image_sp ? `<figure class="shot-sp frame"><img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy"></figure>` : ""}
     </div>`}
     <div class="work-cols">
       <section>
-        <h2>やったこと</h2>
+        <h2 class="h2s">やったこと</h2>
         <ul class="list">${w.did.map((d) => `<li>${icon.check}<span>${esc(d)}</span></li>`).join("")}</ul>
       </section>
       <aside class="facts">
@@ -241,44 +300,37 @@ const workPage = (w) => {
         </dl>
       </aside>
     </div>
-    ${w.flow ? `<section class="flow-sec"><h2>しくみ</h2><ol class="flowline">${w.flow.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
+    ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2><ol class="flowline">${w.flow.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
-      <h2>設計のポイント</h2>
-      <div class="grid3">${w.points.map((p) => `<div class="pt"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
+      <h2 class="h2s">設計のポイント</h2>
+      <div class="grid3">${w.points.map((p, i) => `<div class="pt"><span class="step-n">POINT 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
     </section>
-    ${others.length ? `<section class="others"><h2>ほかの作品</h2><div class="grid2">${others.map((o) => workCard(o)).join("")}</div></section>` : ""}
+    ${others.length ? `<section class="others"><h2 class="h2s">ほかの作品</h2><div class="grid2">${others.map((o) => workCard(o)).join("")}</div></section>` : ""}
   </div>
 </article>`;
 };
 
 /* ───────── サービス ───────── */
 const servicesIndex = () => `
-<section class="sec sec-top">
-  <div class="wrap">
-    ${secHead("できること", site.services_intro, "h1")}
-    <div class="grid3 svc-grid">${services.map(serviceCard).join("")}</div>
-  </div>
-</section>
+${servicesBlock("h1").replace('class="sun"', 'class="sun sun-top"')}
 ${flow()}`;
 
 const servicePage = (s) => {
   const ws = s.works.map((k) => workBy[k]).filter(Boolean);
   return `
-<article class="sec sec-top svc-page">
+<article class="svc-hero svc-page">
   <div class="wrap">
     <p class="crumb"><a href="/services/">できること</a> / ${esc(s.name)}</p>
-    <div class="svc-head">
-      <span class="serif num">${s.num}</span>
-      <h1 class="serif">${esc(s.name)}</h1>
-    </div>
+    <span class="n">${s.num}</span>
+    <h1>${esc(s.name)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
     <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する</a><a class="btn btn-o" href="#plans">料金を見る</a></div>
   </div>
 </article>
 
-<section class="sec sec-tint">
-  <div class="wrap">
+<section class="sun why">
+  <div class="wrap" style="padding-bottom:120px">
     ${secHead(s.why_title)}
     <div class="grid3">${s.why.map((p, i) => `<div class="pt"><span class="step-n">工夫 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
   </div>
@@ -291,7 +343,7 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
     ${secHead("プランと料金", s.plans.length ? "金額は目安です。内容を伺ってから、正式な金額を無料でお見積もりします。" : "")}
     ${s.plans.length ? `<div class="plans">${s.plans.map((p) => `
       <div class="plan${p.featured ? " plan-rec" : ""}">
-        <span class="tag${p.featured ? " tag-y" : ""}">${esc(p.tag)}</span>
+        <span class="pill${p.featured ? " pill-y" : " pill-s"}">${esc(p.tag)}</span>
         <h3>${esc(p.name)}</h3>
         <p class="plan-price">${esc(p.price)}</p>
         <p>${esc(p.text)}</p>
@@ -316,7 +368,10 @@ ${flow()}
 const aboutPage = () => `
 <section class="sec sec-top">
   <div class="wrap about-row">
-    <h1 class="serif">${esc(site.about.title)}</h1>
+    <div>
+      <h1 class="big">${esc(site.about.title)}</h1>
+      <div class="about-cast" aria-hidden="true">${charImg("mochi")}${charImg("yuzu")}${charImg("kuri")}</div>
+    </div>
     <div class="about-txt">
       ${site.about.paragraphs.map((p) => `<p>${esc(p)}</p>`).join("")}
       <dl class="facts-inline">${site.about.facts.map((f) => `<div><dt>${esc(f.label)}</dt><dd>${esc(f.value)}</dd></div>`).join("")}</dl>
@@ -329,10 +384,11 @@ const contactPage = () => `
 <section class="sec sec-top">
   <div class="wrap contact-row">
     <div>
-      <h1 class="serif">${esc(site.contact.title)}</h1>
+      <h1>${esc(site.contact.title)}</h1>
       <p class="lead">${esc(site.contact.lead)}</p>
       <p>LINEのほうが早ければ、こちらから。</p>
       <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
+      ${charImg("mochi", "contact-cast", { file: "/images/chars/mochi-open.webp" })}
     </div>
     <form class="form" id="contact-form" novalidate data-endpoint="${site.contact_endpoint}" data-lead="${site.lead_endpoint}">
       <div class="f"><label for="company">会社名・屋号</label><input id="company" name="company" type="text" autocomplete="organization"></div>
@@ -345,14 +401,14 @@ const contactPage = () => `
       <p class="form-err" role="alert" hidden></p>
       <button class="btn btn-y" type="submit">送信する</button>
     </form>
-    <div class="done" id="contact-done" hidden><h2 class="serif">${esc(site.contact.done_title)}</h2><p>${esc(site.contact.done_text)}</p><a class="link" href="/">トップへ戻る ${icon.arrow}</a></div>
+    <div class="done" id="contact-done" hidden><h2>${esc(site.contact.done_title)}</h2><p>${esc(site.contact.done_text)}</p><a class="link" href="/">トップへ戻る ${icon.arrow}</a></div>
   </div>
 </section>`;
 
 const notFound = () => `
 <section class="sec sec-top">
   <div class="wrap">
-    <h1 class="serif">ページが見つかりません</h1>
+    <h1 class="big-s">ページが見つかりません</h1>
     <p class="lead">URLが変わったか、ページがなくなった可能性があります。</p>
     <div class="btns"><a class="btn btn-y" href="/">トップへ</a><a class="btn btn-o" href="/works/">つくったものを見る</a></div>
   </div>
@@ -363,6 +419,15 @@ rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "assets"), { recursive: true });
 if (existsSync(join(ROOT, "public"))) cpSync(join(ROOT, "public"), OUT, { recursive: true });
 writeFileSync(join(OUT, "assets/style.css"), css);
+if (LOCAL_FONTS) {
+  const fd = join(OUT, "assets/fonts"); mkdirSync(fd, { recursive: true });
+  let fcss = "";
+  for (const [pkg, files] of [["dela-gothic-one", ["japanese-400.css", "latin-400.css", "latin-ext-400.css"]], ["noto-sans-jp", ["japanese-400.css", "japanese-500.css", "japanese-700.css", "latin-400.css", "latin-500.css", "latin-700.css"]]]) {
+    cpSync(join(LOCAL_FONTS, pkg, "files"), join(fd, pkg, "files"), { recursive: true });
+    for (const f of files) { const p = join(LOCAL_FONTS, pkg, f); if (existsSync(p)) fcss += readFileSync(p, "utf8").replace(/url\(\.\/files\//g, `url(./${pkg}/files/`) + "\n"; }
+  }
+  writeFileSync(join(fd, "fonts.css"), fcss);
+}
 writeFileSync(join(OUT, "assets/main.js"), js);
 
 const out = (path, html) => {
