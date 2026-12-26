@@ -502,7 +502,7 @@ for (const w of works) add(`/works/${w.slug}/`, {
 });
 add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage" });
 for (const s of services) add(`/services/${s.slug}/`, {
-  title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage",
+  title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`,
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },
 });
 add("/about/", { title: "スタジオについて", description: site.about.paragraphs[0], body: aboutPage(), type: "AboutPage" });

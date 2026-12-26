@@ -18,4 +18,19 @@ im=Image.open('${ROOT}dist/_og/og.png').convert('RGB'); im.save('${ROOT}public/o
 ic=Image.open('${ROOT}dist/_og/icon.png').convert('RGB'); ic.save('${ROOT}public/apple-touch-icon.png')
 ic.resize((192,192)).save('${ROOT}public/icon-192.png'); ic.resize((512,512), Image.LANCZOS).save('${ROOT}public/icon-512.png')
 print(im.size, ic.size)`]);
-console.log("og-image.jpg / apple-touch-icon.png / icon-192.png / icon-512.png を書き出した");
+// サービスごとの共有画像（黄色の地）
+const services = JSON.parse(readFileSync(ROOT + "content/services.json", "utf8"));
+const works = JSON.parse(readFileSync(ROOT + "content/works.json", "utf8"));
+const wItems = works.items || works, sItems = services.items || services;
+const esc = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+const svcTpl = readFileSync(ROOT + "tools/og/svc.html", "utf8").replace("MARK", mark);
+mkdirSync(ROOT + "public/images/og", { recursive: true });
+for (const s of sItems) {
+  const w = wItems.find((x) => x.slug === s.works[0]);
+  const html = svcTpl.replace("IMG", w ? w.image : "/images/works/crm.webp").replace("TALL", w && w.vertical ? "tall" : "").replace("NUM", s.num).replace("NAME", esc(s.name)).replace("SHORT", esc(s.short)).replace("PRICE", esc(s.price_line + (s.price_note ? " " + s.price_note : "")));
+  writeFileSync(ROOT + "dist/_og/svc.html", html);
+  execFileSync(chrome, ["--headless=new", "--no-sandbox", "--hide-scrollbars", "--window-size=1200,630", "--virtual-time-budget=4000", `--screenshot=${ROOT}dist/_og/svc.png`, "http://localhost:4173/_og/svc.html"], { stdio: "ignore" });
+  execFileSync("python3", ["-c", `from PIL import Image\nImage.open('${ROOT}dist/_og/svc.png').convert('RGB').save('${ROOT}public/images/og/svc-${s.slug}.jpg', quality=86)`]);
+  console.log("public/images/og/svc-" + s.slug + ".jpg");
+}
+console.log("og-image.jpg / apple-touch-icon.png / icon-192.png / icon-512.png / svc-*.jpg を書き出した");
