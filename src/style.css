@@ -168,7 +168,7 @@ body.menu-open{overflow:hidden}
 .hero-in{position:relative;z-index:2;width:100%;padding-top:150px;padding-bottom:36px;display:flex;flex-direction:column;gap:26px;align-items:flex-start}
 .hero h1{font-size:clamp(40px,5.6vw,96px);color:var(--cream);max-width:12em;line-height:1.02}
 .hero h1 em{font-style:normal;color:var(--sun)}
-.hero .lead{font-size:19px;line-height:1.75;color:var(--cream);max-width:560px;opacity:.95}
+.hero .lead{font-size:19px;line-height:1.75;color:var(--cream);max-width:560px;opacity:.95;word-break:keep-all;overflow-wrap:break-word}
 .hero .note{font-size:14px;color:var(--cream);opacity:.85}
 .hero .btns{margin-top:6px}
 .sticker{position:absolute;right:max(4vw,24px);bottom:30px;z-index:3;width:150px;height:150px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.25);transition:transform .25s}
