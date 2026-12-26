@@ -147,9 +147,23 @@
       function wrap(node) {
         if (node.nodeType === 3) {
           var frag = document.createDocumentFragment();
-          node.textContent.split("").forEach(function (c) {
-            if (c === "\n") return;
-            var s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; s.style.setProperty("--i", n++); frag.appendChild(s);
+          // 「、」「。」や空白で区切った語ごとにまとめ、語の途中で行が折れないようにする（「〜もの／を。」のような1〜2字の行を作らない）
+          var words = node.textContent.replace(/\n/g, "").match(/[^、。，．,.!?！？ ]+[、。，．,.!?！？ ]*|[、。，．,.!?！？ ]+/g) || [];
+          // 長い語は3〜5字のかたまりに分ける（行が折れてもよいが、1〜2字だけの行は作らない。句読点は前のかたまりに付ける）
+          var chunks = [];
+          words.forEach(function (w) {
+            var m = w.match(/^(.*?)([、。，．,.!?！？ ]*)$/), body = m[1], tail = m[2];
+            if (body.length <= 6) { chunks.push(w); return; }
+            var parts = Math.ceil(body.length / 4), size = Math.ceil(body.length / parts), i = 0;
+            while (i < body.length) { var piece = body.slice(i, i + size); i += size; if (body.length - i > 0 && body.length - i < 3) { piece += body.slice(i); i = body.length; } chunks.push(piece); }
+            chunks[chunks.length - 1] += tail;
+          });
+          chunks.forEach(function (w) {
+            var wd = document.createElement("span"); wd.className = "wd";
+            w.split("").forEach(function (c) {
+              var s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; s.style.setProperty("--i", n++); wd.appendChild(s);
+            });
+            frag.appendChild(wd);
           });
           node.parentNode.replaceChild(frag, node);
         } else if (node.nodeType === 1 && node.tagName !== "BR" && !node.classList.contains("dot") && !node.classList.contains("visually-hidden")) {
@@ -157,7 +171,9 @@
         }
       }
       Array.prototype.slice.call(el.childNodes).forEach(wrap);
-      el.setAttribute("aria-label", text.replace(/\s+/g, " ").trim());
+      var plain = text.replace(/\s+/g, " ").trim();
+      if (/^H[1-6]$/.test(el.tagName)) el.setAttribute("aria-label", plain);
+      else { var sr = document.createElement("span"); sr.className = "visually-hidden"; sr.textContent = plain; el.insertBefore(sr, el.firstChild); } // p などは aria-label を使えない
       el.querySelectorAll(".ch").forEach(function (s) { s.setAttribute("aria-hidden", "true"); });
       el.classList.add("is-split");
     });

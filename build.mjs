@@ -76,10 +76,10 @@ const header = (path) => `
 </div>`;
 
 const cta = () => `
-<section class="cta" id="contact-cta" data-theme="dark">
+<section class="cta" id="contact-cta" data-theme="dark" aria-labelledby="cta-title">
   <div class="wrap cta-in">
     <div class="cta-txt">
-      <h2>${em(site.cta.title, site.cta.title_mark)}</h2>
+      <h2 id="cta-title">${em(site.cta.title, site.cta.title_mark)}</h2>
       <p>${esc(site.cta.text)}</p>
       <div class="btns">
         <a class="btn btn-y" href="/contact/">${esc(site.cta.form_label)}</a>
@@ -170,7 +170,8 @@ const flow = () => `
 
 const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false, demo = false }) => {
   const url = site.url + path;
-  const fullTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")} ─ LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム` : `${title}｜${site.brand}`;
+  const fullTitle = path === "/" ? `${site.brand}｜LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム制作` : `${title}｜${site.brand}`;
+  const ogTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")}` : fullTitle;
   const ld = [
     { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, logo: site.url + "/icon-512.png", parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, sameAs: [site.operator.url] },
     { "@context": "https://schema.org", "@type": type, name: title, url, description, isPartOf: { "@type": "WebSite", name: site.brand, url: site.url } },
@@ -191,7 +192,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="${site.brand}">
 <meta property="og:type" content="website">
-<meta property="og:title" content="${esc(fullTitle)}">
+<meta property="og:title" content="${esc(ogTitle)}">
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site.url}${image}">
@@ -199,7 +200,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:title" content="${esc(ogTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${site.url}${image}">
 ${path === "/" ? heroTiles.slice(0, 2).map((w) => `<link rel="preload" as="image" href="${w.image}">`).join("\n") : ""}
@@ -492,8 +493,8 @@ for (const s of services) add(`/services/${s.slug}/`, {
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },
 });
 add("/about/", { title: "スタジオについて", description: site.about.paragraphs[0], body: aboutPage(), type: "AboutPage" });
-add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へのご相談・お見積もりは無料です。フォームかLINEからどうぞ。", body: contactPage(), type: "ContactPage" });
-out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "ページが見つかりません。", body: notFound(), noindex: true }));
+add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へのご相談・お見積もりは無料です。LP・Webサイト、業務システム、SNS運用、動画、ゲームのご相談を、フォームかLINEで受け付けています。", body: contactPage(), type: "ContactPage" });
+out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "お探しのページは見つかりませんでした。COANA STUDIO のトップから、つくったもの・できることをご覧ください。", body: notFound(), noindex: true }));
 
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${BUILD}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}\n\n> ${site.description}\n\n## ページ\n${pages.map((p) => `- ${site.url}${p}`).join("\n")}\n\n## できること\n${services.map((s) => `- ${s.name}：${s.short}（${s.price_line}${s.price_note}）`).join("\n")}\n`);
