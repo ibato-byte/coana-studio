@@ -183,6 +183,7 @@ body.menu-open{overflow:hidden}
 .js .split.is-split{opacity:1;animation:none}
 @keyframes forceShow{to{opacity:1}}
 .split .wd{display:inline-block;white-space:nowrap}
+.split .wd-free{display:inline;white-space:normal}
 .js .split .ch{display:inline-block;opacity:0;transform:translateY(.45em) rotate(3deg);transform-origin:left bottom}
 .js .split.is-in .ch{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.028s)}
 @keyframes rise{to{opacity:1;transform:none}}
@@ -597,6 +598,8 @@ body.menu-open{overflow:hidden}
   .ft-wm{white-space:normal;line-height:.92;font-size:clamp(44px,15vw,80px)}
 }
 @media (max-width:360px){
+  .sec-head h1,.sec-head h2{font-size:36px}
+  .big{font-size:40px}
   .logo .wm{font-size:14px;letter-spacing:.02em}
   .demo-mount{margin-left:-14px;margin-right:-14px;border-width:3px}
   .logo img,.logo svg{width:26px;height:28px}

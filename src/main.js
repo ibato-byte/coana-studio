@@ -152,18 +152,47 @@
           var frag = document.createDocumentFragment();
           // 「、」「。」や空白で区切った語ごとにまとめ、語の途中で行が折れないようにする（「〜もの／を。」のような1〜2字の行を作らない）
           var words = node.textContent.replace(/\n/g, "").match(/[^、。，．,.!?！？ ]+[、。，．,.!?！？ ]*|[、。，．,.!?！？ ]+/g) || [];
-          // 長い語は3〜5字のかたまりに分ける（行が折れてもよいが、1〜2字だけの行は作らない。句読点は前のかたまりに付ける）
+          // 長い語は、ひらがな→漢字・カタカナ・英数の切れ目（おおよその文節）で分ける。1行に入る字数（幅÷字の大きさ）を超える塊は等分する
+          var maxChars = Math.max(4, Math.floor((el.clientWidth || 320) / (parseFloat(getComputedStyle(el).fontSize) || 16)));
           var chunks = [];
           words.forEach(function (w) {
             var m = w.match(/^(.*?)([、。，．,.!?！？ ]*)$/), body = m[1], tail = m[2];
-            if (body.length <= 6) { chunks.push(w); return; }
-            var parts = Math.ceil(body.length / 4), size = Math.ceil(body.length / parts), i = 0;
-            while (i < body.length) { var piece = body.slice(i, i + size); i += size; if (body.length - i > 0 && body.length - i < 3) { piece += body.slice(i); i = body.length; } chunks.push(piece); }
-            chunks[chunks.length - 1] += tail;
+            var segs = [], cur = "", isHira = function (c) { return /[\u3041-\u309f]/.test(c); }, isWordStart = function (c) { return /[\u4e00-\u9fff\u30a1-\u30fa\u30fc\uff21-\uff5aA-Za-z0-9０-９]/.test(c); };
+            for (var ci = 0; ci < body.length; ci++) { var ch = body[ci], pv = body[ci - 1]; if (ci > 0 && isHira(pv) && pv !== "お" && pv !== "ご" && isWordStart(ch)) { segs.push(cur); cur = ""; } cur += ch; }
+            segs.push(cur);
+            var merged = [];
+            segs.forEach(function (s) { if (merged.length && (s.length < 2 || merged[merged.length - 1].length < 2)) merged[merged.length - 1] += s; else merged.push(s); });
+            // 切ってはいけない語（問い合わせ・つくり方 など）が切れ目をまたぐときはつなぐ
+            var keep = ["問い合わせ", "つくり方", "作り方", "使い方", "やり方", "考え方", "見せ方", "見た人", "使い続け", "見える化", "動き出", "立ち上げ", "振り返り", "取り込み", "作り込"];
+            for (var k = 1; k < merged.length; k++) {
+              var pair = merged[k - 1] + merged[k], cut = merged[k - 1].length;
+              if (keep.some(function (w) { var p = pair.indexOf(w); return p > -1 && p < cut && p + w.length > cut; })) { merged.splice(k - 1, 2, pair); k--; }
+            }
+            if (merged.length) merged[merged.length - 1] += tail; else merged.push(tail);
+            var isKata = function (c) { return /[\u30a1-\u30fa\u30fc]/.test(c || ""); }, isKanji = function (c) { return /[\u4e00-\u9fff]/.test(c || ""); };
+            var subsplit = function (s) { // 長い塊の中の第2の切れ目：カタカナ語の終わり・名詞に付いた助詞（が・を・に…）のあと
+              var out = [], c2 = "";
+              for (var i = 0; i < s.length; i++) {
+                var p1 = s[i - 1], p2 = s[i - 2], c = s[i];
+                var cut = i > 0 && ((isKata(p1) && !isKata(c)) || ("がをにはとのもへで".indexOf(p1) > -1 && (isKanji(p2) || isKata(p2)) && !/[、。，．,.!?！？]/.test(c)));
+                if (cut && c2.length >= 2) { out.push(c2); c2 = ""; }
+                c2 += c;
+              }
+              if (c2) { if (c2.length < 2 && out.length) out[out.length - 1] += c2; else out.push(c2); }
+              return out;
+            };
+            merged.forEach(function (s) {
+              if (s.length <= maxChars) { chunks.push(s); return; }
+              subsplit(s).forEach(function (t) {
+                if (t.length <= maxChars) { chunks.push(t); return; }
+                // それでも1行に入らない塊は、前の部分は自然に折り返させ（free）、終わりの3字だけ固定して1〜2字の行を残さない
+                chunks.push({ text: t.slice(0, -3), free: true }); chunks.push(t.slice(-3));
+              });
+            });
           });
           chunks.forEach(function (w) {
-            var wd = document.createElement("span"); wd.className = "wd";
-            w.split("").forEach(function (c) {
+            var wd = document.createElement("span"); wd.className = "wd" + (typeof w === "string" ? "" : " wd-free");
+            (typeof w === "string" ? w : w.text).split("").forEach(function (c) {
               var s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; s.style.setProperty("--i", n++); wd.appendChild(s);
             });
             frag.appendChild(wd);
