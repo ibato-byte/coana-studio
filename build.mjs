@@ -29,6 +29,8 @@ import { existsSync as _ex } from "node:fs";
 const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join('<span class="brk"></span><wbr>') : esc(w.name)); // .brk はスマホの h1 でだけ必ず折る（書体が届く前後で行数が変わらないように）
 // 料金の行：「／」の区切りでだけ折る（金額の途中で折れないように）
 const priceHtml = (line = "", note = "") => String(line).split("／").map((p, i, a) => `<span class="nb">${esc(p)}${i === a.length - 1 && note ? `<small>${esc(note)}</small>` : ""}</span>`).join("／<wbr>");
+// 「・」「／」で区切った語の並び：区切りの後ろでだけ折る（CSS は keep-all。語の途中で折らない）
+const dots = (t = "") => esc(t).replace(/([・／])/g, "$1<wbr>");
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
 
@@ -160,7 +162,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
   <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
-  <p>${nbTail(esc(w.summary))}<span class="scope">${nbTail(esc(w.scope))}</span></p>
+  <p>${nbTail(esc(w.summary))}<span class="scope">${dots(w.scope)}</span></p>
 </a>`;
 };
 
@@ -354,10 +356,10 @@ const workPage = (w) => {
     <p class="lead">${esc(w.purpose)}</p>
     ${w.link ? `<p><a class="btn btn-y" href="${w.link.url}" target="_blank" rel="noopener">${esc(w.link.label)} ${icon.ext}</a></p>` : ""}
     <dl class="spec">
-      <div><dt>種類</dt><dd>${esc(w.kind)}</dd></div>
-      <div><dt>担当範囲</dt><dd>${esc(w.scope)}</dd></div>
-      ${w.tools ? `<div><dt>使ったもの</dt><dd>${w.tools.map(esc).join("・")}</dd></div>` : ""}
-      <div><dt>関係するサービス</dt><dd>${related.map((s) => `<a href="/services/${s.slug}/">${esc(s.name)}</a>`).join("・")}</dd></div>
+      <div><dt>種類</dt><dd>${dots(w.kind)}</dd></div>
+      <div><dt>担当範囲</dt><dd>${dots(w.scope)}</dd></div>
+      ${w.tools ? `<div><dt>使ったもの</dt><dd>${w.tools.map(esc).join("・<wbr>")}</dd></div>` : ""}
+      <div><dt>関係するサービス</dt><dd>${related.map((s) => `<a href="/services/${s.slug}/">${dots(s.name)}</a>`).join("<br>")}</dd></div>
     </dl>
     ${w.demo ? `
     <section class="demo-sec">
@@ -373,18 +375,17 @@ const workPage = (w) => {
       <figure class="shot-pc frame"><img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000"></figure>
       ${w.image_sp ? `<figure class="shot-sp frame"><img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy"></figure>` : ""}
     </div>`}
-    <div class="work-cols">
+    <div class="work-cols${w.result || (w.specs || []).length ? "" : " work-cols-one"}">
       <section>
         <h2 class="h2s">やったこと</h2>
         <ul class="list">${w.did.map((d) => `<li>${icon.check}<span>${esc(d)}</span></li>`).join("")}</ul>
       </section>
-      <aside class="facts">
+      ${w.result || (w.specs || []).length ? `<aside class="facts">
         <dl>
           ${w.result ? `<dt>結果</dt><dd>${esc(w.result)}</dd>` : ""}
-          ${(w.specs || []).map((sp) => `<dt>${esc(sp.label)}</dt><dd>${esc(sp.value)}</dd>`).join("")}
-          ${!w.result && !(w.specs || []).length ? `<dt>担当範囲</dt><dd>${esc(w.scope)}</dd>` : ""}
+          ${(w.specs || []).map((sp) => `<dt>${esc(sp.label)}</dt><dd>${dots(sp.value)}</dd>`).join("")}
         </dl>
-      </aside>
+      </aside>` : "" /* 担当範囲は上の仕様の表にあるので、ここではくり返さない */}
     </div>
     ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${nbTail(esc(f))}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">

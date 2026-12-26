@@ -380,13 +380,16 @@ body.menu-open{overflow:hidden}
 .spec div:last-child{border-right:0;margin-right:0}
 .spec dt{font-size:12.5px;font-weight:700;color:var(--sub);letter-spacing:.04em;margin-bottom:6px}
 .spec dd{margin:0;font-size:15px;line-height:1.7}
-.spec a{font-weight:700;background:linear-gradient(var(--sun),var(--sun)) left bottom/100% 2px no-repeat;display:inline-block;padding:9px 0;margin:-9px 0}
+.spec a{font-weight:700;background:linear-gradient(var(--sun),var(--sun)) left bottom/100% 2px no-repeat;display:inline-block;padding:9px 0 2px;margin:-9px 0 6px}
 .shots{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:28px;align-items:start;margin:48px 0 64px}
 .shots .frame{aspect-ratio:auto;margin:0}
 .shots .frame img{height:auto;object-fit:initial}
 .shot-sp{max-width:280px}
 .shots-tall{grid-template-columns:repeat(2,minmax(0,300px));justify-content:start}
 .work-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
+.work-cols-one{grid-template-columns:minmax(0,1fr)}
+/* 「・」で区切った短い語の並び（担当範囲・種類・使ったもの）は、語の途中で折らない */
+.spec dd,.scope,.facts dd,.card .pill{word-break:keep-all;overflow-wrap:anywhere}
 .h2s{font-family:var(--disp);font-weight:400;font-size:clamp(26px,3vw,40px);line-height:1.2;margin-bottom:22px;display:flex;align-items:center;gap:14px}
 .h2s::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--sun);flex:none}
 .list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:39em}
@@ -652,7 +655,7 @@ body.menu-open{overflow:hidden}
   .grid2{grid-template-columns:1fr;gap:32px}
   .grid3{grid-template-columns:1fr}
   .shots{grid-template-columns:1fr;margin:28px 0 40px}
-  .shot-sp{max-width:62%}
+  .shots .shot-sp{max-width:58%;margin-left:auto;margin-right:auto}
   .shots-tall{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cta-in{padding-top:48px;padding-bottom:64px;gap:20px}
   .cta .btns{flex-direction:column;align-self:stretch}
