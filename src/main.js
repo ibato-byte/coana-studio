@@ -243,6 +243,10 @@
     });
     // 何かの理由で合図が来なくても 2.5 秒で全部見せる
     setTimeout(function () { targets.forEach(function (el) { el.classList.add("is-in"); }); }, 2500);
+    // 印刷のときは FAQ をすべて開く（閉じたままだと答えが紙に出ない）。終わったら元に戻す
+    var printOpened = [];
+    window.addEventListener("beforeprint", function () { printOpened = []; document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; printOpened.push(d); }); });
+    window.addEventListener("afterprint", function () { printOpened.forEach(function (d) { d.open = false; }); printOpened = []; });
     window.__coanaReady = true; // ここまで動けば、頭の 4 秒の保険（js を外して静的な見た目に戻す）は要らない
 
     if (fine) {
@@ -297,10 +301,10 @@
   } catch (e) { /* 読めなければそのまま */ }
 
   function setBad(id, msg) {
-    var f = form.querySelector("#" + id).closest(".f");
+    var input = form.querySelector("#" + id), f = input.closest(".f");
     var m = f.querySelector(".msg");
-    if (msg) { f.classList.add("is-bad"); if (!m) { m = document.createElement("p"); m.className = "msg"; f.appendChild(m); } m.textContent = msg; }
-    else { f.classList.remove("is-bad"); if (m) m.remove(); }
+    if (msg) { f.classList.add("is-bad"); if (!m) { m = document.createElement("p"); m.className = "msg"; m.id = id + "-msg"; f.appendChild(m); } m.textContent = msg; input.setAttribute("aria-invalid", "true"); input.setAttribute("aria-describedby", id + "-msg"); }
+    else { f.classList.remove("is-bad"); if (m) m.remove(); input.removeAttribute("aria-invalid"); input.removeAttribute("aria-describedby"); }
   }
   function validate(d) {
     var ok = true;
@@ -319,8 +323,8 @@
       company: form.company.value.trim(), name: form.name.value.trim(), email: form.email.value.trim(),
       type: form.type.value, message: form.message.value.trim(), consent: form.consent.checked, website: form.website.value,
     };
-    if (!validate(d)) return;
-    if (!d.consent) { err.textContent = "プライバシーポリシーへの同意をお願いします。"; err.hidden = false; return; }
+    if (!validate(d)) { var firstBad = form.querySelector('[aria-invalid="true"]'); if (firstBad) firstBad.focus(); return; } // 最初の直す所へ移る（読み上げにも伝わる）
+    if (!d.consent) { err.textContent = "プライバシーポリシーへの同意をお願いします。"; err.hidden = false; form.consent.focus(); return; }
     if (d.website) { form.hidden = true; done.hidden = false; return; } // 機械の送信は送らずに完了の形に
     window.__arrow = window.__arrow || (submit.querySelector("svg") ? submit.querySelector("svg").outerHTML : ""); submit.disabled = true; submit.textContent = "送信しています…";
 
