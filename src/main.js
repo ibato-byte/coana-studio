@@ -14,13 +14,137 @@
       btn.setAttribute("aria-expanded", open ? "true" : "false");
       if (open) { (menu.querySelector(".menu-list a") || closeBtn).focus(); } else { btn.focus(); }
     }
+    menu.querySelectorAll(".menu-list li").forEach(function (li, i) { li.style.setProperty("--i", i); });
     btn.addEventListener("click", function () { setMenu(true); });
     closeBtn.addEventListener("click", function () { setMenu(false); });
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
   }
 
-  // 画面に入ったときの浮かぶ演出は置かない（2026-12-26：読み込み直後に作品が見えない時間ができ、安っぽく見えたため）
+  // ───────── 動き（すべて transform／opacity だけ。動きを減らす設定では何もしない） ─────────
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  document.documentElement.classList.add(reduce ? "no-js" : "js");
+  document.documentElement.classList.remove(reduce ? "js" : "no-js");
+
+  // ヘッダー：下にある章（data-theme）に合わせて色を変える。下へ送ると隠れ、上へ戻すと出る
+  var hd = document.querySelector(".hd");
+  var lastY = window.scrollY, themeEl = null;
+  function headerTheme() {
+    var y = window.scrollY;
+    if (hd) {
+      hd.classList.toggle("is-away", y > 160 && y > lastY + 2 && !document.body.classList.contains("menu-open"));
+      hd.classList.toggle("is-scrolled", y > 80);
+      lastY = y;
+      hd.style.pointerEvents = "none";
+      var probe = document.elementFromPoint(Math.min(40, window.innerWidth - 1), 44);
+      hd.style.pointerEvents = "";
+      var sec = probe && probe.closest("[data-theme]");
+      if (sec && sec !== themeEl) {
+        themeEl = sec;
+        var t = sec.getAttribute("data-theme");
+        hd.classList.toggle("hd-dark", t === "dark");
+        hd.classList.toggle("hd-sun", t === "sun");
+      }
+    }
+  }
+
+  // できること：画面の中の位置（-1〜1）を --p に入れる（2枚目の札が少し起き上がる）
+  var arts = Array.prototype.slice.call(document.querySelectorAll(".svc-art"));
+  function parallax() {
+    var vh = window.innerHeight;
+    arts.forEach(function (a) {
+      var r = a.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      var p = ((r.top + r.height / 2) - vh / 2) / vh;
+      a.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
+    });
+  }
+
+  var ticking = false;
+  function onScroll() {
+    if (ticking) return; ticking = true;
+    requestAnimationFrame(function () { headerTheme(); if (!reduce) parallax(); ticking = false; });
+  }
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onScroll);
+  // ヘッダーの色は読み込み直後にも合わせる（上に重ねているので、下の章が紺なら白い字に）
+  headerTheme();
+  if (!reduce) parallax();
+
+  if (!reduce) {
+    // 見出しを1字ずつに分ける（読み上げは元の文のまま）
+    document.querySelectorAll(".split").forEach(function (el) {
+      if (el.querySelector(".ch")) return;
+      var text = el.textContent;
+      var n = 0;
+      function wrap(node) {
+        if (node.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          node.textContent.split("").forEach(function (c) {
+            if (c === "\n") return;
+            var s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.style.setProperty("--i", n++); frag.appendChild(s);
+          });
+          node.parentNode.replaceChild(frag, node);
+        } else if (node.nodeType === 1 && node.tagName !== "BR" && !node.classList.contains("dot") && !node.classList.contains("visually-hidden")) {
+          Array.prototype.slice.call(node.childNodes).forEach(wrap);
+        }
+      }
+      Array.prototype.slice.call(el.childNodes).forEach(wrap);
+      el.setAttribute("aria-label", text.replace(/\s+/g, " ").trim());
+      el.querySelectorAll(".ch").forEach(function (s) { s.setAttribute("aria-hidden", "true"); });
+      el.classList.add("is-split");
+    });
+
+    // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）
+    var targets = document.querySelectorAll(".split, .fade, .svc-row, .collage, .grid2, .grid3, .steps, .plans, .more-bar, .manifesto .big");
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
+    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
+    targets.forEach(function (el) {
+      Array.prototype.forEach.call(el.children, function (c, i) { c.style.setProperty("--i", i); });
+      io.observe(el);
+    });
+    // ヒーローはすぐに始める。何かの理由で合図が来なくても 1.8 秒で全部見せる
+    document.querySelectorAll(".hero .split, .hero .fade").forEach(function (el) { el.classList.add("is-in"); });
+    setTimeout(function () { targets.forEach(function (el) { el.classList.add("is-in"); }); }, 1800);
+
+    if (fine) {
+      // ヒーロー：マウスの位置で札とランプが少し動く
+      var hero = document.querySelector(".hero");
+      if (hero) {
+        hero.addEventListener("pointermove", function (e) {
+          var r = hero.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          hero.style.setProperty("--mx", (x * 24).toFixed(1) + "px");
+          hero.style.setProperty("--my", (y * 24).toFixed(1) + "px");
+        });
+        hero.addEventListener("pointerleave", function () { hero.style.setProperty("--mx", "0px"); hero.style.setProperty("--my", "0px"); });
+      }
+      // 作品のカード：マウスの方へ少し傾く
+      document.querySelectorAll(".collage .card .frame, .grid2 .card .frame").forEach(function (f) {
+        f.classList.add("tilt");
+        f.addEventListener("pointermove", function (e) {
+          var r = f.getBoundingClientRect();
+          var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
+          f.classList.add("is-live");
+          f.style.setProperty("--ry", (x * 6).toFixed(2) + "deg");
+          f.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
+        });
+        f.addEventListener("pointerleave", function () { f.classList.remove("is-live"); f.style.setProperty("--rx", "0deg"); f.style.setProperty("--ry", "0deg"); });
+      });
+      // ボタン：指の方へ少し寄る
+      document.querySelectorAll(".btn").forEach(function (b) {
+        b.classList.add("mag");
+        b.addEventListener("pointermove", function (e) {
+          var r = b.getBoundingClientRect();
+          b.style.setProperty("--tx", ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + "px");
+          b.style.setProperty("--ty", ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px");
+        });
+        b.addEventListener("pointerleave", function () { b.style.setProperty("--tx", "0px"); b.style.setProperty("--ty", "0px"); });
+      });
+    }
+  }
 
   // お問い合わせフォーム
   var form = document.getElementById("contact-form");
