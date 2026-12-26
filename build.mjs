@@ -2,6 +2,7 @@
 // 文言は content/*.json、見た目は src/style.css、動きは src/main.js。public/ はそのまま dist/ に写す。
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
+import { createHash } from "node:crypto";
 
 const ROOT = dirname(new URL(import.meta.url).pathname);
 const OUT = join(ROOT, "dist");
@@ -13,6 +14,10 @@ const services = read("content/services.json").items;
 const css = readFileSync(join(ROOT, "src/style.css"), "utf8");
 const js = readFileSync(join(ROOT, "src/main.js"), "utf8");
 const BUILD = new Date().toISOString().slice(0, 10);
+// キャッシュの鍵は中身のハッシュ（日付だけだと、同じ日に2回出したとき古い CSS が使われる＝2026-12-26 に本番が崩れた）
+const VER = createHash("sha1").update(css + js).digest("hex").slice(0, 10);
+const demoFiles = ["public/assets/demo/demo.js", "public/assets/demo/demo.css"].map((p) => join(ROOT, p));
+const DVER = demoFiles.every(existsSync) ? createHash("sha1").update(demoFiles.map((p) => readFileSync(p)).join("")).digest("hex").slice(0, 10) : BUILD;
 const MARK = readFileSync(join(ROOT, "public/images/brand/mark.svg"), "utf8").replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
 const LOCAL_FONTS = process.env.LOCAL_FONTS || ""; // 手元の検査用：fontsource のフォルダを指すと Google Fonts を読まない
 
@@ -182,8 +187,8 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}
-<link rel="stylesheet" href="/assets/style.css?v=${BUILD}">
-${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${BUILD}">` : ""}
+<link rel="stylesheet" href="/assets/style.css?v=${VER}">
+${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -194,8 +199,8 @@ ${body}
 </main>
 ${cta()}
 ${footer()}
-<script src="/assets/main.js?v=${BUILD}" defer></script>
-${demo ? `<script type="module" src="/assets/demo/demo.js?v=${BUILD}"></script>` : ""}
+<script src="/assets/main.js?v=${VER}" defer></script>
+${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` : ""}
 </body>
 </html>`;
 };

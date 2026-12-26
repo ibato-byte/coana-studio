@@ -20,17 +20,7 @@
     document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
   }
 
-  // 画面に入ったら少し浮かぶ（カードと章の見出しだけ。動きを減らす設定では何もしない）
-  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (!reduce && "IntersectionObserver" in window) {
-    var targets = document.querySelectorAll(".card, .svc-row, .pt, .steps li, .plan");
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
-    }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
-    targets.forEach(function (el, i) { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el); });
-    // 念のため：何かの理由で画面に入った合図が来なくても、2秒後には全部見える
-    setTimeout(function () { targets.forEach(function (el) { el.classList.add("in"); }); }, 2000);
-  }
+  // 画面に入ったときの浮かぶ演出は置かない（2026-12-26：読み込み直後に作品が見えない時間ができ、安っぽく見えたため）
 
   // お問い合わせフォーム
   var form = document.getElementById("contact-form");

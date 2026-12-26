@@ -7,6 +7,8 @@
 - 変えたもの：`src/style.css` を全面に書き直し（クリーム地・Dela Gothic One・黄色の面・曲線・角丸の枠・丸いボタン）、`build.mjs` の部品（ヘッダー＋全画面メニュー・ヒーロー・作品の非対称な並び・考え方・できること（sticky）・進め方・相談の帯・フッター・各下層ページ）、`src/main.js`（全画面メニュー）。文言は `site.json` に `hero.title_mark`・`hero.sticker`・`works_more`・`manifesto`・`cta.title_mark` を追加。
 - 素材：ロゴの印 `public/images/brand/mark.svg`（ドライブ「ロゴ（20261202）」のカラー SVG から）、キャラクター `public/images/chars/`（renjill-site の `img/char/` から mochi／yuzu／kuri の happy・open・puff）。favicon.svg・apple-touch-icon.png・icon-192/512.png・og-image.jpg は `tools/og/render.mjs` で作り直した。
 - 検査：`npm run build` OK、`tools/responsive.mjs` 21 ページ × 12 幅 NG なし、`tools/contrast.mjs` NG なし（LINE のボタンは緑の字だと 2.2:1 なので、紺の字＋緑の丸＋緑の枠に）。メニューの開閉（フォーカス移動・Esc）を PC・スマホで確認。
+- **本番が崩れた原因と対策（2026-12-26）**：CSS の URL の鍵が `?v=日付` だったため、同じ日の2回目の公開で `_headers` の immutable キャッシュに残った古い CSS が新しい HTML に当たり、ページが素の HTML のように見えた（オーナー指摘「明らかにおかしい低品質なサイト」）。鍵を中身のハッシュ（`VER`・`DVER`）に変えた。公開のたびに本番を実際のブラウザで開いて見ること。
+- 画面に入ったら浮かぶ演出（`.rv`）はやめた（読み込み直後に作品が見えない時間ができる）。Rove に合わせて作品の枠は平らな角丸（白いふち・影なし）、本文 17px・リード 19px に。
 - 残り：本番（Cloudflare Pages）で Google Fonts の Dela Gothic One が読めているかを公開後に目で確認。コーポレート側の2回目の整理（経理・バックオフィス専門）は coana-website の `claude/backoffice-focus`。
 
 ## 2026-12-26（2回目）システム開発と開発事例を STUDIO へ
