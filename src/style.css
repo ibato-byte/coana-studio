@@ -471,7 +471,8 @@ body.menu-open{overflow:hidden}
 .totop{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none!important}
 .totop .i{width:36px;height:36px;padding:8px;border-radius:50%;border:1.5px solid var(--ink);transition:transform .4s var(--ease),background .3s,color .3s}
 .totop:hover .i{transform:translateY(-4px);background:var(--ink);color:var(--cream)}
-.nf{font-size:clamp(90px,22vw,260px);color:var(--sun);line-height:1.1;margin-bottom:28px}
+.nf{font-size:clamp(90px,22vw,260px);color:var(--ink);-webkit-text-stroke:0;line-height:1.1;margin-bottom:28px}
+.nf::after{content:"";display:inline-block;width:.18em;height:.18em;border-radius:50%;background:var(--sun);margin-left:.06em;vertical-align:baseline}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
