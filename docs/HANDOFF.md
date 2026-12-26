@@ -41,3 +41,10 @@
 2. カスタムドメイン `studio.coana.co.jp` を追加（coana.co.jp の DNS は Cloudflare なので CNAME は自動）。
 3. Search Console に `studio.coana.co.jp` を追加し、sitemap.xml を送る。
 4. コーポレート側の PR（LP・SNS・作品の移動と 301 転送）をマージ。
+
+## 6回目（2026-12-26 夜・自律サイクル）
+- 800px の画像（`public/images/works/*-800.webp`）と `srcset`（ヒーローの札・作品カード・できることの画面。`build.mjs` の `srcset()`）。
+- 全画面メニューの中で Tab が外に出ない（`src/main.js` の keydown）。
+- 固定ヘッダーは送ると半透明＋ぼかしの地が出る（`.hd::before`。章の色＝dark／light／sun に合わせる）。
+- 320px では見本の枠を左右いっぱいに（`.demo-mount` の負のマージン）。
+- 点検：JS なし・動きを減らす・Tab の順・スマホのメニュー・フォームのエラー表示・320px の見本。responsive／contrast／audit とも NG なし。

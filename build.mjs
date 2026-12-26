@@ -23,6 +23,9 @@ const LOCAL_FONTS = process.env.LOCAL_FONTS || ""; // 手元の検査用：fonts
 
 const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 const nl = (s = "") => esc(s).replace(/\n/g, "<br>");
+// 画像の候補（-800.webp があれば srcset を付ける。横長の画面写真だけ）
+import { existsSync as _ex } from "node:fs";
+const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
@@ -114,7 +117,7 @@ const secHead = (title, lead = "", tag = "h2", label = "") => `
 const workCard = (w, { h = "h3", cls = "" } = {}) => {
   const img = w.vertical
     ? `<div class="frame frame-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></div>`
-    : `<div class="frame"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></div>`;
+    : `<div class="frame"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 92vw, (max-width: 1000px) 60vw, 40vw")} alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></div>`;
   return `
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
@@ -128,7 +131,7 @@ const serviceRow = (s, { h = "h3" } = {}) => {
   const ws = s.works.map((k) => workBy[k]).filter(Boolean);
   const art = (w, extra = "") => w.vertical
     ? `<a class="frame frame-dark${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></a>`
-    : `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></a>`;
+    : `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 92vw, 56vw")} alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></a>`;
   const tags = (s.plans.length ? s.plans.map((p) => p.name) : s.why.map((p) => p.name)).slice(0, 4);
   return `
 <div class="svc-row" id="svc-${s.slug}">
@@ -234,7 +237,7 @@ const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
   <div class="hero-tiles" aria-hidden="true">
-    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}" alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
+    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 50vw, 30vw")} alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}" aria-label="${esc(site.hero.sticker.label.replace(/\n/g, ""))}">
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>

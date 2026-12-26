@@ -18,7 +18,16 @@
     btn.addEventListener("click", function () { setMenu(true); });
     closeBtn.addEventListener("click", function () { setMenu(false); });
     menu.addEventListener("click", function (e) { if (e.target.closest("a")) setMenu(false); });
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !menu.hidden) setMenu(false); });
+    document.addEventListener("keydown", function (e) {
+      if (menu.hidden) return;
+      if (e.key === "Escape") { setMenu(false); return; }
+      if (e.key === "Tab") { // メニューの中でフォーカスを回す
+        var f = menu.querySelectorAll("a[href], button:not([disabled])"); if (!f.length) return;
+        var first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    });
   }
 
   // ───────── 動き（すべて transform／opacity だけ。動きを減らす設定では何もしない） ─────────

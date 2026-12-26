@@ -69,6 +69,11 @@ h1,h2,h3,.big,.disp{line-break:strict;overflow-wrap:anywhere;font-feature-settin
 /* ヘッダー（固定。下の章の色＝data-theme に合わせて色が変わる。送ると行のナビは消え、丸いボタンだけ残る） */
 .hd{position:fixed;left:0;right:0;top:0;z-index:20;transition:transform .4s var(--ease)}
 .hd.is-away{transform:translateY(-110%)}
+.hd::before{content:"";position:absolute;inset:0;background:var(--hd-bg,rgba(255,251,234,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .3s;z-index:-1;box-shadow:0 1px 0 var(--hair)}
+.hd.is-scrolled::before{opacity:1}
+.hd.hd-dark{--hd-bg:rgba(13,35,56,.78)}
+.hd.hd-sun{--hd-bg:rgba(252,187,56,.9)}
+.hd.is-scrolled .hd-in{padding-top:12px;padding-bottom:10px}
 .hd-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding-top:20px;padding-bottom:14px}
 .logo{display:inline-flex;align-items:center;gap:12px;color:var(--ink);transition:color .3s;justify-self:start;min-height:44px}
 .logo img,.logo svg{width:36px;height:38px;flex:none;transition:transform .5s var(--ease)}
@@ -590,6 +595,7 @@ body.menu-open{overflow:hidden}
 }
 @media (max-width:360px){
   .logo .wm{font-size:14px;letter-spacing:.02em}
+  .demo-mount{margin-left:-14px;margin-right:-14px;border-width:3px}
   .logo img,.logo svg{width:26px;height:28px}
   .menu-btn{padding:0 12px;font-size:13px;gap:6px}
   .hd-in{gap:12px}
