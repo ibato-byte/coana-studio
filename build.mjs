@@ -67,6 +67,34 @@ const realSizes = (html) => html.replace(/<img([^>]*?)src="(\/images\/[^"]+\.web
   const fix = (t) => t.replace(/\swidth="\d+"/, "").replace(/\sheight="\d+"/, "");
   return `<img${fix(a)}src="${src}"${fix(c)} width="${s[0]}" height="${s[1]}">`;
 });
+
+// 日本語の文を「文節」の切れ目でだけ折る（Google の BudouX。build のときだけ使う。入っていなければ今までどおり）。
+// 文節の間に <wbr> を入れ、<span class="bx">（keep-all）で包む。語の途中の折れ（「問い合／わせ」「デザイ／ン」）と、終わりの1〜2字だけの行がなくなる。
+let _bx = null;
+try { const { loadDefaultJapaneseParser } = await import("budoux"); _bx = loadDefaultJapaneseParser(); } catch (e) { console.warn("budoux がないので、文節での折り返しは付けない"); }
+const _phr = (t) => {
+  if (!_bx) return null;
+  // 実体参照（&amp; など）を割らないよう、元の文で分けてから esc する。「・」「／」の後ろも切れ目にする
+  return _bx.parse(t).flatMap((p) => p.split(/(?<=[・／])/)).filter(Boolean);
+};
+const jp = (raw) => { const ps = _phr(raw);
+  // 終わりの文節が1〜2字（「相談」「改善」）なら前の文節とつなげて、2字だけの行を作らない
+  let tail = "";
+  if (ps && ps.length > 1 && ps[ps.length - 1].replace(/[、。，．！？!?）」』]/g, "").length <= 2) { const last = ps.pop(); tail = `<span class="nb">${esc(ps.pop() + last)}</span>`; }
+  if (!ps) return null;
+  if (!ps.length) return tail ? `<span class="bx">${tail}</span>` : null;
+  return ps.length + (tail ? 1 : 0) > 1 ? `<span class="bx">${ps.map(esc).join("<wbr>")}${tail ? "<wbr>" + tail : ""}</span>` : null; };
+const unesc = (s) => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+// できあがった HTML の「字だけの要素」に文節の切れ目を入れる。JS が字を分ける見出し（.split・.big）と、読み上げ用の隠し文は除く
+const phrase = (html) => {
+  if (!_bx) return html;
+  const wrap = (open, text, close, all) => { if (/class="[^"]*(split|big|visually-hidden|crumb|idx|clock)/.test(open) || text.trim().length < 7) return all; const h = jp(unesc(text)); return h ? open + h + close : all; };
+  return html
+    .replace(/(<(p|h2|h3|dd|strong|figcaption|li)(?:\s[^>]*)?>)([^<]{7,})(<\/\2>)/g, (all, open, tag, text, close) => wrap(open, text, close, all))
+    .replace(/(<\/svg><span>)([^<]{7,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => wrap(open, text, close, all))
+    .replace(/(<span>)([^<]{7,})(<\/span>\s*<svg class="i")/g, (all, open, text, close) => wrap(open, text, close, all))
+    .replace(/(<span class="fl-t">)([^<]{7,})(<\/span>)/g, (all, open, text, close) => wrap(open, text, close, all));
+};
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
 const serviceBy = Object.fromEntries(services.map((s) => [s.slug, s]));
@@ -161,7 +189,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
   return `
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
-  <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
+  <div class="card-row"><${h}><span class="idx">${String(works.findIndex((x) => x.slug === w.slug) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
   <p>${nbTail(esc(w.summary))}<span class="scope">${dots(w.scope)}</span></p>
 </a>`;
 };
@@ -264,9 +292,9 @@ ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
 <main id="main" data-theme="light">
-${realSizes(noWidow(body))}
+${realSizes(noWidow(phrase(body)))}
 </main>
-${noWidow(cta())}
+${noWidow(phrase(cta()))}
 ${footer()}
 <script src="/assets/main.js?v=${VER}" defer></script>
 ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` : ""}
@@ -387,7 +415,7 @@ const workPage = (w) => {
         </dl>
       </aside>` : "" /* 担当範囲は上の仕様の表にあるので、ここではくり返さない */}
     </div>
-    ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${nbTail(esc(f))}</span></li>`).join("")}</ol></section>` : ""}
+    ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
       <h2 class="h2s">設計のポイント</h2>
       <div class="grid3">${w.points.map((p, i) => `<div class="pt"><span class="step-n">POINT 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>

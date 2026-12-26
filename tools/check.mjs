@@ -13,6 +13,7 @@ for (const file of htmls) {
   const title = (html.match(/<title>(.*?)<\/title>/) || [])[1] || "";
   if (!title || title.length > 70) ng.push(`${rel}: title ${title.length}字`);
   if (/\{\{|undefined|\[object Object\]|NaN/.test(html)) ng.push(`${rel}: 空の値が残っている`);
+  if (/<span class="idx">00<\/span>/.test(html)) ng.push(`${rel}: 作品の番号が 00（一覧にない作品を数えている）`); // 2026-12-26：サービスのページのカードが全部 00 だった
   for (const w of BAD_WORDS) if (w.test(html.replace(/<script[\s\S]*?<\/script>/g, ""))) ng.push(`${rel}: 使わない言葉 ${w}`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
     const p = m[1];

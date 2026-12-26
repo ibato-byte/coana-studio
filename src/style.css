@@ -215,6 +215,7 @@ body.menu-open{overflow:hidden}
 .js .split.is-split{opacity:1;animation:none}
 @keyframes forceShow{to{opacity:1}}
 .nb{white-space:nowrap}
+.bx{word-break:keep-all;overflow-wrap:anywhere}
 .brk{display:none}
 .split .wd{display:inline-block;white-space:nowrap}
 .split .wd-free{display:inline;white-space:normal}
