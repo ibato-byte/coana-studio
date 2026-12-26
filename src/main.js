@@ -44,8 +44,13 @@
   if (loader && !reduce && !seen) {
     var n = 0, nEl = loader.querySelector("[data-loader-n]"), bar = loader.querySelector(".loader-bar i");
     var t0 = performance.now();
+    // 見出しの書体（Dela Gothic One）が届くまで幕を開けない（最長 2.5 秒）。代わりの書体から切り替わる瞬間の行のずれを、幕の裏で済ませる
+    var fontReady = false;
+    try { document.fonts.load('1em "Dela Gothic One"', "伝わるデザインとCOANA").then(function () { fontReady = true; }, function () { fontReady = true; }); } catch (eF) { fontReady = true; }
     (function tick(now) {
-      var p = Math.min(1, (now - t0) / 900);
+      var el = now - t0;
+      var p = Math.min(1, el / 900);
+      if (p >= 1 && !fontReady && el < 2500) p = 0.99; // 99% で待つ
       n = Math.round(p * 100);
       if (nEl) nEl.textContent = n + "%";
       if (bar) bar.style.setProperty("--w", n + "%");
@@ -145,7 +150,7 @@
     // 見出しを1字ずつに分ける（読み上げは元の文のまま）
     var splitEl = function (el) {
       if (el.querySelector(".ch")) return;
-      el.__orig = el.innerHTML; el.__w = el.clientWidth;
+      el.__orig = el.innerHTML; el.__w = el.clientWidth || (el.parentElement && el.parentElement.clientWidth) || 0;
       var text = el.textContent;
       var n = 0;
       function wrap(node) {
@@ -154,7 +159,8 @@
           // 「、」「。」や空白で区切った語ごとにまとめ、語の途中で行が折れないようにする（「〜もの／を。」のような1〜2字の行を作らない）
           var words = node.textContent.replace(/\n/g, "").match(/[^、。，．,.!?！？ ]+[、。，．,.!?！？ ]*|[、。，．,.!?！？ ]+/g) || [];
           // 長い語は、ひらがな→漢字・カタカナ・英数の切れ目（おおよその文節）で分ける。1行に入る字数（幅÷字の大きさ）を超える塊は等分する
-          var maxChars = Math.max(4, Math.floor((el.clientWidth || 320) / (parseFloat(getComputedStyle(el).fontSize) || 16)));
+          var boxW = el.clientWidth || (el.parentElement && el.parentElement.clientWidth) || 320; // インラインの要素は clientWidth が 0 なので親の幅で
+          var maxChars = Math.max(4, Math.floor(boxW / (parseFloat(getComputedStyle(el).fontSize) || 16)));
           var chunks = [];
           words.forEach(function (w) {
             var m = w.match(/^(.*?)([、。，．,.!?！？ ]*)$/), body = m[1], tail = m[2];
@@ -183,7 +189,7 @@
               return out;
             };
             merged.forEach(function (s) {
-              if (s.length <= maxChars) { chunks.push(s); return; }
+              if (s.length <= maxChars || /^[\x00-\x7f\u00a0]+$/.test(s)) { chunks.push(s); return; } // 英字だけの語（COANA・STUDIO）は途中で折らない
               subsplit(s).forEach(function (t) {
                 if (t.length <= maxChars) { chunks.push(t); return; }
                 // それでも1行に入らない塊は、前の部分は自然に折り返させ（free）、終わりの3字だけ固定して1〜2字の行を残さない
@@ -217,7 +223,7 @@
       clearTimeout(resplitT);
       resplitT = setTimeout(function () {
         document.querySelectorAll(".split.is-split").forEach(function (el) {
-          var w = el.clientWidth; if (!el.__w || (w > el.__w * 0.85 && w < el.__w * 1.3)) return;
+          var w = el.clientWidth || (el.parentElement && el.parentElement.clientWidth) || 0; if (!el.__w || (w > el.__w * 0.85 && w < el.__w * 1.3)) return;
           var wasIn = el.classList.contains("is-in");
           el.innerHTML = el.__orig; el.classList.remove("is-split"); el.removeAttribute("aria-label");
           splitEl(el);

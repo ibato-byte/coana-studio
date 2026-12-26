@@ -5,7 +5,7 @@ const OUT = new URL("../dist/", import.meta.url).pathname;
 const htmls = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith(".html") && htmls.push(p); } })(OUT);
 const ng = [];
-const BAD_WORDS = [/自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/];
+const BAD_WORDS = [/自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");
   const rel = file.slice(OUT.length - 1);

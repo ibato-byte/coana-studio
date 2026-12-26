@@ -14,6 +14,9 @@ COANA TOKYO合同会社のデザイン・コンテンツ制作ブランド「COA
 - **マウスに付いてくる点（カスタムカーソル）は置かない**（2026-12-26 オーナー「ポインタの・が鬱陶しい」。作品の上の「見る」の丸も一緒に外した）。
 - 書体の読み込みは Google Fonts（Dela Gothic One・Noto Sans JP 400/500/700）。作業環境から Google Fonts に届かないときは `LOCAL_FONTS=/tmp/qa-fonts/node_modules/@fontsource node build.mjs`（`npm i @fontsource/dela-gothic-one @fontsource/noto-sans-jp` を /tmp/qa-fonts に入れておく）で手元のフォントを使う。本番のビルドには付けない。
 - 以前の決定（白地・黄色はしるしだけ・見出し明朝）は 2026-12-26 の3回目の指示で置き換えた。戻さない。
+- **トップの見出しは「伝わるデザインと、動くシステムを。」**（2026-12-26 オーナー指摘「『見た人が、動きたくなるものを。』は意味不明かも」。何をつくる所かが一読で分かる言葉にする＝見せるもの（デザイン）と、業務を支える仕組み（システム）の2本柱。`site.json` の `tagline`・`hero.title`・`hero.title_mark`、`tools/og/og.html`。前の言葉に戻さない）。
+- **デザインも社内のメンバーがつくっている**（2026-12-26 オーナー指摘）。「デザイナーのカンプを実装」「カンプどおりに」のように、外のデザイナーの絵を実装しただけに読める書き方をしない（`tools/check.mjs` が「デザイナーの」「カンプ」を止める）。担当範囲は「企画・デザイン・実装・公開・計測」。
+- **書体が届いた瞬間に画面がずれないように（CLS）**：①見出しに `"palt"` を付けない（Dela Gothic One には無く、代わりの書体だけ詰まって行数が変わる。作品ページで 0.22 ずれていた）。②代わりの書体 `Disp Fallback` は端末の太いゴシックで、英字・数字・「、。・「」／」の幅を `unicode-range`＋`size-adjust` で Dela に寄せてある。③読み込みの幕は見出しの書体が届くまで開けない（最長 2.5 秒）。確かめる道具は `tools/fontswap.mjs`（書体を遮った表示と比べる。8 か所まで可）と `tools/cls.mjs`（遅い回線での CLS。時間がかかるので `npm run qa:cls`）。
 
 ## つくり
 - **さわれる見本（顧客管理・自動化の管理）**は `demo/`（Vite＋React。`demo/src/` の CrmDemo・HubDemo・demoParts・tour・demo.css はコーポレートの `src/works/` から移したもの）。`npm run build` が先に `public/assets/demo/demo.js`・`demo.css` を作り、作品ページ（`works.json` の `demo` が crm／hub のもの）だけが読み込む。見本の決まり（データは作りもの・通信しない・本物にある機能だけ・「流れを見る／さわってみる」・動きを減らす設定でも自動で始めるがすべる動きはしない）はコーポレートの CLAUDE.md の「開発事例」の節と同じ。見本の中の左上の印は作りものの印（`demo/src/logo.tsx`。実在のロゴは出さない）。
@@ -34,7 +37,7 @@ COANA TOKYO合同会社のデザイン・コンテンツ制作ブランド「COA
 
 ## 変えたら
 1. `npm run build` が OK であること（`tools/check.mjs`：リンク・画像の alt と大きさ・h1・OG/テーマ色/アイコン・使わない言葉・明朝の名残）。
-2. `node tools/serve.mjs` を立ち上げて `npm run qa`（`tools/responsive.mjs`＝全ページ × 12 の幅で横はみ出し・文字の切れ・12px 未満・壊れた画像・JS エラー／`tools/contrast.mjs`＝文字と背景のコントラスト AA／`tools/audit.mjs`＝文字の重なり・札の上の字・押しにくさ・端に張り付く字やボタン・開いたメニュー。PC の幅は高さ 620 でも測る／`tools/orphans.mjs`＝文の終わりの1〜2字だけの行）が NG なしであること。本文の終わりは `build.mjs` の `noWidow` が終わりの4字を `.nb`（折り返さない）で固める。サービス名・作品名の折る位置は JSON の `wrap`（｜）。環境変数 `PLAYWRIGHT_MODULE=playwright-core CHROME_PATH=/usr/bin/google-chrome`。
+2. `node tools/serve.mjs` を立ち上げて `npm run qa`（`tools/responsive.mjs`＝全ページ × 12 の幅で横はみ出し・文字の切れ・12px 未満・壊れた画像・JS エラー／`tools/contrast.mjs`＝文字と背景のコントラスト AA／`tools/audit.mjs`＝文字の重なり・札の上の字・押しにくさ・端に張り付く字やボタン・開いたメニュー。PC の幅は高さ 620 でも測る／`tools/orphans.mjs`＝文の終わりの1〜2字だけの行／`tools/fontswap.mjs`＝書体が届く前後で見出しの行数が変わらないか）が NG なしであること。本文の終わりは `build.mjs` の `noWidow` が終わりの4字を `.nb`（折り返さない）で固める。サービス名・作品名の折る位置は JSON の `wrap`（｜）。環境変数 `PLAYWRIGHT_MODULE=playwright-core CHROME_PATH=/usr/bin/google-chrome`。
 3. `google-chrome --headless=new --screenshot` などで PC（1440）とスマホ（390）を撮って目でも見る（ヒーローの札と見出しの重なり、見出しの改行、黄色の面の曲線、読み込みの幕が開くか）。
 4. ヒーローの文言・ロゴ・色・サービスの名前や料金を変えたら `node tools/og/render.mjs` で OG 画像（共通＋サービスごとの `public/images/og/svc-<slug>.jpg`）とアイコンを作り直す。
 5. 作品を足したら `content/works.json` と `public/images/works/`、関係するサービスの `works` に slug を足す。共有画像は `public/images/og/<slug>.jpg`（1200×630 の JPG。LINE など webp を読めない所があるため。縦長の画面はクリームの地に置く）も作る。

@@ -28,7 +28,7 @@ import { existsSync as _ex } from "node:fs";
 // 見出しの折り返し位置：works.json の `wrap`（「|」で区切る）があればそこだけで折る。なければ名前のまま
 const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join("<wbr>") : esc(w.name));
 // 料金の行：「／」の区切りでだけ折る（金額の途中で折れないように）
-const priceHtml = (line = "") => String(line).split("／").map((p) => `<span class="nb">${esc(p)}</span>`).join("／<wbr>");
+const priceHtml = (line = "", note = "") => String(line).split("／").map((p, i, a) => `<span class="nb">${esc(p)}${i === a.length - 1 && note ? `<small>${esc(note)}</small>` : ""}</span>`).join("／<wbr>");
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
 
@@ -158,7 +158,7 @@ const serviceRow = (s, { h = "h3" } = {}) => {
     <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
     <p>${esc(s.short)}</p>
     <div class="pills">${tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
-    <span class="price">${priceHtml(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</span>
+    <span class="price">${priceHtml(s.price_line, s.price_note)}</span>
     <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
   </div>
   <div class="svc-art">
@@ -258,7 +258,7 @@ const home = () => `
   <div class="hero-tiles" aria-hidden="true">
     ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 50vw, 30vw")} alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
   </div>
-  <a class="sticker" href="${site.hero.sticker.href}" aria-label="${esc(site.hero.sticker.label.replace(/\n/g, ""))}">
+  <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
     <span class="sticker-core">${icon.play}</span>
   </a>
@@ -386,7 +386,7 @@ const servicePage = (s) => {
     <span class="n">${s.num}</span>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
-    <p class="price-big">${priceHtml(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
+    <p class="price-big">${priceHtml(s.price_line, s.price_note)}</p>
     <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する</a><a class="btn btn-o" href="#plans">料金を見る</a></div>
   </div>
 </article>
@@ -486,7 +486,9 @@ const notFound = () => `
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "assets"), { recursive: true });
 if (existsSync(join(ROOT, "public"))) cpSync(join(ROOT, "public"), OUT, { recursive: true });
-writeFileSync(join(OUT, "assets/style.css"), css);
+// 配るCSSは、コメントと行頭の空白・改行だけ取る（calc() の中の空白などには触らない）
+const cssMin = css.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
+writeFileSync(join(OUT, "assets/style.css"), cssMin);
 if (LOCAL_FONTS) {
   const fd = join(OUT, "assets/fonts"); mkdirSync(fd, { recursive: true });
   let fcss = "";
@@ -523,5 +525,24 @@ add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へ�
 out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "お探しのページは見つかりませんでした。COANA STUDIO のトップから、つくったもの・できることをご覧ください。", body: notFound(), noindex: true }));
 
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${BUILD}</lastmod></url>`).join("\n")}\n</urlset>\n`);
-writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}\n\n> ${site.description}\n\n## ページ\n${pages.map((p) => `- ${site.url}${p}`).join("\n")}\n\n## できること\n${services.map((s) => `- ${s.name}：${s.short}（${s.price_line}${s.price_note}）`).join("\n")}\n`);
+writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}
+
+> ${site.description}
+
+## おもなページ
+- [トップ](${site.url}/)
+- [つくったもの（作品の一覧）](${site.url}/works/)
+- [できること（サービスと料金の目安）](${site.url}/services/)
+- [スタジオについて](${site.url}/about/)
+- [お問い合わせ](${site.url}/contact/)
+
+## できること
+${services.map((s) => `- [${s.name}](${site.url}/services/${s.slug}/)：${s.short}（${s.price_line}${s.price_note}）`).join("\n")}
+
+## つくったもの
+${works.map((w) => `- [${w.name}](${site.url}/works/${w.slug}/)：${w.kind}。${w.summary}`).join("\n")}
+
+## 運営
+- [${site.operator.name}](${site.operator.url})
+`);
 console.log(`built ${pages.length + 1} pages → dist/`);

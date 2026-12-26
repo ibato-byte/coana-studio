@@ -2,6 +2,15 @@
    手本は rovebeyond.com（2026-12-26 オーナー指示）：大きな書体・左右非対称の作品の並び・丸いボタン・曲線で始まる色の面・キャラクター。 */
 /* 見出しの書体（Dela Gothic One）が届くまでの代わり：端末の太いゴシック。細い字から太い字へ切り替わる見え方を小さくする */
 @font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap}
+/* 代わりの書体の幅を Dela Gothic One に寄せる（英字・数字は広く、「、。・」などは狭い）。届いた瞬間に見出しの行数が変わってずれるのを防ぐ。値は tools/fontswap.mjs で確かめる */
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0030-0039,U+0041-005A;size-adjust:128%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0061-007A;size-adjust:112%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+0020;size-adjust:87%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3001;size-adjust:41%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+3002;size-adjust:33%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+30FB;size-adjust:35%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+300C-300D;size-adjust:46%}
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap;unicode-range:U+FF0F;size-adjust:50%}
 :root{
   --cream:#fffbea; --paper:#fff6d6; --ink:#16334d; --ink-deep:#0d2338; --body:#3d576c; --sub:#4f6a80;
   --sun:#fcbb38; --sun-l:#ffd85a; --sun-d:#e9a51f; --line:#e8dfc3; --white:#ffffff; --line-green:#06c755; --bad:#c0392b;
@@ -25,7 +34,8 @@ a{color:var(--ink);text-decoration:none}
 p{margin:0}
 h1,h2,h3{margin:0;line-height:1.25;font-weight:700}
 .disp{font-family:var(--disp);font-weight:400;letter-spacing:.01em;line-height:1.05}
-h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere;font-feature-settings:"palt";text-wrap:balance}
+/* 見出しに "palt"（字を詰める）は付けない：Dela Gothic One には無く、届くまでの代わりの書体だけ詰まって、書体が届いた瞬間に行が増えてずれる（CLS）。本文の書体の小見出し（.pt h3）だけ付ける */
+h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
 .skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:50}
 .skip:focus{left:8px;color:var(--ink);background:var(--sun)}
@@ -307,7 +317,7 @@ body.menu-open{overflow:hidden}
 .svc-side .n::after{content:"";width:40px;height:2px;background:currentColor}
 .svc-side h2,.svc-side h3{font-family:var(--disp);font-weight:400;font-size:clamp(30px,3vw,44px);line-height:1.15}
 .svc-side p{font-size:17px;line-height:1.85;max-width:460px}
-.svc-side .price{font-weight:700;font-size:15px;background:var(--ink);color:var(--sun);border-radius:999px;padding:9px 16px;line-height:1.2}
+.svc-side .price{font-weight:700;font-size:15px;background:var(--ink);color:var(--sun);border-radius:22px;padding:9px 16px;line-height:1.45}
 .svc-side .price small{font-weight:500;font-size:12.5px;margin-left:6px;opacity:.9}
 .svc-side .pills .pill{border-color:var(--ink)}
 .svc-side .link{border-color:var(--ink)}
@@ -370,7 +380,7 @@ body.menu-open{overflow:hidden}
 .points{margin-top:72px}
 .pt{background:var(--white);border-radius:var(--r);padding:28px 26px;display:flex;flex-direction:column;gap:10px;box-shadow:0 2px 0 var(--line)}
 .pt .step-n{font-family:var(--disp);font-size:15px;letter-spacing:.06em;color:var(--ink);background:var(--sun);border-radius:999px;padding:6px 12px;align-self:flex-start;line-height:1}
-.pt h3{font-size:18px;line-height:1.5}
+.pt h3{font-size:18px;line-height:1.5;font-feature-settings:"palt"}
 .pt p{font-size:14.5px;color:var(--body);line-height:1.8}
 .others{margin-top:80px}
 
@@ -469,7 +479,7 @@ body.menu-open{overflow:hidden}
 .ft-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--sun);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
 .ft-nav a:hover::after{transform:scaleX(1);transform-origin:left}
 .ft-meta{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.ft-wm{margin:0;font-family:var(--disp);font-size:clamp(40px,7.4vw,150px);line-height:1;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
+.ft-wm{margin:0;font-family:var(--disp);font-size:clamp(40px,7.4vw,122px);line-height:1;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
 .ft-copy{border-top:1px solid var(--hair);padding-top:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 .ft-copy a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0}
 .totop{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none!important}
@@ -636,7 +646,7 @@ body.menu-open{overflow:hidden}
   .sec-head h1,.sec-head h2{font-size:36px}
   .big{font-size:40px}
   .cta h2{font-size:30px}
-  .svc-hero h1,.work-head h1{font-size:32px}
+  .svc-hero h1,.work-head h1{font-size:31px}
   .logo .wm{font-size:14px;letter-spacing:.02em}
   .demo-mount{margin-left:-14px;margin-right:-14px;border-width:3px}
   .logo img,.logo svg{width:26px;height:28px}
