@@ -8,7 +8,7 @@
     "build": "vite build -c demo/vite.config.mjs && node build.mjs && node tools/check.mjs",
     "build:site": "node build.mjs && node tools/check.mjs",
     "preview": "node tools/serve.mjs",
-    "qa": "node tools/responsive.mjs && node tools/contrast.mjs",
+    "qa": "node tools/responsive.mjs && node tools/contrast.mjs && node tools/audit.mjs && node tools/orphans.mjs",
     "og": "node tools/og/render.mjs"
   },
   "engines": {

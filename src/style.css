@@ -182,6 +182,7 @@ body.menu-open{overflow:hidden}
 .js .split{opacity:0;animation:forceShow 0s 2.5s forwards}
 .js .split.is-split{opacity:1;animation:none}
 @keyframes forceShow{to{opacity:1}}
+.nb{white-space:nowrap}
 .split .wd{display:inline-block;white-space:nowrap}
 .split .wd-free{display:inline;white-space:normal}
 .js .split .ch{display:inline-block;opacity:0;transform:translateY(.45em) rotate(3deg);transform-origin:left bottom}
@@ -402,7 +403,7 @@ body.menu-open{overflow:hidden}
 .plan .best{font-size:13.5px;color:var(--sub);margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
 .faq{display:flex;flex-direction:column;border-top:2px solid var(--ink)}
 .faq details{border-bottom:2px solid var(--line)}
-.faq summary{cursor:pointer;list-style:none;padding:22px 0;font-weight:700;font-size:17px;display:flex;align-items:center;gap:14px}
+.faq summary{cursor:pointer;list-style:none;padding:22px 0;font-weight:700;font-size:17px;display:flex;align-items:center;gap:14px;text-wrap:balance;line-break:strict}
 .faq summary .idx{font-size:13px;margin:0;vertical-align:0}
 .faq summary .i{margin-left:auto;flex:none;width:28px;height:28px;padding:6px;border-radius:50%;border:1.5px solid var(--ink);transition:transform .4s var(--ease),background .3s,color .3s}
 .faq details[open] summary .i{transform:rotate(135deg);background:var(--ink);color:var(--cream)}
@@ -632,6 +633,8 @@ body.menu-open{overflow:hidden}
 @media (max-width:360px){
   .sec-head h1,.sec-head h2{font-size:36px}
   .big{font-size:40px}
+  .cta h2{font-size:30px}
+  .svc-hero h1,.work-head h1{font-size:32px}
   .logo .wm{font-size:14px;letter-spacing:.02em}
   .demo-mount{margin-left:-14px;margin-right:-14px;border-width:3px}
   .logo img,.logo svg{width:26px;height:28px}

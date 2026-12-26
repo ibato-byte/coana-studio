@@ -29,6 +29,17 @@ import { existsSync as _ex } from "node:fs";
 const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join("<wbr>") : esc(w.name));
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
+
+// 文の終わりの1〜2字だけが次の行に落ちないように、終わりの4字（＋句読点）を折り返さない塊にする（<span class="nb">）。
+// 字だけの p・li の中の span・h3・dd・summary の中の span が対象。JS で字を分ける見出し（.split・.big）は main.js が同じことをする。
+const nbTail = (t) => {
+  const m = t.match(/^([\s\S]*?)([^\s、。，．！？!?）」』]{1,4})([、。，．！？!?）」』]*)$/);
+  if (!m || !m[1] || m[1].length < 6 || /&[a-z#0-9]*$/i.test(m[1]) || /[&;]/.test(m[2])) return t;
+  return `${m[1]}<span class="nb">${m[2]}${m[3]}</span>`;
+};
+const noWidow = (html) => html
+  .replace(/(<(p|h3|dd|figcaption)(?:\s[^>]*)?>)([^<]{10,})(<\/\2>)/g, (all, open, tag, text, close) => (/class="[^"]*(split|big|visually-hidden)/.test(open) ? all : open + nbTail(text) + close))
+  .replace(/(<span>)([^<]{10,})(<\/span>\s*(?:<\/li>|<svg class="i"))/g, (all, open, text, close) => open + nbTail(text) + close);
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
 const serviceBy = Object.fromEntries(services.map((s) => [s.slug, s]));
@@ -124,7 +135,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
   <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
-  <p>${esc(w.summary)}<span class="scope">${esc(w.scope)}</span></p>
+  <p>${nbTail(esc(w.summary))}<span class="scope">${nbTail(esc(w.scope))}</span></p>
 </a>`;
 };
 
@@ -142,7 +153,7 @@ const serviceRow = (s, { h = "h3" } = {}) => {
 <div class="svc-row" id="svc-${s.slug}">
   <div class="svc-side">
     <span class="n">${s.num}</span>
-    <${h}><a href="/services/${s.slug}/">${esc(s.name)}</a></${h}>
+    <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
     <p>${esc(s.short)}</p>
     <div class="pills">${tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
     <span class="price">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</span>
@@ -226,9 +237,9 @@ ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
 <main id="main" data-theme="light">
-${body}
+${noWidow(body)}
 </main>
-${cta()}
+${noWidow(cta())}
 ${footer()}
 <script src="/assets/main.js?v=${VER}" defer></script>
 ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` : ""}
@@ -371,7 +382,7 @@ const servicePage = (s) => {
   <div class="wrap">
     <p class="crumb"><a href="/services/">できること</a> / ${esc(s.name)}</p>
     <span class="n">${s.num}</span>
-    <h1>${esc(s.name)}</h1>
+    <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
     <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する</a><a class="btn btn-o" href="#plans">料金を見る</a></div>
