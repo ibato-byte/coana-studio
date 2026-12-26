@@ -696,7 +696,7 @@ body.menu-open{overflow:hidden}
    重ねて傾けた6枚の札をやめ、そろえて並べた2列の壁に。壁は右いっぱい・上から下まで続き、上下は画面の外へ消えていく（作品がまだ続いて見える）。
    左は見出し、右は壁。壁の左端は「見出しの幅（8.6字ぶん）＋56px」より右なので、どの幅でも字と重ならない。 */
 .hero-wall{position:absolute;top:0;bottom:0;right:var(--tr);left:calc(var(--tl) + 8.6*var(--h1) + 56px);z-index:1;pointer-events:none;display:flex;justify-content:flex-end;align-items:flex-start;gap:clamp(12px,1.3vw,20px);
-  -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 128px,#000 calc(100% - 110px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 128px,#000 calc(100% - 110px),transparent 100%)}
+  -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 66px,#000 156px,#000 calc(100% - 110px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,transparent 66px,#000 156px,#000 calc(100% - 110px),transparent 100%)}
 .wall-col{flex:1 1 0;min-width:0;max-width:320px;display:flex;flex-direction:column;gap:clamp(12px,1.3vw,20px);transform:translate3d(0,calc(var(--off,0px) + var(--sp,0)*var(--k,0px) + var(--my)*var(--d,0)),0);will-change:transform}
 .wc1{--off:-64px;--k:-70px;--d:.5}
 .wc2{--off:-236px;--k:80px;--d:-.5}
@@ -710,7 +710,7 @@ body.menu-open{overflow:hidden}
 @media (max-width:1000px){
   /* 縦に積む幅：壁は見出しの上の帯（3列。左右は画面いっぱい、上はヘッダーの下に消える） */
   .hero-wall{position:relative;left:auto;right:auto;top:auto;bottom:auto;order:0;flex:1 1 auto;width:100%;min-height:clamp(250px,58vw,520px);max-height:62svh;justify-content:center;gap:10px;overflow:hidden;
-    -webkit-mask-image:linear-gradient(180deg,transparent 0,#000 92px,#000 calc(100% - 64px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 92px,#000 calc(100% - 64px),transparent 100%)}
+    -webkit-mask-image:linear-gradient(180deg,transparent 0,transparent 56px,#000 116px,#000 calc(100% - 64px),transparent 100%);mask-image:linear-gradient(180deg,transparent 0,transparent 56px,#000 116px,#000 calc(100% - 64px),transparent 100%)}
   .wall-col{flex:0 0 31.6vw;max-width:none;gap:10px}
   .wc3{display:flex}
   .wc1{--off:-7vw;--k:-30px}.wc2{--off:-27vw;--k:36px}.wc3{--off:-15vw;--k:-22px}
