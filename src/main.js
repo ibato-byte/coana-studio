@@ -296,6 +296,28 @@
     return ok;
   }
 
+  // 下書き：書いている途中でほかのページを見て戻っても、内容が消えないように、このタブの中だけに覚えておく（sessionStorage。送信が済んだら消す。同意のチェックは覚えない）
+  var DRAFT = "studio-contact-draft", draftFields = ["company", "name", "email", "type", "message"];
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(DRAFT) || "{}");
+    draftFields.forEach(function (k) { if (saved[k] && form[k] && !form[k].value) form[k].value = saved[k]; });
+  } catch (e0) { /* 覚えていなくても動く */ }
+  var saveDraft = function () {
+    try { var o = {}; draftFields.forEach(function (k) { o[k] = form[k].value; }); sessionStorage.setItem(DRAFT, JSON.stringify(o)); } catch (e1) { /* 覚えられなくても動く */ }
+  };
+  form.addEventListener("input", function (e) {
+    saveDraft();
+    // 直した欄のエラーは、その場で消す（直したのに赤い文が残ったままにしない）
+    var t = e.target;
+    if (t && t.id && t.getAttribute("aria-invalid") === "true" && String(t.value).trim()) setBad(t.id, "");
+    if (t && t.name === "consent" && t.checked) err.hidden = true;
+  });
+  // メールアドレスは、欄を離れたときに形を確かめる（送る直前まで分からない、をなくす）
+  form.email.addEventListener("blur", function () {
+    var v = form.email.value.trim();
+    if (v && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) setBad("email", "正しいメールアドレスを入力してください。");
+  });
+
   form.addEventListener("submit", function (e) {
     e.preventDefault();
     err.hidden = true;
@@ -323,11 +345,17 @@
       .then(function (res) { return res.json().then(function (j) { return { ok: res.ok && j && j.ok }; }).catch(function () { return { ok: res.ok }; }); })
       .then(function (r) {
         if (!r.ok) throw new Error("ng");
+        try { sessionStorage.removeItem(DRAFT); } catch (e4) { /* 消せなくても動く */ }
         form.hidden = true; done.hidden = false; done.scrollIntoView({ block: "start" });
+        if (!done.hasAttribute("tabindex")) done.setAttribute("tabindex", "-1");
+        done.focus({ preventScroll: true }); // 読み上げにも「送信できた」が伝わる
         if (window.gtag) window.gtag("event", "generate_lead", { form_name: "studio_contact", inquiry_type: d.type });
       })
       .catch(function () {
-        err.textContent = "送信に失敗しました。時間をおいて再度お試しいただくか、LINEからご連絡ください。"; err.hidden = false;
+        err.textContent = navigator.onLine === false
+          ? "インターネットにつながっていないようです。接続を確かめてから、もう一度「送信する」を押してください。入力した内容は残っています。"
+          : "送信に失敗しました。時間をおいて再度お試しいただくか、LINEからご連絡ください。";
+        err.hidden = false;
       })
       .finally(function () { clearTimeout(timer); submit.disabled = false; submit.innerHTML = "送信する " + (window.__arrow || ""); });
   });

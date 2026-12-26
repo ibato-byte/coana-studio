@@ -725,3 +725,44 @@ body.menu-open{overflow:hidden}
 }
 @media (prefers-reduced-motion:reduce){.wall-col{transform:translate3d(0,var(--off,0px),0)}}
 @media print{.hero-wall{display:none}}
+
+/* ───────── 仕上げ（8回目・2026-12-27。コーポレートと同じ点検の一覧を当てた分。記録は docs/polish-8.md） ───────── */
+/* P-01 自動のダークモードで色が勝手に反転しないように（明るい配色だと宣言） */
+:root{color-scheme:light}
+/* P-02 押した反応を速く（二度押しの待ち時間をなくす） */
+a,button,summary,label,select,input{touch-action:manipulation}
+/* P-03 チェックの印・入力のカーソルの色を、紺に */
+input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+.f input,.f textarea{caret-color:var(--ink)}
+/* P-04 例の文字（プレースホルダー）は、入力した字と見分けがつく濃さに */
+.f ::placeholder{color:#8a8672;opacity:1}
+/* P-05 ブラウザの自動入力で欄が黄色・水色に塗られないように（クリームの地のまま） */
+.f input:-webkit-autofill,.f input:-webkit-autofill:focus{-webkit-box-shadow:inset 0 0 0 100px var(--cream)}
+/* P-06 内容の欄は、書いた分だけ下に伸びる（対応するブラウザ） */
+.f textarea{field-sizing:content;max-height:60vh}
+/* P-07 エラーの文：13px を 14.5px に。欄の枠も太くして、どの欄かが分かるように */
+.f .msg{font-size:14.5px;font-weight:700;line-height:1.6}
+.f.is-bad input,.f.is-bad select,.f.is-bad textarea{border-width:2px}
+.form-err{font-size:15px;font-weight:700;line-height:1.7;padding:12px 14px;border:2px solid var(--bad);border-radius:12px;background:#fff}
+/* P-08 送信できたあとの知らせに移ったとき、枠線を出さない（キーボードの枠は別にある） */
+[tabindex="-1"]:focus{outline:none}
+/* P-09 フッターのリンク：スマホで押せる高さが 25px しかなかった → 44px に */
+.ft-nav a{display:inline-flex;align-items:center;min-height:44px}
+.ft-nav{gap:0 32px}
+/* P-10 全画面メニュー・見本の中を送ったとき、うしろのページまで一緒に動かない */
+.menu,.demo-mount{overscroll-behavior:contain}
+/* P-11 ホームボタンのない iPhone：フッターのいちばん下と全画面メニューの下が、下の線に重ならない */
+.ft-in{padding-bottom:calc(28px + env(safe-area-inset-bottom,0px))}
+.menu{padding-bottom:env(safe-area-inset-bottom,0px)}
+/* P-12 ページ内リンクで着いたとき、見出しが固定ヘッダーの下に隠れない */
+main [id]{scroll-margin-top:96px}
+/* P-13 行の頭にかっこ（「）が来たとき、左に半分の空きが出ない（対応するブラウザ） */
+h1,h2,h3,.lead{text-spacing-trim:trim-start}
+/* P-14 作品の壁・作品の画面は、なぞっても選ばれない（文を選ぶとき、画像まで青くならない） */
+.hero-wall,.frame img,.tile img{-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* P-15 料金・日付の数字は幅をそろえる */
+.plans,.plan,.spec,.svc-price,.price,.work-meta,time{font-variant-numeric:tabular-nums}
+/* P-16 強制カラー（Windows のハイコントラスト）：作品の壁の札・フォームの欄に枠を出す */
+@media (forced-colors:active){.tile,.frame,.f input,.f select,.f textarea,.btn{border:1px solid CanvasText}.hero-wall{-webkit-mask-image:none;mask-image:none}}
+/* P-17 作品一覧：最後の1つだけが半分の幅で残るとき、その1つを横いっぱいに（右が空かない） */
+@media (min-width:761px){.grid2>.card:last-child:nth-child(odd){grid-column:1/-1}.grid2>.card:last-child:nth-child(odd) .frame{aspect-ratio:21/9}}
