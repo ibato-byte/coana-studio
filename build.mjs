@@ -26,7 +26,7 @@ const nl = (s = "") => esc(s).replace(/\n/g, "<br>");
 // 画像の候補（-800.webp があれば srcset を付ける。横長の画面写真だけ）
 import { existsSync as _ex } from "node:fs";
 // 見出しの折り返し位置：works.json の `wrap`（「|」で区切る）があればそこだけで折る。なければ名前のまま
-const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join("<wbr>") : esc(w.name));
+const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join('<span class="brk"></span><wbr>') : esc(w.name)); // .brk はスマホの h1 でだけ必ず折る（書体が届く前後で行数が変わらないように）
 // 料金の行：「／」の区切りでだけ折る（金額の途中で折れないように）
 const priceHtml = (line = "", note = "") => String(line).split("／").map((p, i, a) => `<span class="nb">${esc(p)}${i === a.length - 1 && note ? `<small>${esc(note)}</small>` : ""}</span>`).join("／<wbr>");
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
