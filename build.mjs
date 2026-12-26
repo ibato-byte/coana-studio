@@ -25,6 +25,8 @@ const esc = (s = "") => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").r
 const nl = (s = "") => esc(s).replace(/\n/g, "<br>");
 // 画像の候補（-800.webp があれば srcset を付ける。横長の画面写真だけ）
 import { existsSync as _ex } from "node:fs";
+// 見出しの折り返し位置：works.json の `wrap`（「|」で区切る）があればそこだけで折る。なければ名前のまま
+const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join("<wbr>") : esc(w.name));
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
@@ -121,7 +123,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
   return `
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
-  <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${esc(w.name)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
+  <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
   <p>${esc(w.summary)}<span class="scope">${esc(w.scope)}</span></p>
 </a>`;
 };
@@ -305,7 +307,7 @@ const workPage = (w) => {
   <div class="wrap">
     <p class="crumb"><a href="/works/">つくったもの</a> / ${esc(w.kind)}</p>
     <div class="work-head">
-      <h1>${esc(w.name)}</h1>
+      <h1>${nameHtml(w)}</h1>
       <div class="work-meta"><span class="pill">${esc(w.kind)}</span>${w.status ? `<span class="pill pill-y">${esc(w.status)}</span>` : ""}</div>
     </div>
     <p class="lead">${esc(w.purpose)}</p>
