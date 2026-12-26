@@ -37,4 +37,4 @@ COANA TOKYO合同会社のデザイン・コンテンツ制作ブランド「COA
 2. `node tools/serve.mjs` を立ち上げて `npm run qa`（`tools/responsive.mjs`＝全ページ × 12 の幅で横はみ出し・文字の切れ・12px 未満・壊れた画像・JS エラー／`tools/contrast.mjs`＝文字と背景のコントラスト AA）が NG なしであること。環境変数 `PLAYWRIGHT_MODULE=playwright-core CHROME_PATH=/usr/bin/google-chrome`。
 3. `google-chrome --headless=new --screenshot` などで PC（1440）とスマホ（390）を撮って目でも見る（ヒーローの札と見出しの重なり、見出しの改行、黄色の面の曲線、読み込みの幕が開くか）。
 4. ヒーローの文言・ロゴ・色を変えたら `node tools/og/render.mjs` で OG 画像とアイコンを作り直す。
-5. 作品を足したら `content/works.json` と `public/images/works/`、関係するサービスの `works` に slug を足す。
+5. 作品を足したら `content/works.json` と `public/images/works/`、関係するサービスの `works` に slug を足す。共有画像は `public/images/og/<slug>.jpg`（1200×630 の JPG。LINE など webp を読めない所があるため。縦長の画面はクリームの地に置く）も作る。

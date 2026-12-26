@@ -497,7 +497,7 @@ const add = (path, opts) => { pages.push(path); out(path, page({ path, ...opts }
 add("/", { title: site.brand, description: site.description, body: home(), type: "WebSite" });
 add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・業務システム・動画・ゲームの実物です。サイトは本物のページを開け、業務システムは見本をさわって試せます。", body: worksIndex(), type: "CollectionPage" });
 for (const w of works) add(`/works/${w.slug}/`, {
-  title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: w.image, type: "ItemPage", demo: Boolean(w.demo),
+  title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
 add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage" });
