@@ -1,9 +1,11 @@
 /* COANA STUDIO ─ クリーム色の地に、太い見出しと大きな作品。黄色（ロゴの羽の色）は面で、紺は文字と暗い場面で。
    手本は rovebeyond.com（2026-12-26 オーナー指示）：大きな書体・左右非対称の作品の並び・丸いボタン・曲線で始まる色の面・キャラクター。 */
+/* 見出しの書体（Dela Gothic One）が届くまでの代わり：端末の太いゴシック。細い字から太い字へ切り替わる見え方を小さくする */
+@font-face{font-family:'Disp Fallback';src:local('HiraginoSans-W8'),local('Hiragino Sans W8'),local('HiraKakuProN-W6'),local('Hiragino Kaku Gothic ProN W6'),local('YuGothic-Bold'),local('Yu Gothic Bold'),local('Meiryo-Bold'),local('Meiryo Bold'),local('NotoSansCJKjp-Black'),local('Noto Sans CJK JP Black'),local('NotoSansJP-Black');font-weight:400;font-style:normal;font-display:swap}
 :root{
   --cream:#fffbea; --paper:#fff6d6; --ink:#16334d; --ink-deep:#0d2338; --body:#3d576c; --sub:#4f6a80;
   --sun:#fcbb38; --sun-l:#ffd85a; --sun-d:#e9a51f; --line:#e8dfc3; --white:#ffffff; --line-green:#06c755; --bad:#c0392b;
-  --disp:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;
+  --disp:'Dela Gothic One','Disp Fallback','Hiragino Sans','Yu Gothic',sans-serif;
   --sans:'Noto Sans JP','Hiragino Sans','Yu Gothic',sans-serif;
   --wrap:1360px; --gut:48px; --r:24px; --r-s:16px; --hair:rgba(22,51,77,.16);
   --ease:cubic-bezier(.2,.8,.2,1); --ease-out:cubic-bezier(.16,1,.3,1);
