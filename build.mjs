@@ -41,7 +41,10 @@ const nbTail = (t) => {
 };
 const noWidow = (html) => html
   .replace(/(<(p|h3|dd|figcaption)(?:\s[^>]*)?>)([^<]{10,})(<\/\2>)/g, (all, open, tag, text, close) => (/class="[^"]*(split|big|visually-hidden)/.test(open) ? all : open + nbTail(text) + close))
-  .replace(/(<span>)([^<]{10,})(<\/span>\s*(?:<\/li>|<svg class="i"))/g, (all, open, text, close) => open + nbTail(text) + close);
+  // li の中の span は、チェックの印（svg）の直後のもの＝箇条書きの文だけ。札や番号つきの手順など、span 自体に飾りがある所には入れない
+  // （2026-12-26：「しくみ」の札の中に入り、札が二重になって本番に出た）
+  .replace(/(<\/svg><span>)([^<]{10,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => open + nbTail(text) + close)
+  .replace(/(<span>)([^<]{10,})(<\/span>\s*<svg class="i")/g, (all, open, text, close) => open + nbTail(text) + close);
 
 // 画像の width／height は実物の大きさを書く（書き間違えると、読み込み前に確保する場所の形がずれる）。webp のヘッダーから読む
 const _sizeCache = {};
@@ -383,7 +386,7 @@ const workPage = (w) => {
         </dl>
       </aside>
     </div>
-    ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2><ol class="flowline">${w.flow.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
+    ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${nbTail(esc(f))}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
       <h2 class="h2s">設計のポイント</h2>
       <div class="grid3">${w.points.map((p, i) => `<div class="pt"><span class="step-n">POINT 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>

@@ -413,10 +413,12 @@ body.menu-open{overflow:hidden}
 .demo-ph{display:block;width:100%;height:auto}
 .demo-mount:empty{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px}
 .flow-sec{margin-top:56px}
-.flowline{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 0;align-items:center}
-.flowline li{display:flex;align-items:center;font-size:14.5px;font-weight:700}
-.flowline li span{background:var(--white);border:1.5px solid var(--ink);border-radius:999px;padding:9px 16px}
-.flowline li:not(:last-child)::after{content:"";width:22px;height:2px;background:var(--ink);margin:0 4px}
+.flow-lead{font-size:15.5px;color:var(--body);margin:-6px 0 22px;max-width:40em}
+/* しくみ＝番号つきの流れ。PC は左から右へ（間に矢印）、スマホは上から下へ（番号を線でつなぐ） */
+.flowline{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:34px}
+.flowline li{position:relative;display:flex;flex-direction:column;gap:12px;background:var(--white);border-radius:var(--r-s);padding:20px 18px 22px;font-size:15px;font-weight:700;line-height:1.55}
+.flowline .fl-n{flex:none;width:34px;height:34px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;font-family:var(--disp);font-size:15px;line-height:1}
+.flowline li:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:12px;height:12px;border-top:2.5px solid var(--ink);border-right:2.5px solid var(--ink);transform:translateY(-50%) rotate(45deg)}
 
 /* サービスの詳細 */
 .svc-hero{padding:160px 0 72px}
@@ -550,6 +552,11 @@ body.menu-open{overflow:hidden}
   .hero-meta{padding-right:150px;padding-bottom:20px}
 }
 @media (max-width:1000px){
+  .flowline{grid-auto-flow:row;grid-auto-columns:auto;gap:0}
+  .flowline li{flex-direction:row;align-items:flex-start;gap:14px;background:none;border-radius:0;padding:0 0 22px;font-size:15.5px}
+  .flowline li:last-child{padding-bottom:0}
+  .flowline .fl-t{padding-top:5px}
+  .flowline li:not(:last-child)::after{right:auto;left:16px;top:38px;bottom:4px;width:2px;height:auto;border:0;background:var(--hair);transform:none}
   .nav{display:none}
   .hero h1{max-width:9.5em}
   .hero .lead{max-width:min(560px,54vw)}
@@ -654,8 +661,7 @@ body.menu-open{overflow:hidden}
   .facts-inline{grid-template-columns:1fr}
   .svc-hero{padding:110px 0 48px}
   .price-big{font-size:18px;border-radius:18px}
-  .flowline{flex-direction:column;align-items:flex-start;gap:8px}
-  .flowline li:not(:last-child)::after{display:none}
+
   .menu-list a{font-size:34px}
   .menu-chars img{width:64px;height:64px}
   .ft-wm{white-space:normal;line-height:.92;font-size:clamp(44px,15vw,80px)}

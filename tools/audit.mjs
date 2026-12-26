@@ -91,6 +91,9 @@ for (const [w, h] of sizes) {
       }
       // 画面の外に出た字
       for (const tx of texts) if (tx.r.l < -1 || tx.r.r > vw + 1) out.offscreen.push(`「${tx.s}」`);
+      // 折り返しを整えるための span（.nb・.wd・.brk）に、まわりの CSS の飾り（枠・地・余白）が当たっていないか
+      // （2026-12-26：「しくみ」の札の中の .nb に札の枠が当たり、札が二重になって本番に出た）
+      for (const el of document.querySelectorAll(".nb,.wd,.ch")) { const cs = getComputedStyle(el); if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.paddingLeft) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) { out.onTile.push(`折り返し用の span に飾り「${(el.textContent || "").slice(0, 8)}」`); break; } }
       // 画面の端に張り付いた字・ボタン（左右の余白 8px 未満。札・画像の中の字は除く）
       for (const tx of texts) { if (tx.el.closest(".tile,.frame,.sticker,.cta-ring,.ft-wm,.nf,.hero-lamp")) continue; if (tx.r.l < 8 || tx.r.r > vw - 8) out.edge.push(`「${tx.s}」左${Math.round(tx.r.l)} 右${Math.round(vw - tx.r.r)}`); }
       for (const b of document.querySelectorAll(".btn, button")) { if (skip(b) || !vis(b)) continue; const rc = b.getBoundingClientRect(); if (rc.left < 8 || rc.right > vw - 8) out.edge.push(`ボタン「${(b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 10)}」`); }
