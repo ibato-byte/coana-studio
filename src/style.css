@@ -643,3 +643,18 @@ body.menu-open{overflow:hidden}
   .menu-btn{padding:0 12px;font-size:13px;gap:6px}
   .hd-in{gap:12px}
 }
+
+/* タッチの画面：指を離したあとに hover の見た目が残らないように（押した手応えは :active） */
+@media (hover:none){
+  .btn:hover::before{height:0}
+  .btn-o:hover{color:var(--ink)}
+  .btn-oc:hover{color:var(--cream)}
+  .btn:hover .i,.link:hover .i{transform:none}
+  .card:hover .frame{transform:none;box-shadow:none}
+  .card:hover .frame img,.svc-art .frame:hover img{transform:none}
+  .card:hover h2,.card:hover h3{transform:none}
+  .menu-list a:hover{padding-left:0}
+  .menu-btn:hover,.sticker:hover,.logo:hover svg,.menu-close:hover{transform:none}
+  .card:active .frame{transform:scale(.985)}
+  .menu-list a:active{padding-left:10px}
+}
