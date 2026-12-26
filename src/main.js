@@ -86,7 +86,10 @@
       document.documentElement.classList.add("is-leaving");
       setTimeout(function () { location.href = url.href; }, 320);
     });
-    window.addEventListener("pageshow", function () { document.documentElement.classList.remove("is-leaving"); });
+    window.addEventListener("pageshow", function (e) {
+      document.documentElement.classList.remove("is-leaving");
+      if (e.persisted && menu && !menu.hidden) { var c = menu.querySelector(".menu-close"); if (c) c.click(); } // 戻るで復元されたとき、開いたままのメニューを閉じる
+    });
   }
 
   // 「上へ戻る」
