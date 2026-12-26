@@ -393,7 +393,8 @@
       ],
       "works": [
         "usagi-video"
-      ]
+      ],
+      "art_sheet": true
     },
     {
       "slug": "game",

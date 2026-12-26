@@ -130,8 +130,11 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
 
 // できること：左に名前と説明（PC では画面に付いてくる）、右に作品の画面
 const serviceRow = (s, { h = "h3" } = {}) => {
-  const ws = s.works.map((k) => workBy[k]).filter(Boolean);
-  const art = (w, extra = "") => w.vertical
+  // services.json の art_sheet が true なら、最初の作品の「場面の一覧」（works.json の sheet）を画面にする（同じ札が隣の章と並ばないように）
+  const ws = s.works.map((k) => workBy[k]).filter(Boolean).map((w, i) => (i === 0 && s.art_sheet && w.sheet ? w : { ...w, sheet: null }));
+  const art = (w, extra = "") => w.sheet
+    ? `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.sheet}"${srcset(w.sheet, "(max-width: 1000px) 92vw, 56vw")} alt="${esc(w.sheet_alt || w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></a>`
+    : w.vertical
     ? `<a class="frame frame-dark${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></a>`
     : `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 92vw, 56vw")} alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></a>`;
   const tags = (s.plans.length ? s.plans.map((p) => p.name) : s.why.map((p) => p.name)).slice(0, 4);
@@ -361,7 +364,8 @@ ${servicesBlock("h1").replace('class="sun"', 'class="sun sun-top"')}
 ${flow()}`;
 
 const servicePage = (s) => {
-  const ws = s.works.map((k) => workBy[k]).filter(Boolean);
+  // services.json の art_sheet が true なら、最初の作品の「場面の一覧」（works.json の sheet）を画面にする（同じ札が隣の章と並ばないように）
+  const ws = s.works.map((k) => workBy[k]).filter(Boolean).map((w, i) => (i === 0 && s.art_sheet && w.sheet ? w : { ...w, sheet: null }));
   return `
 <article class="svc-hero svc-page">
   <div class="wrap">
