@@ -5,8 +5,19 @@
   "description": "COANA STUDIO（studio.coana.co.jp）─ 依存なしの静的サイト",
   "type": "module",
   "scripts": {
-    "build": "node build.mjs && node tools/check.mjs",
+    "build": "vite build -c demo/vite.config.mjs && node build.mjs && node tools/check.mjs",
+    "build:site": "node build.mjs && node tools/check.mjs",
     "preview": "node tools/serve.mjs"
   },
-  "engines": { "node": ">=18" }
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "vite": "^7.1.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0"
+  }
 }

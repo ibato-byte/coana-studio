@@ -204,6 +204,23 @@ h1,h2,h3{margin:0;line-height:1.4;font-weight:700}
 .ft-nav a{color:var(--sub)}
 .ft-copy{width:100%}
 
+/* さわれる見本・しくみ */
+.demo-sec{margin:40px 0 16px}
+.demo-sec h2,.flow-sec h2{font-size:24px;border-top:3px solid var(--ink);padding-top:18px;margin-bottom:12px}
+.demo-lead{font-size:15px;color:var(--body);margin-bottom:16px}
+.demo-sec+ .work-cols{margin-top:48px}
+.demo-mount{min-height:320px;border-radius:14px;background:var(--tint)}
+.demo-mount:empty{display:flex;align-items:center;justify-content:center;color:var(--sub);font-size:14px}
+.shots-after-demo{margin-top:24px}
+.flow-sec{margin-top:48px}
+.flowline{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:10px 0;align-items:center}
+.flowline li{display:flex;align-items:center;font-size:14px;font-weight:700}
+.flowline li span{background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px}
+.flowline li:not(:last-child)::after{content:"";width:22px;height:2px;background:var(--line);margin:0 4px}
+.more-row{margin-top:32px}
+.svc-grid .svc{min-height:0}
+.visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+
 /* 画面に入ったら少し浮かぶ（動きを減らす設定では動かさない） */
 .rv{opacity:0;transform:translateY(12px);transition:opacity .6s ease,transform .6s ease}
 .rv.in{opacity:1;transform:none}
@@ -217,6 +234,7 @@ h1,h2,h3{margin:0;line-height:1.4;font-weight:700}
   .about-row h1,.about-row h2{flex-basis:260px}
 }
 @media (max-width:900px){
+  .flowline li:not(:last-child)::after{width:14px}
   .hero-in{flex-direction:column;align-items:stretch;gap:32px}
   .hero-txt,.hero-art{flex:none}
   .work-cols{grid-template-columns:1fr;gap:32px}

@@ -7,7 +7,8 @@ const ROOT = dirname(new URL(import.meta.url).pathname);
 const OUT = join(ROOT, "dist");
 const read = (p) => JSON.parse(readFileSync(join(ROOT, p), "utf8"));
 const site = read("content/site.json");
-const works = read("content/works.json").items;
+const works_meta = read("content/works.json");
+const works = works_meta.items;
 const services = read("content/services.json").items;
 const css = readFileSync(join(ROOT, "src/style.css"), "utf8");
 const js = readFileSync(join(ROOT, "src/main.js"), "utf8");
@@ -98,9 +99,9 @@ const flow = () => `
   </div>
 </section>`;
 
-const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false }) => {
+const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false, demo = false }) => {
   const url = site.url + path;
-  const fullTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")} ─ LP・Webサイト制作・SNS運用・動画・ゲーム` : `${title}｜${site.brand}`;
+  const fullTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")} ─ LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム` : `${title}｜${site.brand}`;
   const ld = [
     { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url } },
     { "@context": "https://schema.org", "@type": type, name: title, url, description, isPartOf: { "@type": "WebSite", name: site.brand, url: site.url } },
@@ -128,6 +129,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="/assets/style.css?v=${BUILD}">
+${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${BUILD}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
@@ -139,6 +141,7 @@ ${body}
 ${cta()}
 ${footer()}
 <script src="/assets/main.js?v=${BUILD}" defer></script>
+${demo ? `<script type="module" src="/assets/demo/demo.js?v=${BUILD}"></script>` : ""}
 </body>
 </html>`;
 };
@@ -164,7 +167,8 @@ const home = () => `
 <section class="sec" id="works">
   <div class="wrap">
     ${secHead("つくったもの", site.works_intro)}
-    <div class="grid2">${works.map((w) => workCard(w)).join("")}</div>
+    <div class="grid2">${works.slice(0, 6).map((w) => workCard(w)).join("")}</div>
+    <p class="more-row"><a class="link" href="/works/">つくったものをすべて見る ${icon.arrow}</a></p>
     <p class="policy">${esc(site.works_policy)}</p>
   </div>
 </section>
@@ -172,7 +176,7 @@ const home = () => `
 <section class="sec sec-tint" id="services">
   <div class="wrap">
     ${secHead("できること", site.services_intro)}
-    <div class="grid4">${services.map(serviceCard).join("")}</div>
+    <div class="grid3 svc-grid">${services.map(serviceCard).join("")}</div>
   </div>
 </section>
 
@@ -211,10 +215,17 @@ const workPage = (w) => {
     </div>
     <p class="lead">${esc(w.purpose)}</p>
     ${w.link ? `<p><a class="btn btn-y" href="${w.link.url}" target="_blank" rel="noopener">${esc(w.link.label)} ${icon.ext}</a></p>` : ""}
-    <div class="shots">
+    ${w.demo ? `
+    <section class="demo-sec">
+      <h2>さわれる見本</h2>
+      <p class="demo-lead">画面に入ると自動で流れを紹介します。「さわってみる」に切り替えると、そのまま操作できます。</p>
+      <div class="demo-mount" data-demo="${w.demo}"><noscript>見本を動かすには JavaScript が必要です。下の画面写真をご覧ください。</noscript></div>
+      <script type="application/json" id="demo-data">${JSON.stringify({ steps: w.try, doneText: works_meta.demo_done, cta: works_meta.demo_cta, note: works_meta.demo_note, consultHref: "/contact/?type=" + encodeURIComponent("業務システム開発・自動化"), tourTexts: w.tour, tourLabels: works_meta.tour_labels }).replace(/</g, "\\u003c")}</script>
+    </section>` : ""}
+    ${w.demo ? "" : `<div class="shots">
       <figure class="shot-pc"><img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000"></figure>
       ${w.image_sp ? `<figure class="shot-sp"><img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy"></figure>` : ""}
-    </div>
+    </div>`}
     <div class="work-cols">
       <section>
         <h2>やったこと</h2>
@@ -225,10 +236,12 @@ const workPage = (w) => {
           <dt>担当範囲</dt><dd>${esc(w.scope)}</dd>
           ${w.result ? `<dt>結果</dt><dd>${esc(w.result)}</dd>` : ""}
           ${w.tools ? `<dt>使ったもの</dt><dd>${w.tools.map(esc).join("・")}</dd>` : ""}
+          ${(w.specs || []).map((sp) => `<dt>${esc(sp.label)}</dt><dd>${esc(sp.value)}</dd>`).join("")}
           <dt>関係するサービス</dt><dd>${related.map((s) => `<a href="/services/${s.slug}/">${esc(s.name)}</a>`).join("・")}</dd>
         </dl>
       </aside>
     </div>
+    ${w.flow ? `<section class="flow-sec"><h2>しくみ</h2><ol class="flowline">${w.flow.map((f) => `<li><span>${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
       <h2>設計のポイント</h2>
       <div class="grid3">${w.points.map((p) => `<div class="pt"><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
@@ -243,7 +256,7 @@ const servicesIndex = () => `
 <section class="sec sec-top">
   <div class="wrap">
     ${secHead("できること", site.services_intro, "h1")}
-    <div class="grid4">${services.map(serviceCard).join("")}</div>
+    <div class="grid3 svc-grid">${services.map(serviceCard).join("")}</div>
   </div>
 </section>
 ${flow()}`;
@@ -362,12 +375,12 @@ const pages = [];
 const add = (path, opts) => { pages.push(path); out(path, page({ path, ...opts })); };
 
 add("/", { title: site.brand, description: site.description, body: home(), type: "WebSite" });
-add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・動画・ゲームの実物です。ボタンから本物のページを開けます。", body: worksIndex(), type: "CollectionPage" });
+add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・業務システム・動画・ゲームの実物です。サイトは本物のページを開け、業務システムは見本をさわって試せます。", body: worksIndex(), type: "CollectionPage" });
 for (const w of works) add(`/works/${w.slug}/`, {
-  title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: w.image, type: "ItemPage",
+  title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: w.image, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
-add("/services/", { title: "できること", description: "LP・Webサイト制作、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage" });
+add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage" });
 for (const s of services) add(`/services/${s.slug}/`, {
   title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage",
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },

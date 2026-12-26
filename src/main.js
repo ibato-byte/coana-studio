@@ -21,6 +21,8 @@
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
     targets.forEach(function (el, i) { el.classList.add("rv"); el.style.transitionDelay = (i % 4) * 60 + "ms"; io.observe(el); });
+    // 念のため：何かの理由で画面に入った合図が来なくても、2秒後には全部見える
+    setTimeout(function () { targets.forEach(function (el) { el.classList.add("in"); }); }, 2000);
   }
 
   // お問い合わせフォーム
