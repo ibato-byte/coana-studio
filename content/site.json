@@ -1,0 +1,108 @@
+{
+  "brand": "COANA STUDIO",
+  "url": "https://studio.coana.co.jp",
+  "tagline": "見た人が、動きたくなるものを。",
+  "description": "COANA STUDIO は、LP・Webサイト、SNSの短い動画、ブラウザで遊べるゲームまでを、企画から公開後の運用までひとつのチームでつくる制作スタジオです。運営：COANA TOKYO合同会社。",
+  "operator": {
+    "name": "COANA TOKYO合同会社",
+    "url": "https://coana.co.jp/",
+    "company_page": "https://coana.co.jp/about",
+    "privacy": "https://coana.co.jp/privacy"
+  },
+  "line_url": "https://line.me/R/ti/p/@229ymxxk",
+  "contact_endpoint": "https://script.google.com/macros/s/AKfycbyg8vAr_zinCs47Z4W0oxCK0YUoA-gLL-453lv1rvcTlpXerIGSdZRIg7zdLLRS3d9u/exec",
+  "lead_endpoint": "https://coana.co.jp/api/lead",
+  "nav": [
+    {
+      "label": "つくったもの",
+      "href": "/works/"
+    },
+    {
+      "label": "できること",
+      "href": "/services/"
+    },
+    {
+      "label": "進め方",
+      "href": "/#flow"
+    },
+    {
+      "label": "スタジオについて",
+      "href": "/about/"
+    }
+  ],
+  "hero": {
+    "title": "見た人が、\n動きたくなるものを。",
+    "lead": "LP・Webサイト、SNSの短い動画、ブラウザで遊べるゲームまでつくります。\n企画から、公開したあとの運用まで、ひとつのチームで担当します。",
+    "note": "相談・お見積もりは無料。LP 9.8万円〜、コーポレートサイト 19.8万円〜（税別）",
+    "featured": "usagi-site",
+    "featured_badge": "最新の作品"
+  },
+  "works_intro": "画面は実物です。ボタンから本物のページを開いて、さわって確かめられます。",
+  "works_policy": "お客さまの作品は、了承をいただいた範囲だけ載せています。社名は伏せています。",
+  "services_intro": "外注や分業をはさまず、企画から公開までを同じ人が担当します。だから早く、料金も抑えられます。",
+  "flow": {
+    "lead": "料金がかかるのは、ご契約のあとからです。",
+    "steps": [
+      {
+        "name": "相談",
+        "text": "フォームかLINEで、つくりたいものと目的を。資料がなくても大丈夫です。"
+      },
+      {
+        "name": "提案・お見積もり",
+        "text": "構成案と金額をお出しします。ここまで無料です。"
+      },
+      {
+        "name": "制作",
+        "text": "途中の画面を見ながら進めます。制作中の修正は2回まで込みです。"
+      },
+      {
+        "name": "公開・運用",
+        "text": "公開作業まで行います。更新や投稿の運用も、必要な分だけお任せいただけます。"
+      }
+    ]
+  },
+  "about": {
+    "title": "スタジオについて",
+    "paragraphs": [
+      "COANA STUDIO は、COANA TOKYO合同会社のデザイン・コンテンツ制作チームです。母体は業務効率化の会社なので、つくって終わりにせず、公開したあとの更新や投稿の運用まで含めて設計します。",
+      "自分たちのブランド「東京うさぎオフィス」でも、サイト・動画・ゲームを日々つくり、試しています。その手応えのある作り方を、お客さまの制作にも使います。"
+    ],
+    "facts": [
+      {
+        "label": "運営",
+        "value": "COANA TOKYO合同会社（東京都港区）"
+      },
+      {
+        "label": "つくるもの",
+        "value": "LP・Webサイト／SNSの運用と動画／アニメ／ブラウザゲーム／キャラクター"
+      },
+      {
+        "label": "対応",
+        "value": "全国オンライン。打ち合わせはGoogle Meet・LINE・メール"
+      },
+      {
+        "label": "秘密保持",
+        "value": "NDAに対応。お客さまの情報は了承の範囲でだけ公開します"
+      }
+    ]
+  },
+  "cta": {
+    "title": "つくりたいもの、\n聞かせてください。",
+    "text": "まだ形になっていなくても構いません。相談とお見積もりは無料です。",
+    "form_label": "お問い合わせフォーム",
+    "line_label": "LINEで相談"
+  },
+  "contact": {
+    "title": "お問い合わせ",
+    "lead": "つくりたいものと、いまの状況を教えてください。内容を確認して、メールでお返事します。",
+    "types": [
+      "LP・Webサイト制作",
+      "SNS運用代行",
+      "動画・アニメ制作",
+      "ゲーム・キャラクター制作",
+      "その他"
+    ],
+    "done_title": "送信しました",
+    "done_text": "ありがとうございます。内容を確認して、メールでご連絡します。"
+  }
+}

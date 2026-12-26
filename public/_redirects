@@ -1,0 +1,4 @@
+# 旧URL・短い入口 → 正しいページ（Cloudflare Pages）
+/lp   /services/web/   301
+/web  /services/web/   301
+/sns  /services/sns/   301

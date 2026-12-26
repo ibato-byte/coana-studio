@@ -1,0 +1,12 @@
+{
+  "name": "coana-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "COANA STUDIO（studio.coana.co.jp）─ 依存なしの静的サイト",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs && node tools/check.mjs",
+    "preview": "node tools/serve.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
