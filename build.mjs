@@ -325,7 +325,7 @@ const workPage = (w) => {
     <section class="demo-sec">
       <h2 class="h2s">さわれる見本</h2>
       <p class="demo-lead">画面に入ると自動で流れを紹介します。「さわってみる」に切り替えると、そのまま操作できます。</p>
-      <div class="demo-mount" data-demo="${w.demo}"><noscript>見本を動かすには JavaScript が必要です。下の画面写真をご覧ください。</noscript></div>
+      <div class="demo-mount" data-demo="${w.demo}"><img class="demo-ph" src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000" loading="lazy" decoding="async"><noscript>見本を動かすには JavaScript が必要です。画面写真をご覧ください。</noscript></div>
       <script type="application/json" id="demo-data">${JSON.stringify({ steps: w.try, doneText: works_meta.demo_done, cta: works_meta.demo_cta, note: works_meta.demo_note, consultHref: "/contact/?type=" + encodeURIComponent("業務システム開発・自動化"), tourTexts: w.tour, tourLabels: works_meta.tour_labels }).replace(/</g, "\\u003c")}</script>
     </section>` : ""}
     ${w.demo ? "" : w.vertical ? `<div class="shots shots-tall">
