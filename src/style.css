@@ -615,11 +615,12 @@ body.menu-open{overflow:hidden}
   .collage{display:flex;flex-direction:column;gap:28px}
   .collage .ttl{text-align:left;align-self:stretch}
   .collage .w3 .frame,.collage .w2 .frame,.collage .w5 .frame{aspect-ratio:16/10}
-  .more-bar{margin-top:56px;min-height:0;gap:16px;flex-direction:column;align-items:flex-start}
-  .more-bar .blob{width:70vw;height:200px;bottom:-110px}
-  .more-bar .arrow{width:96px;height:96px;margin-left:0;order:2}
-  .more-bar .arrow .i{width:40px;height:40px}
-  .more-bar .txt{order:1}
+  .more-bar{margin-top:64px;min-height:0;gap:16px;flex-direction:row;align-items:flex-start}
+  .more-bar .blob{width:44vw;height:150px;bottom:-70px}
+  .more-bar .arrow{width:64px;height:64px;margin:4px 0 0;flex:none}
+  .more-bar .arrow .i{width:28px;height:28px}
+  .more-bar .txt{min-width:0}
+  .more-bar .btn{white-space:nowrap;font-size:14px;padding-left:18px;padding-right:18px}
   .sec-works .wrap{padding-bottom:72px}
   .manifesto{padding:84px 0 64px}
   .manifesto .big{font-size:clamp(36px,10.6vw,52px)}
@@ -648,6 +649,9 @@ body.menu-open{overflow:hidden}
   .ft-wm{white-space:normal;line-height:.92;font-size:clamp(44px,15vw,80px)}
 }
 @media (max-width:360px){
+  .more-bar .arrow{width:52px;height:52px}
+  .more-bar{gap:12px}
+  .more-bar .btn{font-size:13px;padding-left:14px;padding-right:14px}
   .sec-head h1,.sec-head h2{font-size:36px}
   .big{font-size:40px}
   .cta h2{font-size:30px}
