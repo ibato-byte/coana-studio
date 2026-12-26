@@ -37,23 +37,19 @@
   document.documentElement.classList.remove(reduce ? "js" : "no-js");
   if (fine) document.documentElement.classList.add("fine");
 
-  // 読み込みの幕：このタブで最初の一度だけ。0→100 を数えて、上へ開く
+  // 読み込みの幕：このタブで最初の一度だけ。見出しの書体が届いたら上へ開く（作りものの進み具合の数字は出さない）
   var loader = document.getElementById("loader");
   var seen = false;
   try { seen = sessionStorage.getItem("studio-seen") === "1"; } catch (e) { /* 使えなければ毎回 */ }
   if (loader && !reduce && !seen) {
-    var n = 0, nEl = loader.querySelector("[data-loader-n]"), bar = loader.querySelector(".loader-bar i");
-    var t0 = performance.now();
+        var t0 = performance.now();
     // 見出しの書体（Dela Gothic One）が届くまで幕を開けない（最長 2.5 秒）。代わりの書体から切り替わる瞬間の行のずれを、幕の裏で済ませる
     var fontReady = false;
     try { document.fonts.load('1em "Dela Gothic One"', "伝わるデザインとCOANA").then(function () { fontReady = true; }, function () { fontReady = true; }); } catch (eF) { fontReady = true; }
     (function tick(now) {
       var el = now - t0;
-      var p = Math.min(1, el / 900);
+      var p = Math.min(1, el / 600);
       if (p >= 1 && !fontReady && el < 2500) p = 0.99; // 99% で待つ
-      n = Math.round(p * 100);
-      if (nEl) nEl.textContent = n + "%";
-      if (bar) bar.style.setProperty("--w", n + "%");
       if (p < 1) requestAnimationFrame(tick);
       else {
         loader.classList.add("is-done");
@@ -233,7 +229,7 @@
     });
 
     // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）
-    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .svc-row, .collage, .grid2, .grid3, .steps, .steps-line, .plans, .more-bar, .manifesto .big");
+    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .collage, .grid2, .steps-line, .more-bar, .manifesto .big");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
@@ -261,28 +257,6 @@
         });
         hero.addEventListener("pointerleave", function () { hero.style.setProperty("--mx", "0px"); hero.style.setProperty("--my", "0px"); });
       }
-      // 作品のカード：マウスの方へ少し傾く
-      document.querySelectorAll(".collage .card .frame, .grid2 .card .frame").forEach(function (f) {
-        f.classList.add("tilt");
-        f.addEventListener("pointermove", function (e) {
-          var r = f.getBoundingClientRect();
-          var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          f.classList.add("is-live");
-          f.style.setProperty("--ry", (x * 6).toFixed(2) + "deg");
-          f.style.setProperty("--rx", (-y * 6).toFixed(2) + "deg");
-        });
-        f.addEventListener("pointerleave", function () { f.classList.remove("is-live"); f.style.setProperty("--rx", "0deg"); f.style.setProperty("--ry", "0deg"); });
-      });
-      // ボタン：指の方へ少し寄る
-      document.querySelectorAll(".btn").forEach(function (b) {
-        b.classList.add("mag");
-        b.addEventListener("pointermove", function (e) {
-          var r = b.getBoundingClientRect();
-          b.style.setProperty("--tx", ((e.clientX - r.left - r.width / 2) * 0.18).toFixed(1) + "px");
-          b.style.setProperty("--ty", ((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1) + "px");
-        });
-        b.addEventListener("pointerleave", function () { b.style.setProperty("--tx", "0px"); b.style.setProperty("--ty", "0px"); });
-      });
     }
   }
 

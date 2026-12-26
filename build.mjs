@@ -45,7 +45,7 @@ const noWidow = (html) => html
   .replace(/(<(p|h3|dd|figcaption)(?:\s[^>]*)?>)([^<]{10,})(<\/\2>)/g, (all, open, tag, text, close) => (/class="[^"]*(split|big|visually-hidden)/.test(open) ? all : open + nbTail(text) + close))
   // li の中の span は、チェックの印（svg）の直後のもの＝箇条書きの文だけ。札や番号つきの手順など、span 自体に飾りがある所には入れない
   // （2026-12-26：「しくみ」の札の中に入り、札が二重になって本番に出た）
-  .replace(/(<\/svg><span>)([^<]{10,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => open + nbTail(text) + close)
+  .replace(/(<li><span>)([^<]{10,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => open + nbTail(text) + close)
   .replace(/(<span>)([^<]{10,})(<\/span>\s*<svg class="i")/g, (all, open, text, close) => open + nbTail(text) + close);
 
 // 画像の width／height は実物の大きさを書く（書き間違えると、読み込み前に確保する場所の形がずれる）。webp のヘッダーから読む
@@ -91,7 +91,7 @@ const phrase = (html) => {
   const wrap = (open, text, close, all) => { if (/class="[^"]*(split|big|visually-hidden|crumb|idx|clock)/.test(open) || text.trim().length < 7) return all; const h = jp(unesc(text)); return h ? open + h + close : all; };
   return html
     .replace(/(<(p|h2|h3|dd|strong|figcaption|li)(?:\s[^>]*)?>)([^<]{7,})(<\/\2>)/g, (all, open, tag, text, close) => wrap(open, text, close, all))
-    .replace(/(<\/svg><span>)([^<]{7,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => wrap(open, text, close, all))
+    .replace(/(<li><span>)([^<]{7,})(<\/span>\s*<\/li>)/g, (all, open, text, close) => wrap(open, text, close, all))
     .replace(/(<span>)([^<]{7,})(<\/span>\s*<svg class="i")/g, (all, open, text, close) => wrap(open, text, close, all))
     .replace(/(<span class="fl-t">)([^<]{7,})(<\/span>)/g, (all, open, text, close) => wrap(open, text, close, all));
 };
@@ -121,7 +121,7 @@ const header = (path) => `
       ${site.nav.map((n) => `<a href="${n.href}"${path !== "/" && path.startsWith(n.href.replace(/#.*$/, "")) && n.href !== "/#flow" ? ' aria-current="page"' : ""}><span>${esc(n.label)}</span></a>`).join("")}
     </nav>
     <div class="hd-r">
-      <a class="btn btn-s hd-cta" href="/contact/">相談する ${icon.arrow}</a>
+      <a class="btn btn-s hd-cta" href="/contact/">相談する</a>
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニューを開く"><span class="bar"></span><span class="bar"></span></button>
     </div>
   </div>
@@ -133,8 +133,8 @@ const header = (path) => `
   </div>
   <nav class="wrap" aria-label="メニュー">
     <ul class="menu-list">
-      ${site.nav.map((n, i) => `<li><a href="${n.href}"><small>0${i + 1}</small><span>${esc(n.label)}</span>${icon.arrow}</a></li>`).join("")}
-      <li><a href="/contact/"><small>0${site.nav.length + 1}</small><span>相談する</span>${icon.arrow}</a></li>
+      ${site.nav.map((n, i) => `<li><a href="${n.href}"><span>${esc(n.label)}</span>${icon.arrow}</a></li>`).join("")}
+      <li><a href="/contact/"><span>相談する</span>${icon.arrow}</a></li>
     </ul>
   </nav>
   <div class="wrap menu-foot">
@@ -154,7 +154,7 @@ const cta = () => `
         <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
       </div>
     </div>
-    <div class="cta-ring" aria-hidden="true"><span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span></div>
+    <div class="cta-mark" aria-hidden="true">${MARK}</div>
   </div>
 </section>`;
 
@@ -166,7 +166,7 @@ const footer = () => `
       <nav class="ft-nav" aria-label="フッター">
         <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
       </nav>
-      <div class="ft-meta"><span class="ft-place">東京・福岡</span><span class="clock" data-clock aria-label="日本時間">--:--</span></div>
+      <div class="ft-meta"><span class="ft-place">東京・福岡</span></div>
     </div>
     <p class="ft-wm" aria-hidden="true"><span class="split">COANA STUDIO</span></p>
     <div class="ft-copy">
@@ -178,7 +178,7 @@ const footer = () => `
 
 const secHead = (title, lead = "", tag = "h2", label = "") => `
 <div class="sec-head">
-  <div>${label ? `<span class="lbl">［ ${esc(label)} ］</span>` : ""}<${tag} class="split">${esc(title)}</${tag}></div>
+  <div><${tag} class="split">${esc(title)}</${tag}></div>
   ${lead ? `<p>${esc(lead)}</p>` : ""}
 </div>`;
 
@@ -189,7 +189,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
   return `
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
-  <div class="card-row"><${h}><span class="idx">${String(works.findIndex((x) => x.slug === w.slug) + 1).padStart(2, "0")}</span>${nameHtml(w)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
+  <div class="card-row"><${h}>${nameHtml(w)}</${h}><span class="kind">${esc(w.status || w.kind)}</span></div>
   <p>${nbTail(esc(w.summary))}<span class="scope">${dots(w.scope)}</span></p>
 </a>`;
 };
@@ -207,10 +207,9 @@ const serviceRow = (s, { h = "h3" } = {}) => {
   return `
 <div class="svc-row" id="svc-${s.slug}">
   <div class="svc-side">
-    <span class="n">${s.num}</span>
     <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
     <p>${esc(s.short)}</p>
-    <div class="pills">${tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
+    <p class="svc-menu">${tags.map((t) => `<span class="nb">${esc(t)}</span>`).join("／<wbr>")}</p>
     <span class="price">${priceHtml(s.price_line, s.price_note)}</span>
     <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
   </div>
@@ -288,7 +287,7 @@ ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
-<div class="loader" id="loader" aria-hidden="true"><div class="loader-in">${MARK}<span class="loader-n" data-loader-n>0</span><span class="loader-bar"><i></i></span></div></div>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader-in">${MARK}</div></div>
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
 <main id="main" data-theme="light">
@@ -320,13 +319,11 @@ const home = () => `
   <div class="wrap hero-in">
     <h1 class="disp split">${em(site.hero.title, site.hero.title_mark)}</h1>
     <p class="lead fade" style="--i:1">${nl(site.hero.lead)}</p>
-    <div class="btns fade" style="--i:2"><a class="btn btn-c" href="/works/">つくったものを見る ${icon.arrow}</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
+    <div class="btns fade" style="--i:2"><a class="btn btn-c" href="/works/">つくったものを見る</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
     <p class="note fade" style="--i:3">${String(site.hero.note).split(/(?<=[｜、])/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
   </div>
   <div class="wrap hero-meta fade" style="--i:4">
     <span>${esc(site.hero.meta.place)}</span>
-    <span class="clock" data-clock aria-label="日本時間">--:--</span>
-    <a class="cue" href="#works">${esc(site.hero.meta.scroll)} ${icon.down}</a>
   </div>
 </section>
 
@@ -342,7 +339,7 @@ const home = () => `
       <div class="txt">
         <p class="big split">${esc(site.works_more)}</p>
         <p>${esc(site.works_intro)}</p>
-        <a class="btn btn-n" href="/works/">つくったものをすべて見る ${icon.arrow}</a>
+        <a class="btn btn-n" href="/works/">つくったものをすべて見る</a>
       </div>
     </div>
   </div>
@@ -379,7 +376,7 @@ const workPage = (w) => {
     <p class="crumb"><a href="/works/">つくったもの</a> / ${esc(w.kind)}</p>
     <div class="work-head">
       <h1>${nameHtml(w)}</h1>
-      <div class="work-meta"><span class="pill">${esc(w.kind)}</span>${w.status ? `<span class="pill pill-y">${esc(w.status)}</span>` : ""}</div>
+      ${w.status ? `<p class="work-meta">${esc(w.status)}</p>` : ""}
     </div>
     <p class="lead">${esc(w.purpose)}</p>
     ${w.link ? `<p><a class="btn btn-y" href="${w.link.url}" target="_blank" rel="noopener">${esc(w.link.label)} ${icon.ext}</a></p>` : ""}
@@ -406,7 +403,7 @@ const workPage = (w) => {
     <div class="work-cols${w.result || (w.specs || []).length ? "" : " work-cols-one"}">
       <section>
         <h2 class="h2s">やったこと</h2>
-        <ul class="list">${w.did.map((d) => `<li>${icon.check}<span>${esc(d)}</span></li>`).join("")}</ul>
+        <ul class="list">${w.did.map((d) => `<li><span>${esc(d)}</span></li>`).join("")}</ul>
       </section>
       ${w.result || (w.specs || []).length ? `<aside class="facts">
         <dl>
@@ -418,7 +415,7 @@ const workPage = (w) => {
     ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
       <h2 class="h2s">設計のポイント</h2>
-      <div class="grid3">${w.points.map((p, i) => `<div class="pt"><span class="step-n">POINT 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
+      <dl class="notes">${w.points.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
     </section>
     ${others.length ? `<section class="others"><h2 class="h2s">ほかの作品</h2><div class="grid2">${others.map((o) => workCard(o)).join("")}</div></section>` : ""}
   </div>
@@ -437,7 +434,6 @@ const servicePage = (s) => {
 <article class="svc-hero svc-page">
   <div class="wrap">
     <p class="crumb"><a href="/services/">できること</a> / ${esc(s.name)}</p>
-    <span class="n">${s.num}</span>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${priceHtml(s.price_line, s.price_note)}</p>
@@ -448,7 +444,7 @@ const servicePage = (s) => {
 <section class="sun why" data-theme="sun">
   <div class="wrap" style="padding-bottom:120px">
     ${secHead(s.why_title)}
-    <div class="grid3">${s.why.map((p, i) => `<div class="pt"><span class="step-n">工夫 0${i + 1}</span><h3>${esc(p.name)}</h3><p>${esc(p.text)}</p></div>`).join("")}</div>
+    <dl class="notes">${s.why.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
   </div>
 </section>
 
@@ -457,22 +453,24 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
 <section class="sec" id="plans">
   <div class="wrap">
     ${secHead("プランと料金", s.plans.length ? "金額は目安です。内容を伺ってから、正式な金額を無料でお見積もりします。" : "", "h2", "料金")}
-    ${s.plans.length ? `<div class="plans">${s.plans.map((p) => `
-      <div class="plan${p.featured ? " plan-rec" : ""}">
-        <span class="pill${p.featured ? " pill-y" : " pill-s"}">${esc(p.tag)}</span>
-        <h3>${esc(p.name)}</h3>
-        <p class="plan-price">${esc(p.price)}</p>
-        <p>${esc(p.text)}</p>
-        <ul class="list small">${p.includes.map((x) => `<li>${icon.check}<span>${esc(x)}</span></li>`).join("")}</ul>
-        <p class="best">こんな方に：${esc(p.best_for)}</p>
+    ${s.plans.length ? `<div class="rates">${s.plans.map((p) => `
+      <div class="rate">
+        <div class="rate-h"><h3>${esc(p.name)}</h3><p class="rate-tag${p.featured ? " is-rec" : ""}"><span>${esc(p.tag)}</span></p></div>
+        <p class="rate-price">${esc(p.price)}</p>
+        <div class="rate-b">
+          <p>${esc(p.text)}</p>
+          <ul class="inc">${p.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <p class="best">こんな方に：${esc(p.best_for)}</p>
+        </div>
       </div>`).join("")}</div>
     <p class="policy">${esc(s.plans_note)}</p>` : `
-    <div class="plans plans-one"><div class="plan plan-quote">
-      <span class="pill pill-s">お見積もり</span>
-      <h3>${esc(s.price_line)}</h3>
-      <p>${esc(s.plans_note)}</p>
-      ${s.price_factors ? `<p class="small">金額が変わるところ</p><div class="pills">${s.price_factors.map((f) => `<span class="pill">${esc(f)}</span>`).join("")}</div>` : ""}
-      <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する ${icon.arrow}</a></div>
+    <div class="rates rates-one"><div class="rate rate-quote">
+      <div class="rate-h"><h3>${esc(s.price_line)}</h3></div>
+      <div class="rate-b">
+        <p>${esc(s.plans_note)}</p>
+        ${s.price_factors ? `<p class="best">金額が変わるところ：${s.price_factors.map((f) => esc(f)).join("、")}</p>` : ""}
+        <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する</a></div>
+      </div>
     </div></div>`}
   </div>
 </section>
@@ -482,7 +480,7 @@ ${flow()}
 <section class="sec">
   <div class="wrap">
     ${secHead("よくあるご質問", "", "h2", "Q&A")}
-    <div class="faq">${s.faqs.map((f, i) => `<details><summary><span class="idx">${String(i + 1).padStart(2, "0")}</span><span>${esc(f.q)}</span>${icon.plus}</summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`).join("")}</div>
+    <div class="faq">${s.faqs.map((f, i) => `<details><summary><span>${esc(f.q)}</span>${icon.plus}</summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`).join("")}</div>
   </div>
 </section>`;
 };
@@ -520,7 +518,7 @@ const contactPage = () => `
       <div class="f f-hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="consent"><input type="checkbox" name="consent" required> <span><a href="${site.operator.privacy}" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</span></label>
       <p class="form-err" role="alert" hidden></p>
-      <button class="btn btn-y" type="submit">送信する ${icon.arrow}</button>
+      <button class="btn btn-y" type="submit">送信する</button>
     </form>
     <div class="done" id="contact-done" hidden><h2><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#16334d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${esc(site.contact.done_title)}</h2><p>${esc(site.contact.done_text)}</p><a class="link" href="/">トップへ戻る ${icon.arrow}</a></div>
   </div>

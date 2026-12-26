@@ -5,7 +5,12 @@ const OUT = new URL("../dist/", import.meta.url).pathname;
 const htmls = [];
 (function walk(d) { for (const f of readdirSync(d)) { const p = join(d, f); statSync(p).isDirectory() ? walk(p) : p.endsWith(".html") && htmls.push(p); } })(OUT);
 const ng = [];
-const BAD_WORDS = [/自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
+// 見た目の見張り（2026-12-27）：ぼかし（ガラス風）・ぼけた光の玉・グラデーションの文字を CSS に戻さない
+{
+  const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+  for (const [re, why] of [[/backdrop-filter/, "ぼかした半透明の面（ガラス風）"], [/filter:\s*blur\(|radial-gradient\(/, "ぼけた光の玉"], [/background-clip:\s*text|-webkit-text-fill-color/, "グラデーションの文字"], [/#(?:6366f1|8b5cf6|7c3aed|a855f7)/i, "紫のグラデーションの色"]]) if (re.test(css)) ng.push(`src/style.css: AI っぽい見た目が戻っている：${why}`);
+}
+const BAD_WORDS = [/自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");
   const rel = file.slice(OUT.length - 1);
@@ -13,6 +18,15 @@ for (const file of htmls) {
   const title = (html.match(/<title>(.*?)<\/title>/) || [])[1] || "";
   if (!title || title.length > 70) ng.push(`${rel}: title ${title.length}字`);
   if (/\{\{|undefined|\[object Object\]|NaN/.test(html)) ng.push(`${rel}: 空の値が残っている`);
+  // AI っぽさの見張り（2026-12-27 オーナー指示「AI ぽさを取り除く」。一覧は docs/de-ai.md）
+  for (const [re, why] of [
+    [/class="lbl"|［ [^<］]{1,14} ］/, "見出しの上の小さな札（［ ラベル ］）"],
+    [/class="(?:pill|pills)[ "]/, "丸い札（pill）"],
+    [/class="idx"|<small>0\d<\/small>|POINT 0\d|工夫 0\d/, "飾りの番号"],
+    [/data-clock|data-loader-n|class="cue"/, "飾りの時計・作りものの進み具合・「下へ」"],
+    [/class="(?:pt|plan|plans|grid3|cta-ring)[ "]/, "同じ形のカード3枚・広がる輪"],
+    [/[\u{1F300}-\u{1FAFF}\u2728\u2B50]/u, "絵文字"],
+  ]) if (re.test(html.replace(/<script[\s\S]*?<\/script>/g, ""))) ng.push(`${rel}: AI っぽい部品が戻っている：${why}`);
   if (/<span class="idx">00<\/span>/.test(html)) ng.push(`${rel}: 作品の番号が 00（一覧にない作品を数えている）`); // 2026-12-26：サービスのページのカードが全部 00 だった
   for (const w of BAD_WORDS) if (w.test(html.replace(/<script[\s\S]*?<\/script>/g, ""))) ng.push(`${rel}: 使わない言葉 ${w}`);
   for (const m of html.matchAll(/(?:href|src)="(\/[^"#?]*)/g)) {
