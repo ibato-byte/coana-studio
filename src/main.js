@@ -26,6 +26,63 @@
   var fine = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   document.documentElement.classList.add(reduce ? "no-js" : "js");
   document.documentElement.classList.remove(reduce ? "js" : "no-js");
+  if (fine) document.documentElement.classList.add("fine");
+
+  // 読み込みの幕：このタブで最初の一度だけ。0→100 を数えて、上へ開く
+  var loader = document.getElementById("loader");
+  var seen = false;
+  try { seen = sessionStorage.getItem("studio-seen") === "1"; } catch (e) { /* 使えなければ毎回 */ }
+  if (loader && !reduce && !seen) {
+    var n = 0, nEl = loader.querySelector("[data-loader-n]"), bar = loader.querySelector(".loader-bar i");
+    var t0 = performance.now();
+    (function tick(now) {
+      var p = Math.min(1, (now - t0) / 900);
+      n = Math.round(p * 100);
+      if (nEl) nEl.textContent = n + "%";
+      if (bar) bar.style.setProperty("--w", n + "%");
+      if (p < 1) requestAnimationFrame(tick);
+      else {
+        loader.classList.add("is-done");
+        setTimeout(function () { loader.classList.add("is-off"); }, 900);
+        try { sessionStorage.setItem("studio-seen", "1"); } catch (e2) { /* そのまま */ }
+        startHero();
+      }
+    })(t0);
+  } else {
+    if (loader) loader.classList.add("is-off");
+    try { sessionStorage.setItem("studio-seen", "1"); } catch (e3) { /* そのまま */ }
+    startHero();
+  }
+  function startHero() {
+    document.querySelectorAll(".hero").forEach(function (h) { h.classList.add("is-in"); });
+    document.querySelectorAll(".hero .split, .hero .fade").forEach(function (el) { el.classList.add("is-in"); });
+  }
+
+  // 日本時間の時計（ヒーローとフッター）
+  var clocks = document.querySelectorAll("[data-clock]");
+  if (clocks.length) {
+    var fmt = new Intl.DateTimeFormat("ja-JP", { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Tokyo" });
+    var tickClock = function () { var s = fmt.format(new Date()); clocks.forEach(function (c) { c.textContent = "JST " + s; }); };
+    tickClock(); setInterval(tickClock, 20000);
+  }
+
+  // ページの切り替わり：サイト内のリンクは少し暗転してから移る（別タブ・アンカー・修飾キーは除く）
+  if (!reduce) {
+    document.addEventListener("click", function (e) {
+      var a = e.target.closest("a[href]");
+      if (!a || a.target === "_blank" || a.hasAttribute("download") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      var url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      e.preventDefault();
+      document.documentElement.classList.add("is-leaving");
+      setTimeout(function () { location.href = url.href; }, 320);
+    });
+    window.addEventListener("pageshow", function () { document.documentElement.classList.remove("is-leaving"); });
+  }
+
+  // 「上へ戻る」
+  var totop = document.querySelector("[data-totop]");
+  if (totop) totop.addEventListener("click", function (e) { e.preventDefault(); window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
 
   // ヘッダー：下にある章（data-theme）に合わせて色を変える。下へ送ると隠れ、上へ戻すと出る
   var hd = document.querySelector(".hd");
@@ -83,7 +140,7 @@
           var frag = document.createDocumentFragment();
           node.textContent.split("").forEach(function (c) {
             if (c === "\n") return;
-            var s = document.createElement("span"); s.className = "ch"; s.textContent = c; s.style.setProperty("--i", n++); frag.appendChild(s);
+            var s = document.createElement("span"); s.className = "ch"; s.textContent = c === " " ? "\u00a0" : c; s.style.setProperty("--i", n++); frag.appendChild(s);
           });
           node.parentNode.replaceChild(frag, node);
         } else if (node.nodeType === 1 && node.tagName !== "BR" && !node.classList.contains("dot") && !node.classList.contains("visually-hidden")) {
@@ -97,7 +154,7 @@
     });
 
     // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）
-    var targets = document.querySelectorAll(".split, .fade, .svc-row, .collage, .grid2, .grid3, .steps, .plans, .more-bar, .manifesto .big");
+    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .svc-row, .collage, .grid2, .grid3, .steps, .steps-line, .plans, .more-bar, .manifesto .big");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
@@ -105,9 +162,8 @@
       Array.prototype.forEach.call(el.children, function (c, i) { c.style.setProperty("--i", i); });
       io.observe(el);
     });
-    // ヒーローはすぐに始める。何かの理由で合図が来なくても 1.8 秒で全部見せる
-    document.querySelectorAll(".hero .split, .hero .fade").forEach(function (el) { el.classList.add("is-in"); });
-    setTimeout(function () { targets.forEach(function (el) { el.classList.add("is-in"); }); }, 1800);
+    // 何かの理由で合図が来なくても 2.5 秒で全部見せる
+    setTimeout(function () { targets.forEach(function (el) { el.classList.add("is-in"); }); }, 2500);
 
     if (fine) {
       // ヒーロー：マウスの位置で札とランプが少し動く
@@ -133,6 +189,23 @@
         });
         f.addEventListener("pointerleave", function () { f.classList.remove("is-live"); f.style.setProperty("--rx", "0deg"); f.style.setProperty("--ry", "0deg"); });
       });
+      // カーソル：点が付いてきて、作品の上では「見る」の丸になる
+      var cur = document.querySelector(".cur");
+      if (cur) {
+        var cx = -100, cy = -100, tx = -100, ty = -100, label = cur.querySelector(".cur-label");
+        document.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
+        document.addEventListener("pointerleave", function () { cur.classList.add("is-hide"); });
+        document.addEventListener("pointerenter", function () { cur.classList.remove("is-hide"); });
+        (function loop() { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)"; requestAnimationFrame(loop); })();
+        document.addEventListener("pointerover", function (e) {
+          var t = e.target.closest("[data-cursor]");
+          if (t) { label.textContent = t.getAttribute("data-cursor"); cur.classList.add("is-label"); }
+          else cur.classList.remove("is-label");
+          var dark = e.target.closest('[data-theme="dark"]');
+          cur.classList.toggle("is-dark", !!dark);
+        });
+      }
+
       // ボタン：指の方へ少し寄る
       document.querySelectorAll(".btn").forEach(function (b) {
         b.classList.add("mag");

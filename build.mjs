@@ -35,6 +35,9 @@ const icon = {
   check: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10.5l4 4 8-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   menu: '<svg viewBox="0 0 20 14" width="18" height="13" aria-hidden="true"><path d="M1 1h18M1 7h18M1 13h18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
   close: '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" fill="none"/></svg>',
+  down: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v11M5 10l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  up: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 16V5M5 10l5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  plus: '<svg class="i" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
   play: '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l13-7.5z" fill="currentColor"/></svg>',
 };
 
@@ -43,23 +46,24 @@ const header = (path) => `
 <header class="hd${path === "/" ? " hd-dark" : ""}">
   <div class="wrap hd-in">
     ${logo()}
+    <nav class="nav" aria-label="サイト内">
+      ${site.nav.map((n) => `<a href="${n.href}"${path !== "/" && path.startsWith(n.href.replace(/#.*$/, "")) && n.href !== "/#flow" ? ' aria-current="page"' : ""}><span>${esc(n.label)}</span></a>`).join("")}
+    </nav>
     <div class="hd-r">
-      <nav class="nav" aria-label="サイト内">
-        ${site.nav.map((n) => `<a href="${n.href}"${path !== "/" && path.startsWith(n.href.replace(/#.*$/, "")) && n.href !== "/#flow" ? ' aria-current="page"' : ""}>${esc(n.label)}</a>`).join("")}
-      </nav>
-      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">メニュー ${icon.menu}</button>
+      <a class="btn btn-s hd-cta" href="/contact/">相談する ${icon.arrow}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="メニューを開く"><span class="bar"></span><span class="bar"></span></button>
     </div>
   </div>
 </header>
 <div class="menu" id="menu" hidden>
   <div class="wrap menu-top">
     ${logo()}
-    <button class="menu-close" type="button">閉じる ${icon.close}</button>
+    <button class="menu-close" type="button" aria-label="メニューを閉じる">${icon.close}</button>
   </div>
   <nav class="wrap" aria-label="メニュー">
     <ul class="menu-list">
-      ${site.nav.map((n, i) => `<li><a href="${n.href}"><small>0${i + 1}</small>${esc(n.label)}</a></li>`).join("")}
-      <li><a href="/contact/"><small>0${site.nav.length + 1}</small>相談する</a></li>
+      ${site.nav.map((n, i) => `<li><a href="${n.href}"><small>0${i + 1}</small><span>${esc(n.label)}</span>${icon.arrow}</a></li>`).join("")}
+      <li><a href="/contact/"><small>0${site.nav.length + 1}</small><span>相談する</span>${icon.arrow}</a></li>
     </ul>
   </nav>
   <div class="wrap menu-foot">
@@ -87,18 +91,24 @@ const footer = () => `
 <footer class="ft" data-theme="light">
   <div class="wrap ft-in">
     <div class="ft-top">
-      <div class="ft-brand">${logo()}<p>運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></p></div>
+      <p class="ft-tag">${esc(site.footer.tagline)}</p>
       <nav class="ft-nav" aria-label="フッター">
         <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
       </nav>
+      <div class="ft-meta"><span class="ft-place">東京・福岡</span><span class="clock" data-clock aria-label="日本時間">--:--</span></div>
     </div>
-    <p class="ft-copy"><span>© COANA TOKYO LLC.</span><span>東京うさぎオフィスのキャラクターは COANA TOKYO合同会社のものです。</span></p>
+    <p class="ft-wm" aria-hidden="true"><span class="split">COANA STUDIO</span></p>
+    <div class="ft-copy">
+      <span>© COANA TOKYO LLC.　運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></span>
+      <a class="totop" href="#main" data-totop>${esc(site.footer.totop)} ${icon.up}</a>
+    </div>
   </div>
-</footer>`;
+</footer>
+<div class="cur" aria-hidden="true"><span class="cur-dot"></span><span class="cur-label"></span></div>`;
 
-const secHead = (title, lead = "", tag = "h2") => `
+const secHead = (title, lead = "", tag = "h2", label = "") => `
 <div class="sec-head">
-  <${tag} class="split">${esc(title)}</${tag}>
+  <div>${label ? `<span class="lbl">［ ${esc(label)} ］</span>` : ""}<${tag} class="split">${esc(title)}</${tag}></div>
   ${lead ? `<p>${esc(lead)}</p>` : ""}
 </div>`;
 
@@ -107,9 +117,9 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
     ? `<div class="frame frame-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></div>`
     : `<div class="frame"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></div>`;
   return `
-<a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
+<a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/" data-cursor="見る">
   ${img}
-  <div class="card-row"><${h}>${esc(w.name)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
+  <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${esc(w.name)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
   <p>${esc(w.summary)}<span class="scope">${esc(w.scope)}</span></p>
 </a>`;
 };
@@ -148,9 +158,10 @@ const servicesBlock = (tag = "h2", title = "できること") => `
 const flow = () => `
 <section class="sec" id="flow" data-theme="light">
   <div class="wrap">
-    ${secHead("進め方", site.flow.lead)}
+    ${secHead("進め方", site.flow.lead, "h2", "ご相談から公開まで")}
+    <svg class="steps-line" viewBox="0 0 1000 2" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1H1000" stroke="currentColor" stroke-width="2" pathLength="1"/></svg>
     <ol class="steps">
-      ${site.flow.steps.map((s, i) => `<li><span class="step-n">${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
+      ${site.flow.steps.map((s, i) => `<li style="--i:${i}"><span class="step-n">${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
     </ol>
   </div>
 </section>`;
@@ -162,6 +173,7 @@ const page = ({ path, title, description, body, type = "WebPage", image = "/og-i
     { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url } },
     { "@context": "https://schema.org", "@type": type, name: title, url, description, isPartOf: { "@type": "WebSite", name: site.brand, url: site.url } },
     ...(jsonld ? [jsonld] : []),
+    ...(path !== "/" && path !== "/404" ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.brand, item: site.url + "/" }, ...path.split("/").filter(Boolean).map((seg, i, arr) => ({ "@type": "ListItem", position: i + 2, name: i === arr.length - 1 ? title : ({ works: "つくったもの", services: "できること" }[seg] || seg), item: site.url + "/" + arr.slice(0, i + 1).join("/") + "/" }))] }] : []),
   ];
   return `<!doctype html>
 <html lang="ja">
@@ -179,6 +191,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site.url}${image}">
 <meta name="twitter:card" content="summary_large_image">
+${path === "/" ? heroTiles.slice(0, 2).map((w) => `<link rel="preload" as="image" href="${w.image}">`).join("\n") : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
@@ -191,6 +204,7 @@ ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
 <body>
+<div class="loader" id="loader" aria-hidden="true"><div class="loader-in">${MARK}<span class="loader-n" data-loader-n>0</span><span class="loader-bar"><i></i></span></div></div>
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
 <main id="main" data-theme="light">
@@ -211,7 +225,7 @@ const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
   <div class="hero-tiles" aria-hidden="true">
-    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1}"><img src="${w.image}" alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
+    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}" alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}" aria-label="${esc(site.hero.sticker.label.replace(/\n/g, ""))}">
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
@@ -220,8 +234,13 @@ const home = () => `
   <div class="wrap hero-in">
     <h1 class="disp split">${em(site.hero.title, site.hero.title_mark)}</h1>
     <p class="lead fade" style="--i:1">${nl(site.hero.lead)}</p>
-    <div class="btns fade" style="--i:2"><a class="btn btn-c mag" href="/works/">つくったものを見る ${icon.arrow}</a><a class="btn btn-oc mag" href="/contact/">相談する</a></div>
+    <div class="btns fade" style="--i:2"><a class="btn btn-c" href="/works/">つくったものを見る ${icon.arrow}</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
     <p class="note fade" style="--i:3">${esc(site.hero.note)}</p>
+  </div>
+  <div class="wrap hero-meta fade" style="--i:4">
+    <span>${esc(site.hero.meta.place)}</span>
+    <span class="clock" data-clock aria-label="日本時間">--:--</span>
+    <a class="cue" href="#works">${esc(site.hero.meta.scroll)} ${icon.down}</a>
   </div>
 </section>
 
@@ -259,7 +278,7 @@ ${flow()}`;
 const worksIndex = () => `
 <section class="sec sec-top">
   <div class="wrap">
-    ${secHead("つくったもの", site.works_intro, "h1")}
+    ${secHead("つくったもの", site.works_intro, "h1", "すべての作品")}
     <div class="grid2">${works.map((w) => workCard(w, { h: "h2" })).join("")}</div>
     <p class="policy">${esc(site.works_policy)}</p>
   </div>
@@ -278,6 +297,12 @@ const workPage = (w) => {
     </div>
     <p class="lead">${esc(w.purpose)}</p>
     ${w.link ? `<p><a class="btn btn-y" href="${w.link.url}" target="_blank" rel="noopener">${esc(w.link.label)} ${icon.ext}</a></p>` : ""}
+    <dl class="spec">
+      <div><dt>種類</dt><dd>${esc(w.kind)}</dd></div>
+      <div><dt>担当範囲</dt><dd>${esc(w.scope)}</dd></div>
+      ${w.tools ? `<div><dt>使ったもの</dt><dd>${w.tools.map(esc).join("・")}</dd></div>` : ""}
+      <div><dt>関係するサービス</dt><dd>${related.map((s) => `<a href="/services/${s.slug}/">${esc(s.name)}</a>`).join("・")}</dd></div>
+    </dl>
     ${w.demo ? `
     <section class="demo-sec">
       <h2 class="h2s">さわれる見本</h2>
@@ -299,11 +324,9 @@ const workPage = (w) => {
       </section>
       <aside class="facts">
         <dl>
-          <dt>担当範囲</dt><dd>${esc(w.scope)}</dd>
           ${w.result ? `<dt>結果</dt><dd>${esc(w.result)}</dd>` : ""}
-          ${w.tools ? `<dt>使ったもの</dt><dd>${w.tools.map(esc).join("・")}</dd>` : ""}
           ${(w.specs || []).map((sp) => `<dt>${esc(sp.label)}</dt><dd>${esc(sp.value)}</dd>`).join("")}
-          <dt>関係するサービス</dt><dd>${related.map((s) => `<a href="/services/${s.slug}/">${esc(s.name)}</a>`).join("・")}</dd>
+          ${!w.result && !(w.specs || []).length ? `<dt>担当範囲</dt><dd>${esc(w.scope)}</dd>` : ""}
         </dl>
       </aside>
     </div>
@@ -343,11 +366,11 @@ const servicePage = (s) => {
   </div>
 </section>
 
-${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービスでつくったもの")}<div class="grid2">${ws.map((w) => workCard(w)).join("")}</div></div></section>` : ""}
+${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービスでつくったもの", "", "h2", "作品")}<div class="grid2">${ws.map((w) => workCard(w)).join("")}</div></div></section>` : ""}
 
 <section class="sec" id="plans">
   <div class="wrap">
-    ${secHead("プランと料金", s.plans.length ? "金額は目安です。内容を伺ってから、正式な金額を無料でお見積もりします。" : "")}
+    ${secHead("プランと料金", s.plans.length ? "金額は目安です。内容を伺ってから、正式な金額を無料でお見積もりします。" : "", "h2", "料金")}
     ${s.plans.length ? `<div class="plans">${s.plans.map((p) => `
       <div class="plan${p.featured ? " plan-rec" : ""}">
         <span class="pill${p.featured ? " pill-y" : " pill-s"}">${esc(p.tag)}</span>
@@ -365,8 +388,8 @@ ${flow()}
 
 <section class="sec">
   <div class="wrap">
-    ${secHead("よくあるご質問")}
-    <div class="faq">${s.faqs.map((f) => `<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join("")}</div>
+    ${secHead("よくあるご質問", "", "h2", "Q&A")}
+    <div class="faq">${s.faqs.map((f, i) => `<details><summary><span class="idx">${String(i + 1).padStart(2, "0")}</span><span>${esc(f.q)}</span>${icon.plus}</summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`).join("")}</div>
   </div>
 </section>`;
 };
@@ -413,6 +436,7 @@ const contactPage = () => `
 const notFound = () => `
 <section class="sec sec-top">
   <div class="wrap">
+    <p class="big nf" aria-hidden="true">404</p>
     <h1 class="big-s">ページが見つかりません</h1>
     <p class="lead">URLが変わったか、ページがなくなった可能性があります。</p>
     <div class="btns"><a class="btn btn-y" href="/">トップへ</a><a class="btn btn-o" href="/works/">つくったものを見る</a></div>
