@@ -49,7 +49,7 @@ h1,h2,h3{margin:0;line-height:1.25;font-weight:700}
 /* 見出しに "palt"（字を詰める）は付けない：Dela Gothic One には無く、届くまでの代わりの書体だけ詰まって、書体が届いた瞬間に行が増えてずれる（CLS）。本文の書体の小見出し（.pt h3）だけ付ける */
 h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
 .wrap{max-width:var(--wrap);margin:0 auto;padding-left:var(--gut);padding-right:var(--gut)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:50}
+.skip{position:fixed;left:-999px;top:8px;background:var(--ink);color:#fff;padding:8px 12px;border-radius:6px;z-index:70}
 .skip:focus{left:8px;color:var(--ink);background:var(--sun)}
 :focus-visible{outline:3px solid var(--ink);outline-offset:3px;border-radius:6px}
 [data-theme=dark] :focus-visible,.hd-dark :focus-visible,.hero :focus-visible,.cta :focus-visible{outline-color:var(--sun)}
