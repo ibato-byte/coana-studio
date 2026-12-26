@@ -216,6 +216,8 @@ body.menu-open{overflow:hidden}
 .sec-head h1,.sec-head h2{font-family:var(--disp);font-weight:400;font-size:clamp(42px,6.4vw,92px);line-height:1.08}
 .sec-head p{max-width:520px;font-size:17px;color:var(--body);line-height:1.8}
 .policy{margin-top:40px;font-size:13.5px;color:var(--sub)}
+.plan-quote .small{margin:18px 0 8px;font-size:13px;font-weight:700;color:var(--sub)}
+.plan-quote .btns{margin-top:22px}
 .crumb{font-size:13.5px;color:var(--sub);margin-bottom:18px}
 .crumb a{color:var(--sub);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0}
 .lead{font-size:19px;line-height:1.85;color:var(--body);max-width:760px}
@@ -389,6 +391,7 @@ body.menu-open{overflow:hidden}
 .price-big small{font-weight:500;font-size:13.5px;color:var(--sub)}
 .why .pt{background:var(--cream)}
 .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.plans.plans-one{grid-template-columns:minmax(0,640px)}
 .plan{background:var(--white);border-radius:var(--r);padding:30px 28px;display:flex;flex-direction:column;gap:12px;min-width:0;box-shadow:0 2px 0 var(--line)}
 .plan-rec{outline:3px solid var(--ink);outline-offset:-3px}
 .plan .pill{align-self:flex-start}

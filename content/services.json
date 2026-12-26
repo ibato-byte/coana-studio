@@ -434,6 +434,11 @@
       "works": [
         "hay-dash",
         "usagi-farm"
+      ],
+      "price_factors": [
+        "ゲームの種類",
+        "ステージの数",
+        "キャラクターの有無"
       ]
     }
   ]

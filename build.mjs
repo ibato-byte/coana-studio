@@ -398,8 +398,15 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
         <p>${esc(p.text)}</p>
         <ul class="list small">${p.includes.map((x) => `<li>${icon.check}<span>${esc(x)}</span></li>`).join("")}</ul>
         <p class="best">こんな方に：${esc(p.best_for)}</p>
-      </div>`).join("")}</div>` : ""}
-    <p class="policy">${esc(s.plans_note)}</p>
+      </div>`).join("")}</div>
+    <p class="policy">${esc(s.plans_note)}</p>` : `
+    <div class="plans plans-one"><div class="plan plan-quote">
+      <span class="pill pill-s">お見積もり</span>
+      <h3>${esc(s.price_line)}</h3>
+      <p>${esc(s.plans_note)}</p>
+      ${s.price_factors ? `<p class="small">金額が変わるところ</p><div class="pills">${s.price_factors.map((f) => `<span class="pill">${esc(f)}</span>`).join("")}</div>` : ""}
+      <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する ${icon.arrow}</a></div>
+    </div></div>`}
   </div>
 </section>
 
