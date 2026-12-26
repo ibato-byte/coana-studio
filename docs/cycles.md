@@ -32,3 +32,8 @@ docs/brushup.md の 310 項目（Awwwards に学んだ作り込み）に続く�
 26. 黄色の章でヘッダーの地が薄く下の白い枠が透けた → 不透明度 .94
 27. _headers・robots・sitemap・フォームの autocomplete／inputmode・外部リンクの rel → 変更なし
 28. 作品ページ 8 つをスマホで通しで目視 → 見出しの折り返し以外に異常なし
+29. ヒーローの黄色い丸（見本）が時計・「下へ」と重なる（1024〜1536 の高さ 700〜864）→ 丸を下端にそろえ、meta の行に丸の分の余白
+30. 1536×864 で h1 の「を。」が作品の札（t5）に触れる → h1 を 5.6vw、t5 を右へ
+31. 本番の転送（coana.co.jp の旧URL → STUDIO）を確認、/works/<id> は同じ作品ページへ送るよう PR #273
+32. STUDIO のフォームが送る coana.co.jp/api/lead の CORS（OPTIONS 204・studio を許可）→ 変更なし
+33. 本番の studio.coana.co.jp が最新（title 短縮）になっていることを確認
