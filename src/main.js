@@ -129,7 +129,13 @@
       var p = ((r.top + r.height / 2) - vh / 2) / vh;
       a.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
     });
+    // ヒーローの作品の壁：送った分だけ、2つの列が上下に少しずれる（0〜1 を --sp に入れる。動かすのは transform だけ）
+    if (wallHero) {
+      var hr = wallHero.getBoundingClientRect();
+      if (hr.bottom > -100) wallHero.style.setProperty("--sp", Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height))).toFixed(3));
+    }
   }
+  var wallHero = document.querySelector(".hero-wall") ? document.querySelector(".hero") : null;
 
   var ticking = false;
   function onScroll() {

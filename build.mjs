@@ -273,7 +273,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:title" content="${esc(ogTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${site.url}${image}">
-${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "(max-width: 760px) 50vw, 30vw"); return ss ? `<link rel="preload" as="image" href="${w.image}" image${ss.trim().replace(' sizes=', ' imagesizes=')}>` : `<link rel="preload" as="image" href="${w.image}">`; }).join("\n") : ""}
+${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "(max-width: 1000px) 32vw, 20vw"); return ss ? `<link rel="preload" as="image" href="${w.image}" image${ss.trim().replace(' sizes=', ' imagesizes=')}>` : `<link rel="preload" as="image" href="${w.image}">`; }).join("\n") : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
@@ -304,13 +304,16 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 /* ───────── トップ ───────── */
 // トップの作品の並び：site.json の home_works（slug の順）。なければ先頭から5つ。彩りのある作品を前に、業務システムは1つ
 const homeWorks = site.home_works ? site.home_works.map((k) => workBy[k]).filter(Boolean) : works.filter((w) => !w.vertical).slice(0, 5);
-// ヒーローの札：作品の slug、または { work, image, tall }（縦長の画面を使うとき）。彩りのある作品だけを並べる（業務システムの画面は置かない＝2026-12-26 オーナー指示）
-const heroTiles = (site.hero.tiles || []).map((k) => (typeof k === "string" ? workBy[k] : workBy[k.work] && { ...workBy[k.work], image: k.image || workBy[k.work].image, tall: Boolean(k.tall) })).filter(Boolean);
+// ヒーローの「作品の壁」：列ごとに、作品の slug または { work, image, tall }（縦長の画面を使うとき）。
+// 2026-12-26 オーナー指摘「浮いている画像は、ポートフォリオとして見栄えが悪い・実績が少なく見える・バランスが悪い」で、
+// 重ねて傾けた6枚の札をやめ、そろえて並べた壁に（右いっぱい・上下は画面の外まで続く）。彩りのある作品だけを並べる（業務システムの画面は置かない＝同日オーナー指示）
+const heroWall = (site.hero.wall || []).map((col) => col.map((k) => (typeof k === "string" ? workBy[k] : workBy[k.work] && { ...workBy[k.work], image: k.image || workBy[k.work].image, tall: Boolean(k.tall) })).filter(Boolean));
+const heroTiles = heroWall.map((c) => c[0]).filter(Boolean);
 const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
-  <div class="hero-tiles" aria-hidden="true">
-    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}${w.tall ? " tile-tall" : ""}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 50vw, 30vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
+  <div class="hero-wall" aria-hidden="true">
+    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<div class="tile${w.tall ? " tile-tall" : ""}" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}</div>`).join("\n    ")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
