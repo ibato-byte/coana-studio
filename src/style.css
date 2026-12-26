@@ -152,7 +152,7 @@ body.menu-open{overflow:hidden}
 .menu-foot .btn-line::before{background:var(--ink)}
 
 /* ───────── トップ：ヒーロー（紺の舞台に、作品の札が浮かぶ） ───────── */
-.hero{position:relative;background:var(--ink-deep);color:var(--cream);min-height:min(100svh,940px);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;--mx:0px;--my:0px}
+.hero{position:relative;background:var(--ink-deep);color:var(--cream);min-height:var(--hh);display:flex;align-items:flex-end;overflow:hidden;isolation:isolate;--mx:0px;--my:0px}
 .hero-lamp{position:absolute;right:4vw;top:-10vw;width:min(50vw,760px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 50% 50%,#ffd85a 0,#fcbb38 50%,rgba(252,187,56,0) 72%);z-index:0;transform:translate(calc(var(--mx)*-.4),calc(var(--my)*-.4));animation:breathe 9s ease-in-out infinite}
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.05}}
 /* 作品の札は1つの箱（.hero-tiles）の中に % で置く。どの幅でも同じ構図のまま、箱の大きさと位置だけが変わる */
@@ -160,8 +160,8 @@ body.menu-open{overflow:hidden}
    A＝見出しの上に収める大きさ（箱の左側の札 t2・t6 の下端は箱の高さの 48%。見出しの上端＝ヒーローの高さ − 下の文字のかたまり 450px − 見出し2行）
    B＝見出しの右に収める大きさ（箱の左端が見出しの右端より右。高さは丸い札の上まで）
    高い画面は A（見出しの上に張り出す大きな構図）、低い画面は B（見出しの右に収まる構図）になり、どちらでも文字と札が重ならない */
-.hero{--tl:calc(max(0px,(100vw - var(--wrap))/2) + var(--gut));--tr:max(2vw,calc((100vw - 1760px)/2));--hh:min(100svh,940px)}
-.hero-tiles{position:absolute;right:var(--tr);top:88px;height:max(min(calc(min(54vw,820px)*.78),calc((var(--hh) - 450px - 2.04*var(--h1))/.478)),min(calc(var(--hh) - 288px),calc((100vw - var(--tr) - var(--tl) - 8.6*var(--h1) - 40px)*.78),640px));aspect-ratio:820/640;z-index:1;pointer-events:none}
+.hero{--tl:calc(max(0px,(100vw - var(--wrap))/2) + var(--gut));--tr:max(2vw,calc((100vw - var(--wrap) - 400px)/2));--hh:min(100svh,940px);--tw:820px;--tb:450px}
+.hero-tiles{position:absolute;right:var(--tr);top:88px;height:max(min(calc(min(54vw,var(--tw))*.78),calc((var(--hh) - var(--tb) - 2.04*var(--h1))/.478)),min(calc(var(--hh) - 288px),calc((100vw - var(--tr) - var(--tl) - 8.6*var(--h1) - 40px)*.78),calc(var(--tw)*.78)));aspect-ratio:820/640;z-index:1;pointer-events:none}
 .tile{position:absolute;border-radius:14px;overflow:hidden;background:var(--paper);box-shadow:0 30px 60px rgba(0,0,0,.35);aspect-ratio:16/10;transform:translate(calc(var(--mx)*var(--d)*.6),calc(var(--my)*var(--d)*.6)) rotate(var(--rot,0deg));will-change:transform}
 .no-js .tile,html:not(.js) .tile{animation:floaty var(--dur,8s) ease-in-out infinite;animation-delay:var(--delay,0s)}
 .tile img{width:100%;height:100%;object-fit:cover;object-position:top}
@@ -189,7 +189,7 @@ body.menu-open{overflow:hidden}
 .hero .lead{font-size:19px;line-height:1.75;color:var(--cream);max-width:560px;opacity:.95;word-break:keep-all;overflow-wrap:break-word}
 .hero .note{font-size:14px;color:var(--cream);opacity:.85}
 .hero .btns{margin-top:6px}
-.sticker{position:absolute;right:max(4vw,24px);bottom:30px;z-index:3;width:150px;height:150px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.25);transition:transform .25s}
+.sticker{position:absolute;right:max(4vw,24px,calc(var(--tr) - 10px));bottom:30px;z-index:3;width:150px;height:150px;border-radius:50%;background:var(--sun);color:var(--ink);display:grid;place-items:center;box-shadow:0 14px 30px rgba(0,0,0,.25);transition:transform .25s}
 .sticker:hover{transform:scale(1.06);color:var(--ink)}
 .sticker:hover .sticker-ring{animation-duration:5s}
 .sticker-ring{position:absolute;inset:0;width:100%;height:100%;animation:spin 16s linear infinite}
@@ -377,7 +377,7 @@ body.menu-open{overflow:hidden}
 .work-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
 .h2s{font-family:var(--disp);font-weight:400;font-size:clamp(26px,3vw,40px);line-height:1.2;margin-bottom:22px;display:flex;align-items:center;gap:14px}
 .h2s::before{content:"";width:.5em;height:.5em;border-radius:50%;background:var(--sun);flex:none}
-.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:42em}
+.list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:12px;max-width:39em}
 .list li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.8;color:var(--body)}
 .list .i{flex:none;margin-top:.5em;color:var(--ink);background:var(--sun);border-radius:50%;padding:3px;width:1.2em;height:1.2em}
 .list.small li{font-size:14.5px}
@@ -514,6 +514,14 @@ body.menu-open{overflow:hidden}
   .svc-row{gap:36px}
 }
 
+/* 広い画面（1800px 以上。27インチ級）：入れ物・見出し・札の上限を上げて、紺の中で小さく見えないように */
+@media (min-width:1800px){
+  :root{--wrap:1520px}
+  body{font-size:18px}
+  .hero{--h1:clamp(40px,5.6vw,116px);--hh:min(100svh,1060px);--tw:960px;--tb:510px}
+  .hero .lead{font-size:21px;max-width:640px}
+  .hero-lamp{width:min(50vw,900px)}
+}
 /* 低い画面（スマホの横向きなど）：全画面メニューの行を小さくして、送らずに全部見えるように */
 @media (max-height:480px){
   .menu-list{padding-top:6px}

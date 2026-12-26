@@ -9,7 +9,7 @@ const BASE = process.env.BASE || "http://localhost:4173";
 const ROOT = new URL("../", import.meta.url).pathname;
 const pages = [...readFileSync(ROOT + "dist/sitemap.xml", "utf8").matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 pages.push("/404.html");
-const widths = (process.env.WIDTHS || "320,360,390,414,600,768,834,1024,1180,1280,1440,1920").split(",").map(Number);
+const widths = (process.env.WIDTHS || "320,360,390,414,600,768,834,1024,1180,1280,1440,1920,2240").split(",").map(Number); // 2240＝27インチ級（オーナーの画面）
 const only = process.env.ONLY ? pages.filter((p) => p === process.env.ONLY) : pages;
 
 const FREEZE = `
@@ -21,7 +21,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH 
 const ng = [];
 const all = [];
 // 幅ごとに高さ 900、PC の幅はさらに低い画面（高さ 620）でも見る（ヒーローの札と文字の重なりは高さで変わる）
-const sizes = widths.flatMap((w) => (w >= 1024 ? [[w, 900], [w, 620]] : [[w, 900]]));
+const sizes = widths.flatMap((w) => (w >= 1800 ? [[w, 1138], [w, 780]] : w >= 1024 ? [[w, 900], [w, 780], [w, 620]] : [[w, 900]]));
 for (const [w, h] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, deviceScaleFactor: 1 });
   const page = await ctx.newPage();
