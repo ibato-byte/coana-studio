@@ -37,7 +37,7 @@ for (const [w, h] of sizes) {
     });
     await page.waitForTimeout(250);
     const r = await page.evaluate((isTouch) => {
-      const out = { overlap: [], onTile: [], tap: [], longLine: [], offscreen: [], anchors: [] };
+      const out = { overlap: [], onTile: [], tap: [], longLine: [], offscreen: [], anchors: [], edge: [] };
       const vw = document.documentElement.clientWidth;
       const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
       const skip = (el) => el.closest("[hidden],script,style,noscript,.demo-mount,.menu,.skip,.visually-hidden,.loader,.cur,.sticker-ring,details:not([open]) .faq-a,.f-hp");
@@ -91,6 +91,9 @@ for (const [w, h] of sizes) {
       }
       // 画面の外に出た字
       for (const tx of texts) if (tx.r.l < -1 || tx.r.r > vw + 1) out.offscreen.push(`「${tx.s}」`);
+      // 画面の端に張り付いた字・ボタン（左右の余白 8px 未満。札・画像の中の字は除く）
+      for (const tx of texts) { if (tx.el.closest(".tile,.frame,.sticker,.cta-ring,.ft-wm,.nf,.hero-lamp")) continue; if (tx.r.l < 8 || tx.r.r > vw - 8) out.edge.push(`「${tx.s}」左${Math.round(tx.r.l)} 右${Math.round(vw - tx.r.r)}`); }
+      for (const b of document.querySelectorAll(".btn, button")) { if (skip(b) || !vis(b)) continue; const rc = b.getBoundingClientRect(); if (rc.left < 8 || rc.right > vw - 8) out.edge.push(`ボタン「${(b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 10)}」`); }
       // ページ内リンクの先がある
       for (const a of document.querySelectorAll('a[href^="#"], a[href^="/#"]')) { const id = a.getAttribute("href").split("#")[1]; if (id && !document.getElementById(id) && location.pathname === "/" ) out.anchors.push("#" + id); }
       return out;
@@ -102,6 +105,20 @@ for (const [w, h] of sizes) {
     for (const o of dedupe(r.longLine)) ng.push(`${p} @${w}×${h}: 1行が長い ${o}`);
     for (const o of dedupe(r.offscreen)) ng.push(`${p} @${w}×${h}: 画面の外 ${o}`);
     for (const o of dedupe(r.anchors)) ng.push(`${p} @${w}×${h}: 行き先のないアンカー ${o}`);
+    for (const o of dedupe(r.edge)) ng.push(`${p} @${w}×${h}: 端に張り付く ${o}`);
+    // 全画面メニューを開いた状態も見る（トップだけ）：端に張り付く・画面の外
+    if (p === "/") {
+      await page.evaluate(() => { const b = document.querySelector(".menu-btn"); if (b) b.click(); });
+      await page.waitForTimeout(150);
+      const m = await page.evaluate(() => {
+        const vw = document.documentElement.clientWidth, out = [];
+        const menu = document.getElementById("menu"); if (!menu || menu.hidden) return ["メニューが開かない"];
+        for (const el of menu.querySelectorAll("a, button, p")) { const rc = el.getBoundingClientRect(); if (!rc.width) continue; if (rc.left < 8 || rc.right > vw - 8) out.push(`メニューの「${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 10)}」左${Math.round(rc.left)} 右${Math.round(vw - rc.right)}`); }
+        const c = menu.querySelector(".menu-close"); if (c) c.click();
+        return out;
+      });
+      for (const o of m) ng.push(`${p} @${w}×${h}: 端に張り付く ${o}`);
+    }
     all.push({ page: p, width: w, ...r });
   }
   await ctx.close();
