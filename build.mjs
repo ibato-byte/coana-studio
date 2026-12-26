@@ -250,7 +250,8 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 };
 
 /* ───────── トップ ───────── */
-const homeWorks = works.filter((w) => !w.vertical).slice(0, 5);
+// トップの作品の並び：site.json の home_works（slug の順）。なければ先頭から5つ。彩りのある作品を前に、業務システムは1つ
+const homeWorks = site.home_works ? site.home_works.map((k) => workBy[k]).filter(Boolean) : works.filter((w) => !w.vertical).slice(0, 5);
 // ヒーローの札：作品の slug、または { work, image, tall }（縦長の画面を使うとき）。彩りのある作品だけを並べる（業務システムの画面は置かない＝2026-12-26 オーナー指示）
 const heroTiles = (site.hero.tiles || []).map((k) => (typeof k === "string" ? workBy[k] : workBy[k.work] && { ...workBy[k.work], image: k.image || workBy[k.work].image, tall: Boolean(k.tall) })).filter(Boolean);
 const home = () => `
