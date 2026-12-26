@@ -37,3 +37,8 @@ docs/brushup.md の 310 項目（Awwwards に学んだ作り込み）に続く�
 31. 本番の転送（coana.co.jp の旧URL → STUDIO）を確認、/works/<id> は同じ作品ページへ送るよう PR #273
 32. STUDIO のフォームが送る coana.co.jp/api/lead の CORS（OPTIONS 204・studio を許可）→ 変更なし
 33. 本番の studio.coana.co.jp が最新（title 短縮）になっていることを確認
+34. ヒーローの札の preload が 1600px 固定で、スマホでは 800px と二重に落ちる → preload に imagesrcset／imagesizes
+35. 文章の AI っぽい言い回し（実現・最適・寄り添う・させていただく など）を全 JSON で検索 → 該当なし
+36. 画像の重さ（最大 148KB・合計 1.7MB、ホームの転送は画像 1MB 弱）→ 許容。書体は本番は Google Fonts の部分読み込み
+37. CLS（0.0015 以下）・LCP（0.3 秒以内、ローカル）→ 変更なし
+38. タブレット幅（820・1024）のトップ・つくったもの・できること・LP・CRM を通しで目視 → 異常なし

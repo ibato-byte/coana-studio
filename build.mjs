@@ -205,7 +205,7 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:title" content="${esc(ogTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${site.url}${image}">
-${path === "/" ? heroTiles.slice(0, 2).map((w) => `<link rel="preload" as="image" href="${w.image}">`).join("\n") : ""}
+${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "(max-width: 760px) 50vw, 30vw"); return ss ? `<link rel="preload" as="image" href="${w.image}" image${ss.trim().replace(' sizes=', ' imagesizes=')}>` : `<link rel="preload" as="image" href="${w.image}">`; }).join("\n") : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
