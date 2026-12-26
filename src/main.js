@@ -143,8 +143,9 @@
 
   if (!reduce) {
     // 見出しを1字ずつに分ける（読み上げは元の文のまま）
-    document.querySelectorAll(".split").forEach(function (el) {
+    var splitEl = function (el) {
       if (el.querySelector(".ch")) return;
+      el.__orig = el.innerHTML; el.__w = el.clientWidth;
       var text = el.textContent;
       var n = 0;
       function wrap(node) {
@@ -208,6 +209,21 @@
       else { var sr = document.createElement("span"); sr.className = "visually-hidden"; sr.textContent = plain; el.insertBefore(sr, el.firstChild); } // p などは aria-label を使えない
       el.querySelectorAll(".ch").forEach(function (s) { s.setAttribute("aria-hidden", "true"); });
       el.classList.add("is-split");
+    };
+    document.querySelectorAll(".split").forEach(splitEl);
+    // 幅が大きく変わったら（向きの変更など）語のまとめ直し。動きは付けず完成形で出す
+    var resplitT;
+    window.addEventListener("resize", function () {
+      clearTimeout(resplitT);
+      resplitT = setTimeout(function () {
+        document.querySelectorAll(".split.is-split").forEach(function (el) {
+          var w = el.clientWidth; if (!el.__w || (w > el.__w * 0.85 && w < el.__w * 1.3)) return;
+          var wasIn = el.classList.contains("is-in");
+          el.innerHTML = el.__orig; el.classList.remove("is-split"); el.removeAttribute("aria-label");
+          splitEl(el);
+          if (wasIn) { el.classList.add("no-anim"); el.classList.add("is-in"); }
+        });
+      }, 200);
     });
 
     // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）

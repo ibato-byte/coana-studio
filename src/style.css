@@ -186,6 +186,7 @@ body.menu-open{overflow:hidden}
 .split .wd-free{display:inline;white-space:normal}
 .js .split .ch{display:inline-block;opacity:0;transform:translateY(.45em) rotate(3deg);transform-origin:left bottom}
 .js .split.is-in .ch{animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.028s)}
+.js .split.no-anim .ch{animation:none;opacity:1;transform:none}
 @keyframes rise{to{opacity:1;transform:none}}
 .js .fade{opacity:0;transform:translateY(16px)}
 .js .is-in .fade,.js .fade.is-in{animation:rise .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(.35s + var(--i,0)*.12s)}
