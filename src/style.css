@@ -789,3 +789,8 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 .hd.hd-sun{--hd-bg:#fcbb38}
 /* Q-07 横いっぱいの最後の1枚：説明の1行が長くなりすぎていた（audit の「1行が長い」）→ 44字までで折る */
 @media (min-width:761px){.grid2>.card:last-child:nth-child(odd)>p{max-width:44em}}
+/* Q-08 フォーム：入力中の欄の名前が、クリームの地に黄色の字になっていた（読みにくい・決まりに反する）→ 紺のまま、欄の枠で示す */
+.f:focus-within label{color:var(--ink)}
+/* Q-09 見つからないページ：スマホで題名の「ん」だけが次の行に落ちていた → 1行に収まる大きさに。文とボタンの間をあける */
+.nf+h1,.nf~h1{font-size:clamp(22px,7.2vw,44px);white-space:nowrap}
+.nf~.btns{margin-top:22px}
