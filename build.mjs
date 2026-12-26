@@ -213,7 +213,7 @@ ${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
-<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js")</script>
+<script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js");setTimeout(function(){if(!window.__coanaReady)document.documentElement.classList.remove("js")},4000)}</script>
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}

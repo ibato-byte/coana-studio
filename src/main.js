@@ -237,6 +237,7 @@
     });
     // 何かの理由で合図が来なくても 2.5 秒で全部見せる
     setTimeout(function () { targets.forEach(function (el) { el.classList.add("is-in"); }); }, 2500);
+    window.__coanaReady = true; // ここまで動けば、頭の 4 秒の保険（js を外して静的な見た目に戻す）は要らない
 
     if (fine) {
       // ヒーロー：マウスの位置で札とランプが少し動く
