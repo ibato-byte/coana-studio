@@ -176,6 +176,8 @@ const footer = () => `
   </div>
 </footer>`;
 
+// 料金：金額は大きく、かっこの添え書きは小さく（「9.8万円〜（一括）」→ 9.8万円〜 ＋ 一括）
+const ratePrice = (t) => { const m = String(t).match(/^([^（]+)（(.+)）$/); return m ? `<b>${esc(m[1])}</b><small>${esc(m[2])}</small>` : `<b>${esc(t)}</b>`; };
 const secHead = (title, lead = "", tag = "h2", label = "") => `
 <div class="sec-head">
   <div><${tag} class="split">${esc(title)}</${tag}></div>
@@ -426,7 +428,7 @@ const workPage = (w) => {
     ${w.flow ? `<section class="flow-sec"><h2 class="h2s">しくみ</h2>${w.flow_lead ? `<p class="flow-lead">${esc(w.flow_lead)}</p>` : ""}<ol class="flowline">${w.flow.map((f, i) => `<li><span class="fl-n" aria-hidden="true">${i + 1}</span><span class="fl-t">${esc(f)}</span></li>`).join("")}</ol></section>` : ""}
     <section class="points">
       <h2 class="h2s">設計のポイント</h2>
-      <dl class="notes">${w.points.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
+      <dl class="notes rule-draw">${w.points.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
     </section>
     ${others.length ? `<section class="others"><h2 class="h2s">ほかの作品</h2><div class="grid2">${others.map((o) => workCard(o)).join("")}</div></section>` : ""}
   </div>
@@ -455,7 +457,7 @@ const servicePage = (s) => {
 <section class="sun why" data-theme="sun">
   <div class="wrap" style="padding-bottom:120px">
     ${secHead(s.why_title)}
-    <dl class="notes">${s.why.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
+    <dl class="notes rule-draw">${s.why.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
   </div>
 </section>
 
@@ -464,10 +466,10 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
 <section class="sec" id="plans">
   <div class="wrap">
     ${secHead("プランと料金", s.plans.length ? "金額は目安です。内容を伺ってから、正式な金額を無料でお見積もりします。" : "", "h2", "料金")}
-    ${s.plans.length ? `<div class="rates">${s.plans.map((p) => `
+    ${s.plans.length ? `<div class="rates rule-draw">${s.plans.map((p) => `
       <div class="rate">
         <div class="rate-h"><h3>${esc(p.name)}</h3><p class="rate-tag${p.featured ? " is-rec" : ""}"><span>${esc(p.tag)}</span></p></div>
-        <p class="rate-price">${esc(p.price)}</p>
+        <p class="rate-price">${ratePrice(p.price)}</p>
         <div class="rate-b">
           <p>${esc(p.text)}</p>
           <ul class="inc">${p.includes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
@@ -475,8 +477,8 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
         </div>
       </div>`).join("")}</div>
     <p class="policy">${esc(s.plans_note)}</p>` : `
-    <div class="rates rates-one"><div class="rate rate-quote">
-      <div class="rate-h"><h3>${esc(s.price_line)}</h3></div>
+    <div class="rates rates-one rule-draw"><div class="rate rate-quote">
+      <div class="rate-h"><h3>${String(s.price_line).split(/(?<=に)/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</h3></div>
       <div class="rate-b">
         <p>${esc(s.plans_note)}</p>
         ${s.price_factors ? `<p class="best">金額が変わるところ：${s.price_factors.map((f) => esc(f)).join("、")}</p>` : ""}
@@ -491,7 +493,7 @@ ${flow()}
 <section class="sec">
   <div class="wrap">
     ${secHead("よくあるご質問", "", "h2", "Q&A")}
-    <div class="faq">${s.faqs.map((f, i) => `<details><summary><span>${esc(f.q)}</span>${icon.plus}</summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`).join("")}</div>
+    <div class="faq rule-draw">${s.faqs.map((f, i) => `<details><summary><span>${esc(f.q)}</span>${icon.plus}</summary><div class="faq-a"><p>${esc(f.a)}</p></div></details>`).join("")}</div>
   </div>
 </section>`;
 };
