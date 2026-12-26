@@ -170,7 +170,7 @@ const page = ({ path, title, description, body, type = "WebPage", image = "/og-i
   const url = site.url + path;
   const fullTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")} ─ LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム` : `${title}｜${site.brand}`;
   const ld = [
-    { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url } },
+    { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, logo: site.url + "/icon-512.png", parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, sameAs: [site.operator.url] },
     { "@context": "https://schema.org", "@type": type, name: title, url, description, isPartOf: { "@type": "WebSite", name: site.brand, url: site.url } },
     ...(jsonld ? [jsonld] : []),
     ...(path !== "/" && path !== "/404" ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.brand, item: site.url + "/" }, ...path.split("/").filter(Boolean).map((seg, i, arr) => ({ "@type": "ListItem", position: i + 2, name: i === arr.length - 1 ? title : ({ works: "つくったもの", services: "できること" }[seg] || seg), item: site.url + "/" + arr.slice(0, i + 1).join("/") + "/" }))] }] : []),
@@ -180,6 +180,9 @@ const page = ({ path, title, description, body, type = "WebPage", image = "/og-i
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="format-detection" content="telephone=no">
+<meta name="color-scheme" content="light">
+<meta name="author" content="COANA TOKYO合同会社">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
 ${noindex ? '<meta name="robots" content="noindex">' : ""}
@@ -190,10 +193,17 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${site.url}${image}">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="${esc(fullTitle)}">
+<meta name="twitter:description" content="${esc(description)}">
+<meta name="twitter:image" content="${site.url}${image}">
 ${path === "/" ? heroTiles.slice(0, 2).map((w) => `<link rel="preload" as="image" href="${w.image}">`).join("\n") : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("js")</script>
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
@@ -427,9 +437,9 @@ const contactPage = () => `
       <div class="f f-hp" aria-hidden="true"><label for="website">Website</label><input id="website" name="website" type="text" tabindex="-1" autocomplete="off"></div>
       <label class="consent"><input type="checkbox" name="consent" required> <span><a href="${site.operator.privacy}" target="_blank" rel="noopener">プライバシーポリシー</a>に同意する</span></label>
       <p class="form-err" role="alert" hidden></p>
-      <button class="btn btn-y" type="submit">送信する</button>
+      <button class="btn btn-y" type="submit">送信する ${icon.arrow}</button>
     </form>
-    <div class="done" id="contact-done" hidden><h2>${esc(site.contact.done_title)}</h2><p>${esc(site.contact.done_text)}</p><a class="link" href="/">トップへ戻る ${icon.arrow}</a></div>
+    <div class="done" id="contact-done" hidden><h2><span class="ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#16334d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>${esc(site.contact.done_title)}</h2><p>${esc(site.contact.done_text)}</p><a class="link" href="/">トップへ戻る ${icon.arrow}</a></div>
   </div>
 </section>`;
 

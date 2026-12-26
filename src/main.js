@@ -259,7 +259,7 @@
     if (!validate(d)) return;
     if (!d.consent) { err.textContent = "プライバシーポリシーへの同意をお願いします。"; err.hidden = false; return; }
     if (d.website) { form.hidden = true; done.hidden = false; return; } // 機械の送信は送らずに完了の形に
-    submit.disabled = true; submit.textContent = "送信しています…";
+    window.__arrow = window.__arrow || (submit.querySelector("svg") ? submit.querySelector("svg").outerHTML : ""); submit.disabled = true; submit.textContent = "送信しています…";
 
     // 顧客管理（CRM）の受け口にも同じ内容を送る。失敗してもフォームの送信は止めない
     try {
@@ -282,6 +282,6 @@
       .catch(function () {
         err.textContent = "送信に失敗しました。時間をおいて再度お試しいただくか、LINEからご連絡ください。"; err.hidden = false;
       })
-      .finally(function () { clearTimeout(timer); submit.disabled = false; submit.textContent = "送信する"; });
+      .finally(function () { clearTimeout(timer); submit.disabled = false; submit.innerHTML = "送信する " + (window.__arrow || ""); });
   });
 })();
