@@ -43,12 +43,23 @@
       "ring": "さわれる見本 ・ DEMO ・ さわれる見本 ・ DEMO ・ "
     },
     "tiles": [
-      "crm",
       "usagi-site",
-      "hay-dash",
+      {
+        "work": "usagi-farm",
+        "image": "/images/works/learn-pc.webp"
+      },
       "npo-site",
       "smart-keiri-lp",
-      "hub"
+      {
+        "work": "hay-dash",
+        "image": "/images/works/hay-dash-poster.webp",
+        "tall": true
+      },
+      {
+        "work": "usagi-video",
+        "image": "/images/works/usagi-video-1.webp",
+        "tall": true
+      }
     ],
     "meta": {
       "place": "東京・福岡／全国オンライン",

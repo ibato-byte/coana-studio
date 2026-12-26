@@ -1,6 +1,6 @@
 // 共有画像（og-image.jpg）と apple-touch-icon.png を作る。手元のフォント（LOCAL_FONTS）で dist を作ってから実行。
 // 使い方: LOCAL_FONTS=... node build.mjs && node tools/serve.mjs & node tools/og/render.mjs
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, rmSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 const ROOT = new URL("../../", import.meta.url).pathname;
 const mark = readFileSync(ROOT + "public/images/brand/mark.svg", "utf8");
@@ -33,4 +33,5 @@ for (const s of sItems) {
   execFileSync("python3", ["-c", `from PIL import Image\nImage.open('${ROOT}dist/_og/svc.png').convert('RGB').save('${ROOT}public/images/og/svc-${s.slug}.jpg', quality=86)`]);
   console.log("public/images/og/svc-" + s.slug + ".jpg");
 }
+rmSync(ROOT + "dist/_og", { recursive: true, force: true }); // 作業用のページを dist に残さない（check.mjs が拾ってしまう）
 console.log("og-image.jpg / apple-touch-icon.png / icon-192.png / icon-512.png / svc-*.jpg を書き出した");

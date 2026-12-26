@@ -251,12 +251,13 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 
 /* ───────── トップ ───────── */
 const homeWorks = works.filter((w) => !w.vertical).slice(0, 5);
-const heroTiles = (site.hero.tiles || []).map((k) => workBy[k]).filter(Boolean);
+// ヒーローの札：作品の slug、または { work, image, tall }（縦長の画面を使うとき）。彩りのある作品だけを並べる（業務システムの画面は置かない＝2026-12-26 オーナー指示）
+const heroTiles = (site.hero.tiles || []).map((k) => (typeof k === "string" ? workBy[k] : workBy[k.work] && { ...workBy[k.work], image: k.image || workBy[k.work].image, tall: Boolean(k.tall) })).filter(Boolean);
 const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
   <div class="hero-tiles" aria-hidden="true">
-    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 50vw, 30vw")} alt="" width="1600" height="1000" ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
+    ${heroTiles.map((w, i) => `<div class="tile t${i + 1}${w.tall ? " tile-tall" : ""}" style="--d:${(i % 3) + 1};--i:${i}"><img src="${w.image}"${srcset(w.image, "(max-width: 760px) 50vw, 30vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 3 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
@@ -266,7 +267,7 @@ const home = () => `
     <h1 class="disp split">${em(site.hero.title, site.hero.title_mark)}</h1>
     <p class="lead fade" style="--i:1">${nl(site.hero.lead)}</p>
     <div class="btns fade" style="--i:2"><a class="btn btn-c" href="/works/">つくったものを見る ${icon.arrow}</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
-    <p class="note fade" style="--i:3">${esc(site.hero.note)}</p>
+    <p class="note fade" style="--i:3">${String(site.hero.note).split(/(?<=[｜、])/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
   </div>
   <div class="wrap hero-meta fade" style="--i:4">
     <span>${esc(site.hero.meta.place)}</span>
