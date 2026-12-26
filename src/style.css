@@ -648,6 +648,10 @@ body.menu-open{overflow:hidden}
   .menu-chars img{width:64px;height:64px}
   .ft-wm{white-space:normal;line-height:.92;font-size:clamp(44px,15vw,80px)}
 }
+@media (max-width:300px){
+  .price-big{font-size:15px;padding-left:14px;padding-right:14px}
+  .price-big .nb{white-space:normal}
+}
 @media (max-width:360px){
   .more-bar .arrow{width:52px;height:52px}
   .more-bar{gap:12px}

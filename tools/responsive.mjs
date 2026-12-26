@@ -9,7 +9,7 @@ const BASE = process.env.BASE || "http://localhost:4173";
 const ROOT = new URL("../", import.meta.url).pathname;
 const pages = [...readFileSync(ROOT + "dist/sitemap.xml", "utf8").matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 pages.push("/404.html");
-const widths = (process.env.WIDTHS || "320,360,390,414,600,768,834,1024,1180,1280,1440,1920,2240").split(",").map(Number);
+const widths = (process.env.WIDTHS || "280,320,360,390,414,600,768,834,1024,1180,1280,1440,1920,2240").split(",").map(Number);
 const only = process.env.ONLY ? pages.filter((p) => p === process.env.ONLY) : pages;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });

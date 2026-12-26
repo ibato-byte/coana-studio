@@ -42,6 +42,26 @@ const nbTail = (t) => {
 const noWidow = (html) => html
   .replace(/(<(p|h3|dd|figcaption)(?:\s[^>]*)?>)([^<]{10,})(<\/\2>)/g, (all, open, tag, text, close) => (/class="[^"]*(split|big|visually-hidden)/.test(open) ? all : open + nbTail(text) + close))
   .replace(/(<span>)([^<]{10,})(<\/span>\s*(?:<\/li>|<svg class="i"))/g, (all, open, text, close) => open + nbTail(text) + close);
+
+// 画像の width／height は実物の大きさを書く（書き間違えると、読み込み前に確保する場所の形がずれる）。webp のヘッダーから読む
+const _sizeCache = {};
+const imgSize = (src) => {
+  if (src in _sizeCache) return _sizeCache[src];
+  let r = null;
+  try {
+    const buf = readFileSync(join(ROOT, "public", src));
+    const tag = buf.toString("ascii", 12, 16);
+    if (tag === "VP8 ") r = [buf.readUInt16LE(26) & 0x3fff, buf.readUInt16LE(28) & 0x3fff];
+    else if (tag === "VP8L") { const n = buf.readUInt32LE(21); r = [(n & 0x3fff) + 1, ((n >> 14) & 0x3fff) + 1]; }
+    else if (tag === "VP8X") r = [buf.readUIntLE(24, 3) + 1, buf.readUIntLE(27, 3) + 1];
+  } catch (e) { /* 読めなければ書いてある値のまま */ }
+  return (_sizeCache[src] = r);
+};
+const realSizes = (html) => html.replace(/<img([^>]*?)src="(\/images\/[^"]+\.webp)"([^>]*?)>/g, (all, a, src, c) => {
+  const s = imgSize(src); if (!s) return all;
+  const fix = (t) => t.replace(/\swidth="\d+"/, "").replace(/\sheight="\d+"/, "");
+  return `<img${fix(a)}src="${src}"${fix(c)} width="${s[0]}" height="${s[1]}">`;
+});
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
 const serviceBy = Object.fromEntries(services.map((s) => [s.slug, s]));
@@ -239,7 +259,7 @@ ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
 <main id="main" data-theme="light">
-${noWidow(body)}
+${realSizes(noWidow(body))}
 </main>
 ${noWidow(cta())}
 ${footer()}
