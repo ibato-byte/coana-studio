@@ -8,6 +8,7 @@
 - 9回目（2026-12-27）：トップ「つくったもの」の中央の縦長の枠は、スマホの画面を上から見せる（横長の画面を切ると見出しの字が欠けた。`workCard` の `tall`）／作品ページの「結果」は、前の値を小さく・後の値を表示書体で大きく（`resultHtml`）／スタジオについてに、作品2つ（`site.about.works`）と進め方を足した／お問い合わせのページでは、下の相談の帯を出さない／固定ヘッダーの地は、紺・黄色の章でも透けない色／フォームの入力中の欄の名前は紺のまま（黄色の字にしない）／404 の題名は1行。
 - 数：この回の合計は 52（docs/polish-8.md）。両サイトの合計と数え方は coana-website の docs/polish-2026-12-26.md（種類で 410・直した場所で 799。目標の 1,500 には届いていない）。
 - 検査（9回目のあと）：build OK／audit NG なし（21 ページ × 23 画面）／orphans NG なし／fontswap 0 か所／responsive・contrast は最後にもう一度回す。
+- **PR #1**（claude/hero-and-polish-1226 → main。プレビュー https://claude-hero-and-polish-1226.coana-studio.pages.dev ）。main 取り込み後に build・qa（responsive・contrast・audit・orphans・fontswap）すべて NG なし。
 - 次：オーナーの了承 → PR をマージ → 本番（studio.coana.co.jp）をブラウザで開いて見る（ヒーロー・つくったもの・作品ページ・お問い合わせ）。
 
 最終更新：2026-12-26（3回目）
