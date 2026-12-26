@@ -27,6 +27,8 @@ const nl = (s = "") => esc(s).replace(/\n/g, "<br>");
 import { existsSync as _ex } from "node:fs";
 // 見出しの折り返し位置：works.json の `wrap`（「|」で区切る）があればそこだけで折る。なければ名前のまま
 const nameHtml = (w) => (w.wrap ? w.wrap.split("|").map(esc).join("<wbr>") : esc(w.name));
+// 料金の行：「／」の区切りでだけ折る（金額の途中で折れないように）
+const priceHtml = (line = "") => String(line).split("／").map((p) => `<span class="nb">${esc(p)}</span>`).join("／<wbr>");
 const srcset = (src, sizes) => { const small = src.replace(/\.webp$/, "-800.webp"); return _ex(join(ROOT, "public", small)) ? ` srcset="${small} 800w, ${src} 1600w" sizes="${sizes}"` : ""; };
 // 見出しの中の一語だけ色を変える（<em>）。mark が本文にないときはそのまま
 
@@ -156,7 +158,7 @@ const serviceRow = (s, { h = "h3" } = {}) => {
     <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
     <p>${esc(s.short)}</p>
     <div class="pills">${tags.map((t) => `<span class="pill">${esc(t)}</span>`).join("")}</div>
-    <span class="price">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</span>
+    <span class="price">${priceHtml(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</span>
     <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
   </div>
   <div class="svc-art">
@@ -384,7 +386,7 @@ const servicePage = (s) => {
     <span class="n">${s.num}</span>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
-    <p class="price-big">${esc(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
+    <p class="price-big">${priceHtml(s.price_line)}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</p>
     <div class="btns"><a class="btn btn-y" href="/contact/?type=${encodeURIComponent(s.name)}">相談する</a><a class="btn btn-o" href="#plans">料金を見る</a></div>
   </div>
 </article>

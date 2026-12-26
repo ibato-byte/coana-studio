@@ -20,7 +20,7 @@ for (const w of widths) {
     await page.waitForTimeout(500);
     await page.addStyleTag({ content: FREEZE });
     await page.waitForTimeout(100);
-    const r = await page.evaluate(() => {
+    const r = await page.evaluate((MAXTAIL) => {
       const out = [];
       for (const el of document.querySelectorAll("main p, main li, main h1, main h2, main h3, main summary, .cta p, .cta h2, .hero p")) {
         if (el.closest(".demo-mount,[hidden],.visually-hidden,details:not([open]) .faq-a,.tile,.frame") || el.querySelector("p,li,h1,h2,h3")) continue;
@@ -40,10 +40,10 @@ for (const w of widths) {
         const ks = Object.keys(lines).map(Number).sort((a, b) => a - b);
         if (ks.length < 2 || total < 8) continue;
         const last = lines[ks[ks.length - 1]];
-        if (last.filter((c) => !/[、。！？）」]/.test(c)).length <= 2) out.push(`${el.tagName}｜…${lines[ks[ks.length - 2]].slice(-6).join("")}／${last.join("")}`);
+        if (last.filter((c) => !/[、。！？）」]/.test(c)).length <= MAXTAIL) out.push(`${el.tagName}｜…${lines[ks[ks.length - 2]].slice(-6).join("")}／${last.join("")}`);
       }
       return out;
-    });
+    }, Number(process.env.MAXTAIL || 2));
     for (const x of r) (found[x] = found[x] || []).push(`${u}@${w}`);
   }
   await page.close();
