@@ -28,7 +28,7 @@ for (const w of widths) {
         const lines = {}; let total = 0, t;
         const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
         while ((t = tw.nextNode())) {
-          if (t.parentElement.closest(".visually-hidden,.idx,svg,small")) continue;
+          if (t.parentElement.closest(".visually-hidden,.idx,svg,small,[aria-hidden=\"true\"]")) continue;
           const s = t.textContent;
           for (let i = 0; i < s.length; i++) {
             if (!s[i].trim()) continue;
