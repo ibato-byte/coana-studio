@@ -189,23 +189,6 @@
         });
         f.addEventListener("pointerleave", function () { f.classList.remove("is-live"); f.style.setProperty("--rx", "0deg"); f.style.setProperty("--ry", "0deg"); });
       });
-      // カーソル：点が付いてきて、作品の上では「見る」の丸になる
-      var cur = document.querySelector(".cur");
-      if (cur) {
-        var cx = -100, cy = -100, tx = -100, ty = -100, label = cur.querySelector(".cur-label");
-        document.addEventListener("pointermove", function (e) { tx = e.clientX; ty = e.clientY; }, { passive: true });
-        document.addEventListener("pointerleave", function () { cur.classList.add("is-hide"); });
-        document.addEventListener("pointerenter", function () { cur.classList.remove("is-hide"); });
-        (function loop() { cx += (tx - cx) * 0.22; cy += (ty - cy) * 0.22; cur.style.transform = "translate(" + cx.toFixed(1) + "px," + cy.toFixed(1) + "px)"; requestAnimationFrame(loop); })();
-        document.addEventListener("pointerover", function (e) {
-          var t = e.target.closest("[data-cursor]");
-          if (t) { label.textContent = t.getAttribute("data-cursor"); cur.classList.add("is-label"); }
-          else cur.classList.remove("is-label");
-          var dark = e.target.closest('[data-theme="dark"]');
-          cur.classList.toggle("is-dark", !!dark);
-        });
-      }
-
       // ボタン：指の方へ少し寄る
       document.querySelectorAll(".btn").forEach(function (b) {
         b.classList.add("mag");

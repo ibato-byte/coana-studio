@@ -103,8 +103,7 @@ const footer = () => `
       <a class="totop" href="#main" data-totop>${esc(site.footer.totop)} ${icon.up}</a>
     </div>
   </div>
-</footer>
-<div class="cur" aria-hidden="true"><span class="cur-dot"></span><span class="cur-label"></span></div>`;
+</footer>`;
 
 const secHead = (title, lead = "", tag = "h2", label = "") => `
 <div class="sec-head">
@@ -117,7 +116,7 @@ const workCard = (w, { h = "h3", cls = "" } = {}) => {
     ? `<div class="frame frame-dark"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></div>`
     : `<div class="frame"><img src="${w.image}" alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000"></div>`;
   return `
-<a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/" data-cursor="見る">
+<a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
   <div class="card-row"><${h}><span class="idx">${String(works.indexOf(w) + 1).padStart(2, "0")}</span>${esc(w.name)}</${h}><span class="pill pill-s">${esc(w.status || w.kind)}</span></div>
   <p>${esc(w.summary)}<span class="scope">${esc(w.scope)}</span></p>
