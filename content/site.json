@@ -96,6 +96,10 @@
         "value": "LP・Webサイト／SNSの運用と動画／アニメ／ブラウザゲーム／キャラクター／業務システム・自動化／生成AIの組み込み"
       },
       {
+        "label": "使う道具",
+        "value": "Cloudflare（Pages・Workers AI・D1）・GitHub・Google Workspace・freee・microCMS・Claude。サーバー代のかからない置き方を基本にします"
+      },
+      {
         "label": "対応",
         "value": "全国オンライン。打ち合わせはGoogle Meet・LINE・メール"
       },
