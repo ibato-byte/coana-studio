@@ -940,3 +940,13 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 /* G-06 スマホ：行が折り返しても、押せる高さ（48px）を保つ */
 @media (max-width:760px){.filter{gap:0 20px;margin-bottom:28px}.filter button{font-size:15px}}
 @media print{.filter{display:none}}
+
+/* ── 作品の壁は、押すとその作品のページへ行ける ───────────────────── */
+/* H-01 壁の札はリンク（マウス・タッチ用。キーボードと読み上げは、すぐ下の「つくったもの」から同じ作品へ行けるので、ここは通らない） */
+.hero-wall a.tile{display:block;pointer-events:auto;cursor:pointer}
+/* H-02 カーソルを乗せた札は、枠の中で画面がわずかに近づく */
+.hero-wall a.tile img{transition:transform .6s var(--ease)}
+@media (hover:hover){.hero-wall a.tile:hover img{transform:scale(1.04)}}
+/* H-03 見出しの入れ物は横いっぱいで壁の上に重なっている：字とボタンのない所は、下の札まで押せるように通す */
+.hero-in{pointer-events:none}
+.hero-in>*{pointer-events:auto}

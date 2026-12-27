@@ -325,7 +325,7 @@ const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
   <div class="hero-wall" aria-hidden="true">
-    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<div class="tile${w.tall ? " tile-tall" : ""}" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}</div>`).join("\n    ")}
+    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<a class="tile${w.tall ? " tile-tall" : ""}" href="/works/${w.slug}/" tabindex="-1" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>`).join("")}</div>`).join("\n    ")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>

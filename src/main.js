@@ -90,7 +90,7 @@
       if ("CSSViewTransitionRule" in window) {
         if (lastShot) lastShot.style.viewTransitionName = "";
         lastShot = null;
-        if (/^\/works\/[^/]+\/$/.test(url.pathname)) { lastShot = a.querySelector(".frame"); if (lastShot) lastShot.style.viewTransitionName = "work-shot"; }
+        if (/^\/works\/[^/]+\/$/.test(url.pathname)) { lastShot = a.querySelector(".frame") || (a.classList.contains("tile") ? a : null); if (lastShot) lastShot.style.viewTransitionName = "work-shot"; }
         return;
       }
       e.preventDefault();

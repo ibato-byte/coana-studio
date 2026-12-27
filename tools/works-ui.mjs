@@ -6,6 +6,7 @@
 //  ③ 作品ページのいちばん下に、前後の作品と「一覧へ」がある（行き先がサイトの中にある）
 //  ④ 作品一覧：種類を押すとその種類だけになる・URL に残る・読み込み直しても同じ・「すべて」で全部に戻る・横にはみ出さない
 //  ⑤ 作品のカードを押すと作品ページに着く（切り替えに対応するブラウザは、着いたとき画面写真が隠れていない）
+//  ⑥ トップの作品の壁の札を押すと、その作品のページに着く
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(process.env.PW_REQUIRE_FROM || import.meta.url);
@@ -95,6 +96,24 @@ for (const [w, h, mobile] of [[1440, 900, false], [390, 760, true]]) {
   await page.waitForTimeout(900);
   const hidden = await page.evaluate(() => { const f = document.querySelector(".work .shots .frame"); if (!f) return false; const cs = getComputedStyle(f); return document.documentElement.classList.contains("vt") && cs.clipPath !== "none"; });
   if (hidden) ng.push(`${tag} つながって着いたのに、画面写真が幕で隠れている`);
+  // ⑥ トップの作品の壁：見えている札を押すと、その作品のページへ行ける（見出しの入れ物が上に重なって押せなくなっていないか）
+  await page.goto(`${BASE}/`, { waitUntil: "load" });
+  await page.waitForTimeout(3000);
+  const tile = await page.evaluate(() => {
+    for (const t of document.querySelectorAll(".hero-wall a.tile")) {
+      const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      if (y < 80 || y > innerHeight - 10 || x < 0 || x > innerWidth) continue;
+      const e = document.elementFromPoint(x, y);
+      if (e && e.closest("a") === t) return { x, y, href: t.getAttribute("href"), tab: t.tabIndex };
+    }
+    return null;
+  });
+  if (!tile) ng.push(`${tag} 作品の壁に、押せる札が1つもない（上に別の部品が重なっている）`);
+  else {
+    if (tile.tab >= 0) ng.push(`${tag} 作品の壁の札が、キーボードの順路に入っている（aria-hidden の中なので tabindex="-1" にする）`);
+    if (mobile) await page.touchscreen.tap(tile.x, tile.y); else await page.mouse.click(tile.x, tile.y);
+    await page.waitForURL(BASE + tile.href, { timeout: 5000 }).catch(() => ng.push(`${tag} 作品の壁の札を押しても、作品ページ（${tile.href}）に着かない`));
+  }
   await ctx.close();
 }
 await browser.close();
