@@ -18,7 +18,7 @@ const items = works.items || works;
 const shotPage = items.find((w) => !w.demo && !w.vertical && w.image_sp) || items.find((w) => !w.demo);
 const ng = [];
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
-for (const [w, h, mobile] of [[1440, 900, false], [390, 760, true]]) {
+for (const [w, h, mobile] of [[1440, 900, false], [1264, 950, false], [390, 760, true]]) { // 1264×950：画像が幅いっぱいになり、矢印と重なりやすい大きさ
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: mobile, hasTouch: mobile });
   const page = await ctx.newPage();
   const tag = `@${w}`;
@@ -43,6 +43,9 @@ for (const [w, h, mobile] of [[1440, 900, false], [390, 760, true]]) {
     if (!st.inView) ng.push(`${tag} 大きくした画像が画面に収まっていない`);
     if (!st.cap) ng.push(`${tag} 大きく見る画面に説明がない`);
     if (st.lock !== "hidden") ng.push(`${tag} 大きく見ている間、うしろのページが動く`);
+    // 前後の矢印が、画像の上に重なっていない
+    const over = await page.evaluate(() => { const i = document.querySelector("#lb img").getBoundingClientRect(); return [...document.querySelectorAll("#lb .lb-nav")].filter((b) => !b.hidden).some((b) => { const r = b.getBoundingClientRect(); return r.right > i.left + 1 && r.left < i.right - 1 && r.bottom > i.top + 1 && r.top < i.bottom - 1; }); });
+    if (over) ng.push(`${tag} 大きく見る画面：前後の矢印が画像の上に重なっている`);
     if (zooms > 1) {
       await page.keyboard.press("ArrowRight");
       await page.waitForTimeout(400);

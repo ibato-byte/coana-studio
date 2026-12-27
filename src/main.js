@@ -343,7 +343,11 @@
       if (push && !reduce && document.startViewTransition) {
         cards.forEach(function (c) { c.style.viewTransitionName = "wk-" + c.getAttribute("data-slug"); }); // 並び替わる間だけ、カードごとに名前を付ける
         var t = document.startViewTransition(run);
-        t.finished.then(function () { cards.forEach(function (c) { c.style.viewTransitionName = ""; }); }, function () {});
+        var clear = function () { cards.forEach(function (c) { c.style.viewTransitionName = ""; }); };
+        t.finished.then(clear, clear);
+        // 途中で次の操作やページの移動が来ると、切り替えは打ち切られる。打ち切りはエラーとして扱わない（コンソールに出さない）
+        if (t.ready) t.ready.catch(function () {});
+        if (t.updateCallbackDone) t.updateCallbackDone.catch(function () {});
       } else run();
       if (push) { try { history.replaceState(history.state, "", kind === "all" ? location.pathname : location.pathname + "?kind=" + kind); } catch (e) {} }
     }
