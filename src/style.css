@@ -842,6 +842,8 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 .lb-prev{left:14px}.lb-prev .i{transform:rotate(180deg)}
 .lb-next{right:14px}
 .lb-nav[hidden]{display:none}
+/* W-22 PC：左右の矢印が画像の端に重ならないように、画像の左右に矢印ぶんの場所をあける（本番で幅 1264px のとき、矢印が画像の上に乗っていた） */
+@media (min-width:761px){.lb img{max-width:min(1600px,calc(100vw - 164px))}.lb figure{max-width:calc(100vw - 164px)}}
 /* W-12 ボタンの反応（色だけ。大きさは変えない） */
 .lb-x:hover{background:var(--cream);color:var(--ink)}
 .lb-nav:hover{background:var(--cream)}
