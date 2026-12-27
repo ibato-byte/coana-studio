@@ -9,7 +9,7 @@
 - 数：この回の合計は 52（docs/polish-8.md）。両サイトの合計と数え方は coana-website の docs/polish-2026-12-26.md（種類で 410・直した場所で 799。目標の 1,500 には届いていない）。
 - 検査（9回目のあと）：build OK／audit NG なし（21 ページ × 23 画面）／orphans NG なし／fontswap 0 か所／responsive・contrast は最後にもう一度回す。
 - **PR #1**（claude/hero-and-polish-1226 → main。プレビュー https://claude-hero-and-polish-1226.coana-studio.pages.dev ）。main 取り込み後に build・qa（responsive・contrast・audit・orphans・fontswap）すべて NG なし。
-- 次：オーナーの了承 → PR をマージ → 本番（studio.coana.co.jp）をブラウザで開いて見る（ヒーロー・つくったもの・作品ページ・お問い合わせ）。
+- 公開のあと：オーナーの了承を得て 2026-12-27 に PR #1 をマージ。本番（studio.coana.co.jp）で、ヒーロー（作品の壁）と「つくったもの」の先頭（NPO サイト）を確かめた。
 
 最終更新：2026-12-26（3回目）
 
