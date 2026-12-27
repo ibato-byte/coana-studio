@@ -289,6 +289,8 @@ ${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "
 <link rel="manifest" href="/site.webmanifest">
 <meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js");setTimeout(function(){if(!window.__coanaReady)document.documentElement.classList.remove("js")},4000)}</script>
+<script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
+<script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/images/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}
@@ -323,7 +325,7 @@ const home = () => `
 <section class="hero" data-theme="dark">
   <div class="hero-lamp" aria-hidden="true"></div>
   <div class="hero-wall" aria-hidden="true">
-    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<div class="tile${w.tall ? " tile-tall" : ""}" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></div>`).join("")}</div>`).join("\n    ")}
+    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<a class="tile${w.tall ? " tile-tall" : ""}" href="/works/${w.slug}/" tabindex="-1" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>`).join("")}</div>`).join("\n    ")}
   </div>
   <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
     <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
@@ -371,18 +373,35 @@ ${servicesBlock()}
 ${flow()}`;
 
 /* ───────── 作品 ───────── */
+// 作品一覧のしぼり込み：サービスから3つのまとまりに分ける（1つの作品は、最初に当てはまるまとまりに入る）
+const workGroups = [
+  { key: "site", label: "サイト・LP", services: ["web"] },
+  { key: "system", label: "業務システム・AI", services: ["system", "ai"] },
+  { key: "play", label: "ゲーム・動画", services: ["game", "video", "sns"] },
+];
+const groupOf = (w) => (workGroups.find((g) => w.services.some((x) => g.services.includes(x))) || workGroups[0]).key;
+
 const worksIndex = () => `
 <section class="sec sec-top">
   <div class="wrap">
     ${secHead("つくったもの", site.works_intro, "h1", "すべての作品")}
-    <div class="grid2">${works.map((w) => workCard(w, { h: "h2" })).join("")}</div>
+    <div class="filter" role="group" aria-label="種類でしぼる" data-filter hidden>
+      ${[["all", "すべて", works.length], ...workGroups.map((g) => [g.key, g.label, works.filter((w) => groupOf(w) === g.key).length])].map(([k, l, n], i) => `<button type="button" data-kind="${k}" aria-pressed="${i === 0}">${esc(l)}<small>${n}</small></button>`).join("")}
+    </div>
+    <p class="visually-hidden" aria-live="polite" data-filter-status></p>
+    <div class="grid2" data-filter-list>${works.map((w) => workCard(w, { h: "h2" }).replace('<a class="card', `<a data-group="${groupOf(w)}" data-slug="${w.slug}" class="card`)).join("")}</div>
     <p class="policy">${esc(site.works_policy)}</p>
   </div>
 </section>`;
 
+// 画面写真を押すと大きく見られる。リンク先は画像そのもの（JS が動かなくても開く）
+const zoom = (src, alt, img) => `<a class="zoom" href="${src}" data-zoom data-caption="${esc(alt)}" aria-label="大きく見る：${esc(alt)}">${img}<span class="zoom-i" aria-hidden="true">${icon.plus}</span></a>`;
+
 const workPage = (w) => {
   const related = w.services.map((s) => serviceBy[s]).filter(Boolean);
   const others = works.filter((o) => o.slug !== w.slug && o.services.some((s) => w.services.includes(s))).slice(0, 2);
+  // 前後の作品（works.json の並びの順。端はつなげて一周する）
+  const at = works.findIndex((x) => x.slug === w.slug), prev = works[(at - 1 + works.length) % works.length], next = works[(at + 1) % works.length];
   return `
 <article class="sec sec-top work">
   <div class="wrap">
@@ -407,11 +426,11 @@ const workPage = (w) => {
       <script type="application/json" id="demo-data">${JSON.stringify({ steps: w.try, doneText: works_meta.demo_done, cta: works_meta.demo_cta, note: works_meta.demo_note, consultHref: "/contact/?type=" + encodeURIComponent("業務システム開発・自動化"), tourTexts: w.tour, tourLabels: works_meta.tour_labels }).replace(/</g, "\\u003c")}</script>
     </section>` : ""}
     ${w.demo ? "" : w.vertical ? `<div class="shots shots-tall">
-      <figure class="frame"><img src="${w.image}" alt="${esc(w.alt)}" width="540" height="960"></figure>
-      <figure class="frame"><img src="${w.image_sp}" alt="${esc(w.name)}の別の回のサムネイル" width="540" height="960" loading="lazy"></figure>
+      <figure class="frame">${zoom(w.image, w.alt, `<img src="${w.image}" alt="${esc(w.alt)}" width="540" height="960">`)}</figure>
+      <figure class="frame">${zoom(w.image_sp, `${w.name}の別の回のサムネイル`, `<img src="${w.image_sp}" alt="${esc(w.name)}の別の回のサムネイル" width="540" height="960" loading="lazy">`)}</figure>
     </div>` : `<div class="shots">
-      <figure class="shot-pc frame"><img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000"></figure>
-      ${w.image_sp ? `<figure class="shot-sp frame"><img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy"></figure>` : ""}
+      <figure class="shot-pc frame">${zoom(w.image, w.alt, `<img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000">`)}</figure>
+      ${w.image_sp ? `<figure class="shot-sp frame">${zoom(w.image_sp, `${w.name}をスマホで見た画面`, `<img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy">`)}</figure>` : ""}
     </div>`}
     <div class="work-cols${w.result || (w.specs || []).length ? "" : " work-cols-one"}">
       <section>
@@ -431,8 +450,19 @@ const workPage = (w) => {
       <dl class="notes rule-draw">${w.points.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
     </section>
     ${others.length ? `<section class="others"><h2 class="h2s">ほかの作品</h2><div class="grid2">${others.map((o) => workCard(o)).join("")}</div></section>` : ""}
+    <nav class="pager" aria-label="前後の作品">
+      <a class="pager-prev" href="/works/${prev.slug}/" rel="prev">${icon.arrow}<span class="pager-l">前の作品</span><span class="pager-n">${esc(prev.name)}</span></a>
+      <a class="pager-all" href="/works/">一覧へ</a>
+      <a class="pager-next" href="/works/${next.slug}/" rel="next"><span class="pager-l">次の作品</span><span class="pager-n">${esc(next.name)}</span>${icon.arrow}</a>
+    </nav>
   </div>
-</article>`;
+</article>
+${w.demo ? "" : `<dialog class="lb" id="lb" aria-label="画面を大きく見る">
+  <figure><figcaption></figcaption></figure>
+  <button class="lb-x" type="button" data-lb-close aria-label="閉じる">${icon.plus}</button>
+  <button class="lb-nav lb-prev" type="button" data-lb-step="-1" aria-label="前の画面">${icon.arrow}</button>
+  <button class="lb-nav lb-next" type="button" data-lb-step="1" aria-label="次の画面">${icon.arrow}</button>
+</dialog>`}`;
 };
 
 /* ───────── サービス ───────── */
