@@ -77,12 +77,22 @@
   }
 
   // ページの切り替わり：サイト内のリンクは少し暗転してから移る（別タブ・アンカー・修飾キーは除く）
+  var lastShot = null;
   if (!reduce) {
     document.addEventListener("click", function (e) {
       var a = e.target.closest("a[href]");
+      if (e.defaultPrevented) return; // ほかの処理（画面写真の拡大など）が受け取ったリンクは、暗転も移動もしない
       if (!a || a.target === "_blank" || a.hasAttribute("download") || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
       var url = new URL(a.href, location.href);
       if (url.origin !== location.origin || url.pathname === location.pathname) return;
+      // ページをまたぐ切り替え（View Transitions）に対応するブラウザは、ブラウザに任せる（待ち時間なしで、前の画面から次の画面へつながる）。
+      // 作品のカードを押したときは、その画面写真に名前を付けて、作品ページの画面写真へつなげる
+      if ("CSSViewTransitionRule" in window) {
+        if (lastShot) lastShot.style.viewTransitionName = "";
+        lastShot = null;
+        if (/^\/works\/[^/]+\/$/.test(url.pathname)) { lastShot = a.querySelector(".frame"); if (lastShot) lastShot.style.viewTransitionName = "work-shot"; }
+        return;
+      }
       e.preventDefault();
       document.documentElement.classList.add("is-leaving");
       setTimeout(function () { location.href = url.href; }, 320);
@@ -235,7 +245,7 @@
     });
 
     // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）
-    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .collage, .grid2, .steps-line, .more-bar, .manifesto .big, .rule-draw");
+    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .collage, .grid2, .steps-line, .more-bar, .manifesto .big, .rule-draw, .shots");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });
@@ -265,6 +275,82 @@
       }
     }
   }
+
+  // 作品ページ：画面写真を押すと大きく見られる（dialog）。左右の矢印キー・画面の矢印で前後へ、Esc・×・地の部分で閉じる
+  (function () {
+    var lb = document.getElementById("lb");
+    if (!lb || typeof lb.showModal !== "function") return; // 古いブラウザは、リンクのまま画像が開く
+    var links = [].slice.call(document.querySelectorAll("a[data-zoom]"));
+    if (!links.length) return;
+    var cap = lb.querySelector("figcaption"), img = document.createElement("img"), navs = lb.querySelectorAll(".lb-nav"), at = 0;
+    img.decoding = "async"; img.alt = ""; // 画像は開いている間だけ置く（閉じている間、中身のない画像を残さない）
+    function show(i, step) {
+      at = (i + links.length) % links.length;
+      var a = links[at];
+      if (!img.parentNode) cap.parentNode.insertBefore(img, cap);
+      img.src = a.getAttribute("href");
+      img.alt = a.getAttribute("data-caption") || "";
+      cap.textContent = img.alt;
+      if (step) { lb.classList.remove("is-step"); void lb.offsetWidth; lb.classList.add("is-step"); }
+    }
+    for (var n = 0; n < navs.length; n++) navs[n].hidden = links.length < 2;
+    links.forEach(function (a, i) {
+      a.addEventListener("click", function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; // 新しいタブで開く操作はそのまま
+        e.preventDefault();
+        lb.classList.remove("is-step");
+        show(i);
+        lb.showModal();
+      });
+    });
+    lb.addEventListener("click", function (e) {
+      var t = e.target;
+      if (t === lb) { lb.close(); return; } // 地の部分
+      var b = t.closest ? t.closest("button") : null;
+      if (!b) return;
+      if (b.hasAttribute("data-lb-close")) lb.close();
+      else if (b.hasAttribute("data-lb-step")) show(at + Number(b.getAttribute("data-lb-step")), true);
+    });
+    lb.addEventListener("keydown", function (e) {
+      if (links.length < 2) return;
+      if (e.key === "ArrowRight") { e.preventDefault(); show(at + 1, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); show(at - 1, true); }
+    });
+    lb.addEventListener("close", function () { if (img.parentNode) img.parentNode.removeChild(img); img.removeAttribute("src"); if (links[at]) links[at].focus(); });
+    window.addEventListener("pageshow", function (e) { if (e.persisted && lb.open) lb.close(); });
+  })();
+
+  // 作品一覧：種類でしぼる（すべて／サイト・LP／業務システム・AI／ゲーム・動画）。選んだ種類は URL（?kind=）に残り、戻っても同じ並びになる
+  (function () {
+    var bar = document.querySelector("[data-filter]"), list = document.querySelector("[data-filter-list]");
+    if (!bar || !list) return;
+    var btns = [].slice.call(bar.querySelectorAll("button")), cards = [].slice.call(list.children), status = document.querySelector("[data-filter-status]");
+    bar.hidden = false; list.classList.add("is-live");
+    function apply(kind, announce) {
+      var shown = 0, last = null;
+      cards.forEach(function (c) {
+        var on = kind === "all" || c.getAttribute("data-group") === kind;
+        c.hidden = !on; c.classList.remove("is-alone");
+        if (on) { shown++; last = c; }
+      });
+      if (last && shown % 2 === 1) last.classList.add("is-alone"); // 最後の1つだけが半分の幅で残らないように
+      btns.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-kind") === kind)); });
+      if (announce && status) status.textContent = shown + " 件の作品を表示しています";
+    }
+    function go(kind, push) {
+      if (!btns.some(function (b) { return b.getAttribute("data-kind") === kind; })) kind = "all";
+      var run = function () { apply(kind, push); };
+      if (push && !reduce && document.startViewTransition) {
+        cards.forEach(function (c) { c.style.viewTransitionName = "wk-" + c.getAttribute("data-slug"); }); // 並び替わる間だけ、カードごとに名前を付ける
+        var t = document.startViewTransition(run);
+        t.finished.then(function () { cards.forEach(function (c) { c.style.viewTransitionName = ""; }); }, function () {});
+      } else run();
+      if (push) { try { history.replaceState(history.state, "", kind === "all" ? location.pathname : location.pathname + "?kind=" + kind); } catch (e) {} }
+    }
+    bar.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) go(b.getAttribute("data-kind"), true); });
+    var q = /[?&]kind=([a-z]+)/.exec(location.search);
+    go(q ? q[1] : "all", false);
+  })();
 
   // お問い合わせフォーム
   var form = document.getElementById("contact-form");

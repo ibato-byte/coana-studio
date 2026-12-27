@@ -805,3 +805,138 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 .js .rule-draw.is-in::before{transform:scaleX(1)}
 @media (prefers-reduced-motion:reduce){.js .rule-draw::before{transform:none;transition:none}}
 @media print{.js .rule-draw::before{transform:none}}
+
+/* ── 10回目（2026-12-27）作品ページの作り込み ─────────────────────── */
+/* W-01 画面写真は、押すと大きく見られる（リンク先は画像そのもの。JS が動かなくても開く） */
+.zoom{display:block;position:relative;cursor:zoom-in}
+/* W-02 大きく見られることが分かるしるし：右下の小さな丸に＋（PC はカーソルを乗せたとき・キーボードで選んだときに出る。タッチの画面は最初から出す） */
+.zoom-i{position:absolute;right:12px;bottom:12px;width:36px;height:36px;border-radius:50%;background:var(--ink);color:var(--cream);display:grid;place-items:center;opacity:0;transform:scale(.8);transition:opacity .25s,transform .35s var(--ease)}
+.zoom-i .i{width:16px;height:16px}
+.zoom:hover .zoom-i,.zoom:focus-visible .zoom-i{opacity:1;transform:none}
+@media (hover:none){.zoom-i{opacity:1;transform:none;width:32px;height:32px;right:8px;bottom:8px}}
+/* W-03 カーソルを乗せたとき、枠の中で画面がわずかに近づく */
+@media (hover:hover){.zoom:hover img{transform:scale(1.015)}}
+/* W-04 キーボードで選んだとき、枠（角丸）の内側に紺の線を出す（枠の外にはみ出すと切れて見えないため） */
+.zoom:focus-visible{outline:3px solid var(--ink);outline-offset:-3px;border-radius:14px}
+/* W-05 画面写真の入り：下から幕が上がるように現れる（transform と clip-path だけ。ページの長さは変えない） */
+.js .shots .frame{clip-path:inset(100% 0 0 0 round 14px);transform:translateY(24px);transition:clip-path 1s var(--ease),transform 1s var(--ease)}
+.js .shots.is-in .frame{clip-path:inset(0 0 0 0 round 14px);transform:none}
+/* W-06 2枚目は少し遅れて現れる */
+.js .shots.is-in .frame+.frame{transition-delay:.14s}
+
+/* W-07 大きく見る画面（dialog）：紺の地に、画面写真を画面いっぱいまで */
+.lb{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(13,35,56,.96);color:var(--cream);overflow:hidden}
+.lb::backdrop{background:rgba(13,35,56,.96)}
+.lb[open]{display:grid;place-items:center}
+.lb figure{margin:0;display:grid;justify-items:center;gap:14px;max-width:calc(100vw - 32px);padding:64px 0 28px}
+/* W-08 画像は切らずに収める（縦長のスマホの画面も、上から下まで見える） */
+.lb img{display:block;max-width:min(1600px,calc(100vw - 32px));max-height:calc(100dvh - 150px);width:auto;height:auto;border-radius:10px;background:var(--paper)}
+/* W-09 画像の下に、何の画面かを1行で */
+.lb figcaption{font-size:14.5px;line-height:1.6;text-align:center;max-width:44em;padding:0 8px}
+/* W-10 閉じるボタン：右上に 48px の丸（＋を 45° 回して×に） */
+.lb-x{position:fixed;top:14px;right:14px;width:48px;height:48px;border-radius:50%;border:2px solid var(--cream);background:none;color:var(--cream);display:grid;place-items:center;cursor:pointer}
+.lb-x .i{width:20px;height:20px;transform:rotate(45deg)}
+/* W-11 前後の画面へ：左右の丸い矢印（画面写真が2枚以上あるページだけ出す） */
+.lb-nav{position:fixed;top:50%;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:0;background:var(--sun);color:var(--ink);display:grid;place-items:center;cursor:pointer}
+.lb-nav .i{width:20px;height:20px}
+.lb-prev{left:14px}.lb-prev .i{transform:rotate(180deg)}
+.lb-next{right:14px}
+.lb-nav[hidden]{display:none}
+/* W-12 ボタンの反応（色だけ。大きさは変えない） */
+.lb-x:hover{background:var(--cream);color:var(--ink)}
+.lb-nav:hover{background:var(--cream)}
+.lb-x:focus-visible,.lb-nav:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.lb-nav:focus-visible{outline-color:var(--cream)}
+/* W-13 開くとき：画像が少し下から浮かぶ（対応するブラウザ。動きを減らす設定では出さない） */
+@media (prefers-reduced-motion:no-preference){
+  .lb[open] figure{animation:lb-in .45s var(--ease) both}
+  .lb.is-step figure{animation:lb-step .3s var(--ease) both}
+}
+@keyframes lb-in{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
+@keyframes lb-step{from{opacity:0}to{opacity:1}}
+/* W-14 大きく見ている間、うしろのページは動かさない */
+:root:has(.lb[open]){overflow:hidden}
+/* W-15 スマホ：矢印は画像の下の左右に（画像の上に重ねない） */
+@media (max-width:760px){
+  .lb figure{padding:62px 0 76px}
+  .lb img{max-height:calc(100dvh - 200px)}
+  .lb-nav{top:auto;bottom:16px;margin-top:0}
+  .lb-prev{left:calc(50% - 58px)}.lb-next{right:calc(50% - 58px)}
+}
+
+/* W-16 前後の作品：ページのいちばん下に、次へ進む道を置く（一覧へ戻らなくても続けて見られる） */
+.pager{margin-top:88px;border-top:2px solid var(--ink);display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:stretch}
+.pager a{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 16px;align-items:center;padding:26px 0 8px;min-height:96px}
+/* W-17 作品の名前は表示書体で大きく。長い名前は2行までで折る */
+.pager-n{font-family:var(--disp);font-size:clamp(18px,2.1vw,30px);line-height:1.35;word-break:keep-all;overflow-wrap:anywhere}
+.pager-l{font-size:13.5px;font-weight:700;color:var(--sub);grid-column:2}
+.pager-prev .pager-n{grid-column:2}
+.pager-prev .i{grid-row:1 / span 2;transform:rotate(180deg);width:26px;height:26px}
+/* W-18 次の作品は右寄せ（矢印は右端） */
+.pager-next{grid-template-columns:minmax(0,1fr) auto!important;text-align:right;justify-items:end}
+.pager-next .pager-l,.pager-next .pager-n{grid-column:1}
+.pager-next .i{grid-column:2;grid-row:1 / span 2;width:26px;height:26px}
+/* W-19 まん中の「一覧へ」：左右の罫線で区切る */
+.pager-all{display:flex!important;align-items:center;padding:26px 28px 8px!important;margin:0 28px;border-left:1px solid var(--hair);border-right:1px solid var(--hair);font-size:14.5px;font-weight:700;white-space:nowrap}
+/* W-20 反応：矢印が進む向きへ少し動く（線を伸ばす・色の面を広げる動きは足さない） */
+.pager a .i{transition:transform .35s var(--ease)}
+@media (hover:hover){
+  .pager-next:hover .i{transform:translateX(6px)}
+  .pager-prev:hover .i{transform:rotate(180deg) translateX(6px)}
+  .pager-all:hover{background:var(--sun)}
+}
+.pager a:focus-visible{outline:3px solid var(--ink);outline-offset:-3px}
+/* W-21 スマホ：前・次を上下に、一覧へはその下に */
+@media (max-width:760px){
+  .pager{grid-template-columns:1fr;margin-top:64px}
+  .pager a{padding:18px 0;min-height:72px;border-bottom:1px solid var(--hair)}
+  .pager-next{order:1}.pager-prev{order:2}
+  .pager-all{order:3;margin:0;padding:18px 0!important;border:0;justify-content:center;min-height:56px}
+}
+@media (prefers-reduced-motion:reduce){.js .shots .frame{clip-path:none;transform:none;transition:none}}
+@media print{.js .shots .frame{clip-path:none;transform:none}.zoom-i,.pager{display:none}}
+
+/* ── ページの切り替わり（View Transitions。対応するブラウザだけ。ほかは今までどおり少し暗転して移る）── */
+/* V-01 サイトの中を移るとき、前の画面から次の画面へ、切れ目なくつながる */
+@view-transition{navigation:auto}
+/* V-02 「動きを減らす」設定では使わない */
+@media (prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+/* V-03 全体のつながりは短く（0.3 秒） */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+/* V-04 ヘッダーは、ページを移る間も同じ場所にとどまる（ロゴとナビがちらつかない） */
+.hd{view-transition-name:site-hd}
+/* V-05 作品のカードを押すと、その画面写真が、作品ページの画面写真（見本のあるページは見本の枠）へ大きくなってつながる */
+.work .shots .frame:first-child,.work .demo-mount{view-transition-name:work-shot}
+::view-transition-group(work-shot){animation-duration:.5s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+/* V-06 カードの枠と作品ページの画面は縦横の比が違う：つながる間、画像を引きのばさず上から切って見せる */
+::view-transition-old(work-shot),::view-transition-new(work-shot){width:100%;height:100%;object-fit:cover;object-position:top}
+/* V-07 つながって着いたときは、画面写真の「幕が上がる」入りを出さない（すでに目の前にあるものを隠さない） */
+.vt.js .shots .frame{clip-path:none;transform:none;transition:none}
+
+/* ── 作品一覧のしぼり込み ───────────────────────────────────── */
+/* G-01 種類でしぼる行：字と数だけ（丸い札にしない）。選んでいる種類は、字の下に黄色い面 */
+.filter{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 36px;border-bottom:1px solid var(--hair)}
+.filter[hidden]{display:none}
+.filter button{appearance:none;border:0;background:none;color:var(--sub);font:inherit;font-size:15.5px;font-weight:700;padding:0;min-height:48px;display:inline-flex;align-items:center;gap:6px;cursor:pointer;position:relative}
+/* G-02 件数は小さく添える */
+.filter small{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums}
+/* G-03 選んでいる種類：紺の字と、下の罫線の上に重なる 3px の黄色 */
+.filter button[aria-pressed="true"]{color:var(--ink)}
+.filter button::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--sun);transform:scaleX(0);transform-origin:left;transition:transform .3s var(--ease)}
+.filter button[aria-pressed="true"]::after{transform:scaleX(1)}
+@media (hover:hover){.filter button:hover{color:var(--ink)}}
+.filter button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;border-radius:4px}
+/* G-04 しぼった結果、最後の1つだけが残るときは横いっぱいに（P-17 と同じ見え方） */
+[data-filter-list]>.card[hidden]{display:none}
+@media (min-width:761px){
+  [data-filter-list].is-live>.card:last-child:nth-child(odd):not(.is-alone){grid-column:auto}
+  [data-filter-list].is-live>.card:last-child:nth-child(odd):not(.is-alone) .frame{aspect-ratio:16/10}
+  [data-filter-list]>.card.is-alone{grid-column:1/-1}
+  [data-filter-list]>.card.is-alone .frame{aspect-ratio:21/9}
+}
+/* G-05 並び替わる動き：カードが新しい場所へすべる（対応するブラウザ。0.45 秒） */
+::view-transition-group(*){animation-duration:.45s;animation-timing-function:cubic-bezier(.2,.7,.2,1)}
+::view-transition-group(root){animation-duration:.3s}
+/* G-06 スマホ：行が折り返しても、押せる高さ（48px）を保つ */
+@media (max-width:760px){.filter{gap:0 20px;margin-bottom:28px}.filter button{font-size:15px}}
+@media print{.filter{display:none}}
