@@ -114,7 +114,7 @@ const icon = {
 
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="COANA STUDIO トップ">${MARK}<span class="wm">COANA STUDIO</span></a>`;
 const header = (path) => `
-<header class="hd${path === "/" ? " hd-dark" : ""}">
+<header class="hd${path === "/" ? " hd-lemon" : ""}">
   <div class="wrap hd-in">
     ${logo()}
     <nav class="nav" aria-label="サイト内">
@@ -283,13 +283,14 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:title" content="${esc(ogTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${site.url}${image}">
-${path === "/" ? heroTiles.slice(0, 2).map((w) => { const ss = srcset(w.image, "(max-width: 1000px) 32vw, 20vw"); return ss ? `<link rel="preload" as="image" href="${w.image}" image${ss.trim().replace(' sizes=', ' imagesizes=')}>` : `<link rel="preload" as="image" href="${w.image}">`; }).join("\n") : ""}
+${path === "/" ? `<link rel="preload" as="image" href="${HERO.title}" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="${HERO.art}" imagesrcset="${HERO.art_small} 912w, ${HERO.art} 1824w" imagesizes="${HERO.sizes}" fetchpriority="high">` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="${path === "/" ? "#0d2338" : "#fffbea"}">
+<meta name="theme-color" content="${path === "/" ? "#ffd11f" : "#fffbea"}">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js");setTimeout(function(){if(!window.__coanaReady)document.documentElement.classList.remove("js")},4000)}</script>
-<script>addEventListener("pagereveal",function(e){if(e.viewTransition)document.documentElement.classList.add("vt")})</script>
+<script>(function(){var q=function(t){if(t){if(t.ready)t.ready.catch(function(){});if(t.finished)t.finished.catch(function(){})}};addEventListener("pagereveal",function(e){if(e.viewTransition){document.documentElement.classList.add("vt");q(e.viewTransition)}});addEventListener("pageswap",function(e){q(e.viewTransition)});addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/^Transition was (aborted|skipped)/.test(String(r.message||"")))e.preventDefault()})})()</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/images/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -316,29 +317,21 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 /* ───────── トップ ───────── */
 // トップの作品の並び：site.json の home_works（slug の順）。なければ先頭から5つ。彩りのある作品を前に、業務システムは1つ
 const homeWorks = site.home_works ? site.home_works.map((k) => workBy[k]).filter(Boolean) : works.filter((w) => !w.vertical).slice(0, 5);
-// ヒーローの「作品の壁」：列ごとに、作品の slug または { work, image, tall }（縦長の画面を使うとき）。
-// 2026-12-26 オーナー指摘「浮いている画像は、ポートフォリオとして見栄えが悪い・実績が少なく見える・バランスが悪い」で、
-// 重ねて傾けた6枚の札をやめ、そろえて並べた壁に（右いっぱい・上下は画面の外まで続く）。彩りのある作品だけを並べる（業務システムの画面は置かない＝同日オーナー指示）
-const heroWall = (site.hero.wall || []).map((col) => col.map((k) => (typeof k === "string" ? workBy[k] : workBy[k.work] && { ...workBy[k.work], image: k.image || workBy[k.work].image, tall: Boolean(k.tall) })).filter(Boolean));
-const heroTiles = heroWall.map((c) => c[0]).filter(Boolean);
+// ヒーロー（2026-12-28 オーナー指示「ヒーロー部分をこの画像に差し替え。左下の余白に CTA ボタンと料金の一文。右の作品の壁とチモシーダッシュの円盤は削除」）。
+// 元の1枚の画像（1672×941）を、①文字（COANA STUDIO／想いを、伝わるデザインに。）＝輪郭をなぞった SVG、②右の絵（ノートPC・スマホ・ポスター・台）＝webp に分けて、
+// 同じ黄色（--lemon）の地に、元の画像と同じ位置で置く（.hero-stage の中に % で。どの幅でも同じ構図）。分けた理由：
+// 文字は大きい画面・高精細の画面でもぼけない／スマホでは 文字 → ボタン → 絵 と縦に積める（1枚のままだと文字が小さすぎる）。
+// 作り直す手順は tools/hero/README.md。
+const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", art_small: "/images/hero/art-912.webp", sizes: "(max-width: 760px) 100vw, 55vw" };
 const home = () => `
-<section class="hero" data-theme="dark">
-  <div class="hero-lamp" aria-hidden="true"></div>
-  <div class="hero-wall" aria-hidden="true">
-    ${heroWall.map((col, c) => `<div class="wall-col wc${c + 1}">${col.map((w, i) => `<a class="tile${w.tall ? " tile-tall" : ""}" href="/works/${w.slug}/" tabindex="-1" style="--i:${c + i * 2}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 32vw, 20vw")} alt="" ${w.tall ? 'width="540" height="960"' : 'width="1600" height="1000"'} ${i < 2 ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async"></a>`).join("")}</div>`).join("\n    ")}
-  </div>
-  <a class="sticker" href="${site.hero.sticker.href}"><span class="visually-hidden">${esc(site.hero.sticker.label.replace(/\n/g, ""))}</span>
-    <svg class="sticker-ring" viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"/></defs><text><textPath href="#ring-path">${esc(site.hero.sticker.ring)}</textPath></text></svg>
-    <span class="sticker-core">${icon.play}</span>
-  </a>
-  <div class="wrap hero-in">
-    <h1 class="disp split">${em(site.hero.title, site.hero.title_mark)}</h1>
-    <p class="lead fade" style="--i:1">${nl(site.hero.lead)}</p>
-    <div class="btns fade" style="--i:2"><a class="btn btn-c" href="/works/">つくったものを見る</a><a class="btn btn-oc" href="/contact/">相談する</a></div>
-    <p class="note fade" style="--i:3">${String(site.hero.note).split(/(?<=[｜、])/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
-  </div>
-  <div class="wrap hero-meta fade" style="--i:4">
-    <span>${esc(site.hero.meta.place)}</span>
+<section class="hero" data-theme="lemon">
+  <div class="hero-stage">
+    <h1 class="hero-title fade"><img src="${HERO.title}" alt="${esc(site.hero.alt)}" width="764" height="448" fetchpriority="high" decoding="async"></h1>
+    <div class="hero-art fade" style="--i:1" aria-hidden="true"><img src="${HERO.art}" srcset="${HERO.art_small} 912w, ${HERO.art} 1824w" sizes="${HERO.sizes}" alt="" width="1824" height="1882" fetchpriority="high" decoding="async"></div>
+    <div class="hero-cta">
+      <div class="btns fade" style="--i:2"><a class="btn btn-n" href="/works/">つくったものを見る</a><a class="btn btn-o" href="/contact/">相談する</a></div>
+      <p class="note fade" style="--i:3">${String(site.hero.note).split(/(?<=[｜、])/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
+    </div>
   </div>
 </section>
 

@@ -15,12 +15,11 @@ const only = process.env.ONLY ? pages.filter((p) => p === process.env.ONLY) : pa
 const FREEZE = `
   *,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition-duration:0s!important;transition-delay:0s!important}
   .loader{display:none!important}
-  .js .tile{opacity:1!important;scale:1!important;translate:0 0!important;animation:none!important}
 `;
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
 const ng = [];
 const all = [];
-// 幅ごとに高さ 900、PC の幅はさらに低い画面（高さ 620）でも見る（ヒーローの札と文字の重なりは高さで変わる）
+// 幅ごとに高さ 900、PC の幅はさらに低い画面（高さ 620）でも見る（ヒーローの箱の大きさは画面の高さで変わる）
 const sizes = widths.flatMap((w) => (w >= 1800 ? [[w, 1138], [w, 780]] : w >= 1024 ? [[w, 900], [w, 780], [w, 620]] : [[w, 900]]));
 for (const [w, h] of sizes) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: w < 1000, deviceScaleFactor: 1 });
@@ -40,7 +39,7 @@ for (const [w, h] of sizes) {
       const out = { overlap: [], onTile: [], tap: [], longLine: [], offscreen: [], anchors: [], edge: [] };
       const vw = document.documentElement.clientWidth;
       const vis = (el) => { const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden" || parseFloat(cs.opacity) === 0) return false; const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; };
-      const skip = (el) => el.closest("[hidden],script,style,noscript,.demo-mount,.menu,.skip,.visually-hidden,.loader,.cur,.sticker-ring,details:not([open]) .faq-a,.f-hp");
+      const skip = (el) => el.closest("[hidden],script,style,noscript,.demo-mount,.menu,.skip,.visually-hidden,.loader,.cur,details:not([open]) .faq-a,.f-hp");
       // 文字の矩形（行ごと）
       const texts = [];
       const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -68,10 +67,36 @@ for (const [w, h] of sizes) {
         const key = a.s + "|" + b.s; if (seenPair.has(key)) continue; seenPair.add(key);
         out.overlap.push(`「${a.s}」×「${b.s}」(${Math.round(ov)}px²)`);
       }
-      // 字が札（画像）の上に乗っていないか（ヒーロー）
-      // 作品の壁（.hero-wall）の札は、壁の枠で切れて見える（縦に積む幅では overflow:hidden、PC ではヒーローの枠）。見えている部分だけで重なりを見る
-      const tiles = [...document.querySelectorAll(".tile, .hero-tiles img")].filter(vis).map((el) => { const rc = el.getBoundingClientRect(); const box = (el.closest(".hero-wall") || el.closest(".hero"))?.getBoundingClientRect(); const c = box ? { left: Math.max(rc.left, box.left), top: Math.max(rc.top, box.top), right: Math.min(rc.right, box.right), bottom: Math.min(rc.bottom, box.bottom) } : rc; return { l: c.left, t: c.top + scrollY, r: c.right, b: c.bottom + scrollY }; }).filter((t) => t.r > t.l && t.b > t.t);
-      for (const tx of texts) { if (!tx.el.closest(".hero-in, .hero-meta")) continue; for (const tl of tiles) { if (inter(tx.r, tl) > 40) { out.onTile.push(`「${tx.s}」が札に重なる`); break; } } }
+      // ヒーロー（2026-12-28〜：オーナー支給の画像を、文字の SVG・右の絵・ボタンと料金の一文に分けて、同じ黄色の地に置いている）
+      //  ・ボタンと料金の一文が、文字（COANA STUDIO／想いを、…）と、右の絵の描かれている所（ノートPC・台）に重ならない
+      //  ・ボタンが最初の画面に収まっている（高さ 620 以上の画面）
+      //  ・文字と絵が重ならない（横に並ぶ幅）／地の色が絵のふちの色と同じ（違うと、絵のまわりに四角い継ぎ目が出る）
+      const hero = document.querySelector(".hero");
+      if (hero) {
+        const part = (el, fr) => { const rc = el.getBoundingClientRect(); return { l: rc.left + rc.width * fr[0], t: rc.top + scrollY + rc.height * fr[1], r: rc.left + rc.width * fr[2], b: rc.top + scrollY + rc.height * fr[3] }; };
+        const title = hero.querySelector(".hero-title img"), art = hero.querySelector(".hero-art img");
+        // 字のある範囲（title.svg 764×448 の 14〜750 × 13〜433）、絵のある範囲（art.webp 912×941 の 37〜881 × 38〜907）
+        const tBox = title && vis(title) ? part(title, [0.018, 0.029, 0.982, 0.967]) : null;
+        const aBox = art && vis(art) ? part(art, [0.04, 0.04, 0.966, 0.964]) : null;
+        if (!tBox) out.onTile.push("ヒーローの文字（title.svg）が見えない");
+        if (!aBox) out.onTile.push("ヒーローの絵（art.webp）が見えない");
+        if (title && !(title.naturalWidth > 0)) out.onTile.push("ヒーローの文字（title.svg）が読み込めていない");
+        if (art && !(art.naturalWidth > 0)) out.onTile.push("ヒーローの絵（art.webp）が読み込めていない");
+        const parts = [...hero.querySelectorAll(".hero-cta .btn, .hero-cta .note")];
+        if (parts.length !== 3) out.onTile.push(`ヒーローのボタン2つと料金の一文がそろっていない（${parts.length} 個）`);
+        for (const el of parts) {
+          const rc = el.getBoundingClientRect(); const b = { l: rc.left, t: rc.top + scrollY, r: rc.right, b: rc.bottom + scrollY };
+          const name = (el.textContent || "").trim().slice(0, 10);
+          if (!vis(el)) { out.onTile.push(`ヒーローの「${name}」が見えない`); continue; }
+          if (tBox && inter(b, tBox) > 0) out.onTile.push(`ヒーローの「${name}」が文字に重なる`);
+          if (aBox && inter(b, aBox) > 0) out.onTile.push(`ヒーローの「${name}」が右の絵に重なる`);
+          if (el.matches(".btn") && innerHeight >= 620 && rc.bottom > innerHeight) out.onTile.push(`ヒーローのボタン「${name}」が最初の画面に収まっていない（下端 ${Math.round(rc.bottom)}／画面 ${innerHeight}）`);
+        }
+        if (tBox && aBox && vw > 760 && tBox.r > aBox.l) out.onTile.push("ヒーローの文字と絵が重なる");
+        const hd = document.querySelector(".hd"), stage = hero.querySelector(".hero-stage");
+        if (hd && stage && stage.getBoundingClientRect().top + scrollY < hd.getBoundingClientRect().height - 1) out.onTile.push("ヒーローの箱がヘッダーの下にもぐっている（--hdh とヘッダーの高さが合っていない）");
+        const bg = getComputedStyle(hero).backgroundColor; if (bg !== "rgb(255, 209, 31)") out.onTile.push(`ヒーローの地の色が、絵のふちの色（#ffd11f）と違う：${bg}`);
+      }
       // 押せる大きさ（タッチの幅だけ）
       if (isTouch) for (const el of document.querySelectorAll("a,button,summary,input,select,textarea,label.consent")) {
         if (skip(el) || !vis(el)) continue;
@@ -96,7 +121,7 @@ for (const [w, h] of sizes) {
       // （2026-12-26：「しくみ」の札の中の .nb に札の枠が当たり、札が二重になって本番に出た）
       for (const el of document.querySelectorAll(".nb,.wd,.ch,.bx")) { const cs = getComputedStyle(el); if (parseFloat(cs.borderTopWidth) > 0 || parseFloat(cs.paddingLeft) > 0 || !/rgba\(0, 0, 0, 0\)|transparent/.test(cs.backgroundColor)) { out.onTile.push(`折り返し用の span に飾り「${(el.textContent || "").slice(0, 8)}」`); break; } }
       // 画面の端に張り付いた字・ボタン（左右の余白 8px 未満。札・画像の中の字は除く）
-      for (const tx of texts) { if (tx.el.closest(".tile,.frame,.sticker,.cta-ring,.ft-wm,.nf,.hero-lamp")) continue; if (tx.r.l < 8 || tx.r.r > vw - 8) out.edge.push(`「${tx.s}」左${Math.round(tx.r.l)} 右${Math.round(vw - tx.r.r)}`); }
+      for (const tx of texts) { if (tx.el.closest(".frame,.cta-ring,.ft-wm,.nf")) continue; if (tx.r.l < 8 || tx.r.r > vw - 8) out.edge.push(`「${tx.s}」左${Math.round(tx.r.l)} 右${Math.round(vw - tx.r.r)}`); }
       for (const b of document.querySelectorAll(".btn, button")) { if (skip(b) || !vis(b)) continue; const rc = b.getBoundingClientRect(); if (rc.left < 8 || rc.right > vw - 8) out.edge.push(`ボタン「${(b.textContent || b.getAttribute("aria-label") || "").trim().slice(0, 10)}」`); }
       // ページ内リンクの先がある
       for (const a of document.querySelectorAll('a[href^="#"], a[href^="/#"]')) { const id = a.getAttribute("href").split("#")[1]; if (id && !document.getElementById(id) && location.pathname === "/" ) out.anchors.push("#" + id); }

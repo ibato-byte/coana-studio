@@ -90,7 +90,7 @@
       if ("CSSViewTransitionRule" in window) {
         if (lastShot) lastShot.style.viewTransitionName = "";
         lastShot = null;
-        if (/^\/works\/[^/]+\/$/.test(url.pathname)) { lastShot = a.querySelector(".frame") || (a.classList.contains("tile") ? a : null); if (lastShot) lastShot.style.viewTransitionName = "work-shot"; }
+        if (/^\/works\/[^/]+\/$/.test(url.pathname)) { lastShot = a.querySelector(".frame"); if (lastShot) lastShot.style.viewTransitionName = "work-shot"; }
         return;
       }
       e.preventDefault();
@@ -125,6 +125,7 @@
         var t = sec.getAttribute("data-theme");
         hd.classList.toggle("hd-dark", t === "dark");
         hd.classList.toggle("hd-sun", t === "sun");
+        hd.classList.toggle("hd-lemon", t === "lemon"); // トップのヒーロー（黄色の地）
       }
     }
   }
@@ -139,13 +140,7 @@
       var p = ((r.top + r.height / 2) - vh / 2) / vh;
       a.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
     });
-    // ヒーローの作品の壁：送った分だけ、2つの列が上下に少しずれる（0〜1 を --sp に入れる。動かすのは transform だけ）
-    if (wallHero) {
-      var hr = wallHero.getBoundingClientRect();
-      if (hr.bottom > -100) wallHero.style.setProperty("--sp", Math.max(0, Math.min(1, -hr.top / Math.max(1, hr.height))).toFixed(3));
-    }
   }
-  var wallHero = document.querySelector(".hero-wall") ? document.querySelector(".hero") : null;
 
   var ticking = false;
   function onScroll() {
@@ -260,20 +255,6 @@
     window.addEventListener("beforeprint", function () { printOpened = []; document.querySelectorAll("details:not([open])").forEach(function (d) { d.open = true; printOpened.push(d); }); });
     window.addEventListener("afterprint", function () { printOpened.forEach(function (d) { d.open = false; }); printOpened = []; });
     window.__coanaReady = true; // ここまで動けば、頭の 4 秒の保険（js を外して静的な見た目に戻す）は要らない
-
-    if (fine) {
-      // ヒーロー：マウスの位置で札とランプが少し動く
-      var hero = document.querySelector(".hero");
-      if (hero) {
-        hero.addEventListener("pointermove", function (e) {
-          var r = hero.getBoundingClientRect();
-          var x = (e.clientX - r.left) / r.width - 0.5, y = (e.clientY - r.top) / r.height - 0.5;
-          hero.style.setProperty("--mx", (x * 24).toFixed(1) + "px");
-          hero.style.setProperty("--my", (y * 24).toFixed(1) + "px");
-        });
-        hero.addEventListener("pointerleave", function () { hero.style.setProperty("--mx", "0px"); hero.style.setProperty("--my", "0px"); });
-      }
-    }
   }
 
   // 作品ページ：画面写真を押すと大きく見られる（dialog）。左右の矢印キー・画面の矢印で前後へ、Esc・×・地の部分で閉じる

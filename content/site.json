@@ -31,70 +31,8 @@
     }
   ],
   "hero": {
-    "title": "伝わるデザインと、\n動くシステムを。",
-    "lead": "LP・Webサイト、短い動画、ブラウザゲーム、業務システム。\n企画から公開後の運用まで、同じチームでつくります。",
-    "note": "相談・見積もり無料｜LP 9.8万円〜、小さな自動化 5万円〜（税別）",
-    "featured": "usagi-site",
-    "featured_badge": "最新の作品",
-    "title_mark": "動くシステム",
-    "sticker": {
-      "label": "ゲームで\nあそんでみる",
-      "href": "/works/hay-dash/",
-      "ring": "あそべるゲーム ・ チモシーダッシュ ・ "
-    },
-    "meta": {
-      "place": "東京・福岡／全国オンライン"
-    },
-    "wall": [
-      [
-        {
-          "work": "usagi-farm",
-          "image": "/images/works/learn-pc.webp"
-        },
-        {
-          "work": "npo-site",
-          "image": "/images/works/npo-sp.webp",
-          "tall": true
-        },
-        {
-          "work": "smart-keiri-lp"
-        },
-        {
-          "work": "hay-dash",
-          "image": "/images/works/hay-dash-pc.webp"
-        }
-      ],
-      [
-        {
-          "work": "usagi-video",
-          "image": "/images/works/usagi-video-1.webp",
-          "tall": true
-        },
-        {
-          "work": "npo-site"
-        },
-        {
-          "work": "usagi-site"
-        },
-        {
-          "work": "smart-keiri-lp",
-          "image": "/images/works/kicho-sp.webp",
-          "tall": true
-        }
-      ],
-      [
-        {
-          "work": "hay-dash",
-          "image": "/images/works/hay-dash-poster.webp",
-          "tall": true
-        },
-        {
-          "work": "usagi-farm",
-          "image": "/images/works/learn-sp.webp",
-          "tall": true
-        }
-      ]
-    ]
+    "alt": "COANA STUDIO　想いを、伝わるデザインに。",
+    "note": "相談・見積もり無料｜LP 9.8万円〜、小さな自動化 5万円〜（税別）"
   },
   "works_intro": "画面はすべて実物です。サイトやゲームは本物を開いて、業務システムは見本をさわって試せます。",
   "works_policy": "お客さまの作品は、了承をいただいた範囲だけ載せ、社名は伏せています。",
