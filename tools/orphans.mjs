@@ -23,7 +23,7 @@ for (const w of widths) {
     const r = await page.evaluate((MAXTAIL) => {
       const out = [];
       for (const el of document.querySelectorAll("main p, main li, main h1, main h2, main h3, main summary, .cta p, .cta h2, .hero p")) {
-        if (el.closest(".demo-mount,[hidden],.visually-hidden,details:not([open]) .faq-a,.tile,.frame") || el.querySelector("p,li,h1,h2,h3")) continue;
+        if (el.closest(".demo-mount,[hidden],.visually-hidden,details:not([open]) .faq-a,.frame") || el.querySelector("p,li,h1,h2,h3")) continue;
         const cs = getComputedStyle(el); if (cs.display === "none" || cs.visibility === "hidden") continue;
         const lines = {}; let total = 0, t;
         const tw = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);

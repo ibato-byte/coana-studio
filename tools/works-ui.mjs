@@ -6,7 +6,7 @@
 //  ③ 作品ページのいちばん下に、前後の作品と「一覧へ」がある（行き先がサイトの中にある）
 //  ④ 作品一覧：種類を押すとその種類だけになる・URL に残る・読み込み直しても同じ・「すべて」で全部に戻る・横にはみ出さない
 //  ⑤ 作品のカードを押すと作品ページに着く（切り替えに対応するブラウザは、着いたとき画面写真が隠れていない）
-//  ⑥ トップの作品の壁の札を押すと、その作品のページに着く
+//  ⑥ トップのヒーローのボタン（つくったものを見る／相談する）が押せて、行き先に着く
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 const require = createRequire(process.env.PW_REQUIRE_FROM || import.meta.url);
@@ -99,23 +99,24 @@ for (const [w, h, mobile] of [[1440, 900, false], [1264, 950, false], [390, 760,
   await page.waitForTimeout(900);
   const hidden = await page.evaluate(() => { const f = document.querySelector(".work .shots .frame"); if (!f) return false; const cs = getComputedStyle(f); return document.documentElement.classList.contains("vt") && cs.clipPath !== "none"; });
   if (hidden) ng.push(`${tag} つながって着いたのに、画面写真が幕で隠れている`);
-  // ⑥ トップの作品の壁：見えている札を押すと、その作品のページへ行ける（見出しの入れ物が上に重なって押せなくなっていないか）
-  await page.goto(`${BASE}/`, { waitUntil: "load" });
-  await page.waitForTimeout(3000);
-  const tile = await page.evaluate(() => {
-    for (const t of document.querySelectorAll(".hero-wall a.tile")) {
-      const r = t.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-      if (y < 80 || y > innerHeight - 10 || x < 0 || x > innerWidth) continue;
-      const e = document.elementFromPoint(x, y);
-      if (e && e.closest("a") === t) return { x, y, href: t.getAttribute("href"), tab: t.tabIndex };
-    }
-    return null;
-  });
-  if (!tile) ng.push(`${tag} 作品の壁に、押せる札が1つもない（上に別の部品が重なっている）`);
-  else {
-    if (tile.tab >= 0) ng.push(`${tag} 作品の壁の札が、キーボードの順路に入っている（aria-hidden の中なので tabindex="-1" にする）`);
-    if (mobile) await page.touchscreen.tap(tile.x, tile.y); else await page.mouse.click(tile.x, tile.y);
-    await page.waitForURL(BASE + tile.href, { timeout: 5000 }).catch(() => ng.push(`${tag} 作品の壁の札を押しても、作品ページ（${tile.href}）に着かない`));
+  // ⑥ トップのヒーロー：ボタン2つが見えていて、上に別の部品が重なっておらず、押すと行き先に着く
+  //    （2026-12-28：ヒーローを画像＋ボタンに差し替えた。絵や文字の層がボタンの上に重なると、見えているのに押せなくなる）
+  for (const [label, dest] of [["つくったものを見る", "/works/"], ["相談する", "/contact/"]]) {
+    await page.goto(`${BASE}/`, { waitUntil: "load" });
+    await page.waitForTimeout(3000);
+    const b = await page.evaluate((label) => {
+      const el = [...document.querySelectorAll(".hero-cta a.btn")].find((a) => a.textContent.trim() === label);
+      if (!el) return null;
+      const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const top = document.elementFromPoint(x, y);
+      return { x, y, href: el.getAttribute("href"), hit: Boolean(top && top.closest("a") === el), inView: r.top >= 0 && r.bottom <= innerHeight };
+    }, label);
+    if (!b) { ng.push(`${tag} ヒーローに「${label}」のボタンがない`); continue; }
+    if (b.href !== dest) ng.push(`${tag} ヒーローの「${label}」の行き先が ${b.href}（${dest} のはず）`);
+    if (!b.inView) ng.push(`${tag} ヒーローの「${label}」が最初の画面に収まっていない`);
+    if (!b.hit) { ng.push(`${tag} ヒーローの「${label}」の上に別の部品が重なっていて押せない`); continue; }
+    if (mobile) await page.touchscreen.tap(b.x, b.y); else await page.mouse.click(b.x, b.y);
+    await page.waitForURL(BASE + dest, { timeout: 5000 }).catch(() => ng.push(`${tag} ヒーローの「${label}」を押しても ${dest} に着かない`));
   }
   await ctx.close();
 }
