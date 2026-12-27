@@ -69,7 +69,8 @@ for (const [w, h] of sizes) {
         out.overlap.push(`「${a.s}」×「${b.s}」(${Math.round(ov)}px²)`);
       }
       // 字が札（画像）の上に乗っていないか（ヒーロー）
-      const tiles = [...document.querySelectorAll(".tile, .hero-tiles img")].filter(vis).map((el) => { const rc = el.getBoundingClientRect(); return { l: rc.left, t: rc.top + scrollY, r: rc.right, b: rc.bottom + scrollY }; });
+      // 作品の壁（.hero-wall）の札は、壁の枠で切れて見える（縦に積む幅では overflow:hidden、PC ではヒーローの枠）。見えている部分だけで重なりを見る
+      const tiles = [...document.querySelectorAll(".tile, .hero-tiles img")].filter(vis).map((el) => { const rc = el.getBoundingClientRect(); const box = (el.closest(".hero-wall") || el.closest(".hero"))?.getBoundingClientRect(); const c = box ? { left: Math.max(rc.left, box.left), top: Math.max(rc.top, box.top), right: Math.min(rc.right, box.right), bottom: Math.min(rc.bottom, box.bottom) } : rc; return { l: c.left, t: c.top + scrollY, r: c.right, b: c.bottom + scrollY }; }).filter((t) => t.r > t.l && t.b > t.t);
       for (const tx of texts) { if (!tx.el.closest(".hero-in, .hero-meta")) continue; for (const tl of tiles) { if (inter(tx.r, tl) > 40) { out.onTile.push(`「${tx.s}」が札に重なる`); break; } } }
       // 押せる大きさ（タッチの幅だけ）
       if (isTouch) for (const el of document.querySelectorAll("a,button,summary,input,select,textarea,label.consent")) {

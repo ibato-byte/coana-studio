@@ -42,28 +42,59 @@
       "href": "/works/hay-dash/",
       "ring": "あそべるゲーム ・ チモシーダッシュ ・ "
     },
-    "tiles": [
-      "usagi-site",
-      {
-        "work": "usagi-farm",
-        "image": "/images/works/learn-pc.webp"
-      },
-      "npo-site",
-      "smart-keiri-lp",
-      {
-        "work": "hay-dash",
-        "image": "/images/works/hay-dash-poster.webp",
-        "tall": true
-      },
-      {
-        "work": "usagi-video",
-        "image": "/images/works/usagi-video-1.webp",
-        "tall": true
-      }
-    ],
     "meta": {
       "place": "東京・福岡／全国オンライン"
-    }
+    },
+    "wall": [
+      [
+        {
+          "work": "usagi-farm",
+          "image": "/images/works/learn-pc.webp"
+        },
+        {
+          "work": "npo-site",
+          "image": "/images/works/npo-sp.webp",
+          "tall": true
+        },
+        {
+          "work": "smart-keiri-lp"
+        },
+        {
+          "work": "hay-dash",
+          "image": "/images/works/hay-dash-pc.webp"
+        }
+      ],
+      [
+        {
+          "work": "usagi-video",
+          "image": "/images/works/usagi-video-1.webp",
+          "tall": true
+        },
+        {
+          "work": "npo-site"
+        },
+        {
+          "work": "usagi-site"
+        },
+        {
+          "work": "smart-keiri-lp",
+          "image": "/images/works/kicho-sp.webp",
+          "tall": true
+        }
+      ],
+      [
+        {
+          "work": "hay-dash",
+          "image": "/images/works/hay-dash-poster.webp",
+          "tall": true
+        },
+        {
+          "work": "usagi-farm",
+          "image": "/images/works/learn-sp.webp",
+          "tall": true
+        }
+      ]
+    ]
   },
   "works_intro": "画面はすべて実物です。サイトやゲームは本物を開いて、業務システムは見本をさわって試せます。",
   "works_policy": "お客さまの作品は、了承をいただいた範囲だけ載せ、社名は伏せています。",
@@ -116,6 +147,12 @@
         "label": "秘密保持",
         "value": "NDAに対応。お客さまの情報は了承の範囲でだけ公開します"
       }
+    ],
+    "works_title": "見せるものも、支えるものも",
+    "works_lead": "公式サイトと業務システム。どちらも同じチームがつくりました。",
+    "works": [
+      "npo-site",
+      "crm"
     ]
   },
   "cta": {
@@ -150,10 +187,10 @@
     "totop": "上へ戻る"
   },
   "home_works": [
-    "usagi-site",
     "npo-site",
     "hay-dash",
     "smart-keiri-lp",
+    "usagi-site",
     "crm"
   ]
 }
