@@ -129,6 +129,17 @@ for (const [w, h] of sizes) {
         if (vw > 640) for (let i = 0; i < items.length; i += 3) { const hs = items.slice(i, i + 3).map((e) => e.querySelector(".wk-ph").getBoundingClientRect().height); if (Math.max(...hs) - Math.min(...hs) > 0.6) out.onTile.push(`WORKS の ${i / 3 + 1} 段目の写真の高さがそろっていない`); }
         for (const el of wk.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WORKS の画像が読めない：${el.getAttribute("src")}`);
       }
+      // 相談の帯（2026-12-30〜）：大きなロゴがない／ボタン2つが、広い幅では見出しの右・狭い幅では下にあって重ならない／LINE のボタンの中に緑の印がない
+      const ctaEl = document.querySelector(".cta");
+      if (ctaEl) {
+        if (ctaEl.querySelector("svg,img")) out.onTile.push("相談の帯にロゴや絵が戻っている");
+        const T = ctaEl.querySelector(".cta-txt").getBoundingClientRect(), Bs = [...ctaEl.querySelectorAll(".btns .btn")].map((e) => e.getBoundingClientRect());
+        if (Bs.length !== 2) out.onTile.push("相談の帯のボタンが2つでない");
+        for (const b of Bs) if (vw > 900 ? b.left < T.right : b.top < T.bottom) out.onTile.push("相談の帯のボタンの位置がおかしい（見出しに重なる・右にない）");
+        const o = [...ctaEl.querySelectorAll("h2")].some((e) => { const g = document.createRange(); g.selectNodeContents(e); return [...g.getClientRects()].some((c) => vw > 900 && c.right > Bs[0].left - 8); });
+        if (o) out.onTile.push("相談の帯の見出しがボタンに重なる");
+      }
+      for (const e of document.querySelectorAll(".btn-line")) if (getComputedStyle(e, "::before").content !== "none") out.onTile.push("LINE のボタンの中に印が戻っている");
       // 押せる大きさ（タッチの幅だけ）
       if (isTouch) for (const el of document.querySelectorAll("a,button,summary,input,select,textarea,label.consent")) {
         if (skip(el) || !vis(el)) continue;

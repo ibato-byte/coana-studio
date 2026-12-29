@@ -143,18 +143,18 @@ const header = (path) => `
   </div>
 </div>`;
 
+// 相談の帯（2026-12-30 オーナー指示）：左に見出しと一文、右にボタン2つ。大きなロゴは置かない。上のふちはなめらかな波（src/style.css の .cta::before）
 const cta = () => `
 <section class="cta" id="contact-cta" data-theme="dark" aria-labelledby="cta-title">
   <div class="wrap cta-in">
     <div class="cta-txt">
       <h2 id="cta-title">${em(site.cta.title, site.cta.title_mark)}</h2>
       <p>${esc(site.cta.text)}</p>
-      <div class="btns">
-        <a class="btn btn-y" href="/contact/">${esc(site.cta.form_label)}</a>
-        <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
-      </div>
     </div>
-    <div class="cta-mark" aria-hidden="true">${MARK}</div>
+    <div class="btns">
+      <a class="btn btn-y" href="/contact/">${esc(site.cta.form_label)}</a>
+      <a class="btn btn-line" href="${site.line_url}" target="_blank" rel="noopener">${esc(site.cta.line_label)}</a>
+    </div>
   </div>
 </section>`;
 
