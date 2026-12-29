@@ -265,20 +265,17 @@ body.menu-open{overflow:hidden}
 }
 
 /* ───────── トップ：WORKS（2026-12-29。オーナー支給の画像 1534×881 を参考に、3列×3段） ─────────
-   見出しは WHAT WE DO と同じ字の高さ（.wwd-title の幅 × 461/739）。色・本文の書体も WHAT WE DO とそろえる。サムネイルは実際の画面（2026-12-30 オーナー指示）。 */
+   見出しは WHAT WE DO と同じ字の高さ（.wwd-title の幅 × 461/739）。色・本文の書体も WHAT WE DO とそろえる。写真の縦横比は段ごとに支給の画像のまま。 */
 .wk{color:#0a0a0a;padding:clamp(104px,10.5vw,168px) 0 clamp(40px,4vw,64px)}
 .wk-title img{width:calc(min(100%,clamp(420px,51vw,760px))*461/739)}
 .wk-grid{list-style:none;margin:clamp(44px,4.6vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,3.4vw,52px) 2.6%}
 .wk-item{display:block;color:#0a0a0a}
-.wk-ph{display:block;overflow:hidden;position:relative;aspect-ratio:16/10;border-radius:clamp(12px,1.1vw,16px)}
-/* 2段目（リール2本の画面）は、上下の字が切れないよう支給の画像の縦横比のまま */
-.wk-grid>li:nth-child(n+4):nth-child(-n+6) .wk-ph{aspect-ratio:950/740}
-/* 白い画面が地に溶けないように、細いふち */
-.wk-ph::after{content:"";position:absolute;inset:0;border:1px solid var(--hair);border-radius:inherit;pointer-events:none}
-.wk-ph img{width:100%;height:100%;object-fit:cover;object-position:top;transition:transform .7s var(--ease)}
+.wk-ph{display:block;overflow:hidden;aspect-ratio:898/394;border-radius:clamp(12px,1.1vw,16px)}
+.wk-grid>li:nth-child(n+4) .wk-ph{aspect-ratio:898/364}
+.wk-grid>li:nth-child(n+7) .wk-ph{aspect-ratio:898/340}
+.wk-ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
 .wk-cat{display:block;margin-top:clamp(9px,.9vw,14px);font-size:clamp(12.5px,1.08vw,16px);font-weight:700;line-height:1.5}
 .wk-item h3{margin-top:2px;font-size:clamp(15px,1.45vw,22px);line-height:1.45;text-wrap:wrap}
-.wk-to{display:block;margin-top:4px;font-size:clamp(12.5px,1.02vw,15px);line-height:1.6}
 a.wk-item:hover{color:#0a0a0a}
 @media (hover:hover){a.wk-item:hover .wk-ph img{transform:scale(1.04)}a.wk-item:hover h3{text-decoration:underline;text-decoration-color:var(--milk-line);text-decoration-thickness:3px;text-underline-offset:6px}}
 /* スマホ：1列に積む（3列のままだと字が小さすぎる） */
