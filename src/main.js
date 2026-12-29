@@ -239,8 +239,8 @@
       }, 200);
     });
 
-    // 画面に入ったら .is-in（見出しの字・カード・できること・もっと見る・考え方の丸）
-    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .collage, .grid2, .steps-line, .more-bar, .manifesto .big, .rule-draw, .shots");
+    // 画面に入ったら .is-in（見出しの字・カード・できること・WHAT WE DO・WORKS）
+    var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .grid2, .steps-line, .rule-draw, .shots");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); } });
     }, { rootMargin: "0px 0px -10% 0px", threshold: 0.08 });

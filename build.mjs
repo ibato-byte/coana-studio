@@ -315,8 +315,6 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 };
 
 /* ───────── トップ ───────── */
-// トップの作品の並び：site.json の home_works（slug の順）。なければ先頭から5つ。彩りのある作品を前に、業務システムは1つ
-const homeWorks = site.home_works ? site.home_works.map((k) => workBy[k]).filter(Boolean) : works.filter((w) => !w.vertical).slice(0, 5);
 // ヒーロー（2026-12-28 オーナー指示「ヒーロー部分をこの画像に差し替え。左下の余白に CTA ボタンと料金の一文。右の作品の壁とチモシーダッシュの円盤は削除」）。
 // 元の1枚の画像（1672×941）を、①文字（COANA STUDIO／想いを、伝わるデザインに。）＝輪郭をなぞった SVG、②右の絵（ノートPC・スマホ・ポスター・台）＝webp に分けて、
 // 同じ黄色（--lemon）の地に、元の画像と同じ位置で置く（.hero-stage の中に % で。どの幅でも同じ構図）。分けた理由：
@@ -329,7 +327,7 @@ const WWD_W = { design: 140, sns: 326, system: 382 };
 const whatWeDo = () => { const d = site.what_we_do; return `
 <section class="wwd" id="what-we-do" data-theme="light">
   <div class="wrap">
-    <h2 class="wwd-title fade"><img src="/images/what-we-do/title.svg" alt="${esc(d.title)}" width="737" height="94" decoding="async"></h2>
+    <h2 class="wwd-title fade"><img src="/images/what-we-do/title.svg" alt="${esc(d.title)}" width="739" height="94" decoding="async"></h2>
     <p class="wwd-lead fade" style="--i:1">${d.lead.map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
     <div class="wwd-cols">${d.items.map((x, i) => `
       <div class="wwd-col fade" style="--i:${i}">
@@ -339,6 +337,23 @@ const whatWeDo = () => { const d = site.what_we_do; return `
         <p class="wwd-list">${x.list.map((t, j) => `<span class="nb">${esc(t)}${j < x.list.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
       </div>`).join("")}
     </div>
+  </div>
+</section>`; };
+
+// WORKS（2026-12-29 オーナー指示「『つくったもの』『目的のある、あそびごころ。』『できること』を外し、まとめて『WORKS』に。デザインは添付の画像を参考に、これまでのデザインとフォントを統一」）。
+// 見出しは WHAT WE DO と同じ字・大きさ・左端。写真は支給の画像から切り出し（tools/works/make_photos.py）、文字は本物の文字。作品ページがあるもの（slug）だけリンクにする
+const homeWorks = () => { const d = site.home_works; return `
+<section class="wk" id="works" data-theme="light">
+  <div class="wrap">
+    <h2 class="wwd-title wk-title fade"><img src="/images/home-works/title.svg" alt="${esc(d.title)}" width="461" height="94" loading="lazy" decoding="async"></h2>
+    <p class="wwd-lead wk-lead fade" style="--i:1">${esc(d.lead)}</p>
+    <ul class="wk-grid">${d.items.map((x, i) => { if (x.slug && !workBy[x.slug]) throw new Error("home_works: 作品がない " + x.slug); const t = x.slug ? "a" : "div"; return `
+      <li class="fade" style="--i:${i % 3}"><${t} class="wk-item"${x.slug ? ` href="/works/${x.slug}/"` : ""}>
+        <span class="wk-ph"><img src="/images/home-works/${x.key}.webp" alt="" width="898" height="394" loading="lazy" decoding="async"></span>
+        <span class="wk-cat">${esc(x.cat)}</span>
+        <h3>${esc(x.name)}</h3>
+      </${t}></li>`; }).join("")}
+    </ul>
   </div>
 </section>`; };
 
@@ -355,33 +370,7 @@ const home = () => `
 </section>
 ${whatWeDo()}
 
-<section class="sec sec-works" id="works" data-theme="light">
-  <div class="wrap">
-    <div class="collage">
-      <div class="ttl"><h2 class="big split">つくったもの</h2></div>
-      ${homeWorks.map((w, i) => workCard(w, { cls: "w" + (i + 1), tall: i === 2 })).join("")}
-    </div>
-    <div class="more-bar">
-      <div class="blob" aria-hidden="true"></div>
-      <span class="arrow" aria-hidden="true">${icon.arrow}</span>
-      <div class="txt">
-        <p class="big split">${esc(site.works_more)}</p>
-        <p>${esc(site.works_intro)}</p>
-        <a class="btn btn-n" href="/works/">つくったものをすべて見る</a>
-      </div>
-    </div>
-  </div>
-</section>
-
-<section class="manifesto" id="about" data-theme="light">
-  <div class="wrap">
-    <h2 class="big split">${nl(site.manifesto.title).replace(/。(?!.*。)/, '<span class="dot" aria-hidden="true"></span><span class="visually-hidden">。</span>')}</h2>
-    <p>${esc(site.manifesto.text)}</p>
-    <p class="manifesto-link"><a class="link" href="/about/">スタジオについて ${icon.arrow}</a></p>
-  </div>
-</section>
-
-${servicesBlock()}
+${homeWorks()}
 
 ${flow()}`;
 
