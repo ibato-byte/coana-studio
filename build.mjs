@@ -605,10 +605,15 @@ if (LOCAL_FONTS) {
 }
 writeFileSync(join(OUT, "assets/main.js"), js);
 
+// 画像の URL にも中身のハッシュ（?v=）を付ける。_headers で /images/* を1年キャッシュしているので、同じ名前のまま中身を替えると、
+// 本番（Cloudflare とブラウザ）に古い画像が残り続ける（2026-12-29：「WHAT WE DO」の W の欠けを直したのに、本番は古い絵のままだった）
+const _imgVer = {};
+const imgVer = (p) => { if (!(p in _imgVer)) { const f = join(ROOT, "public", p); _imgVer[p] = existsSync(f) ? createHash("sha1").update(readFileSync(f)).digest("hex").slice(0, 8) : ""; } return _imgVer[p]; };
+const versionImages = (html) => html.replace(/(["\s,])(\/images\/[\w\/.-]+\.(?:webp|svg|png|jpg))(?=["\s])/g, (all, pre, p) => (imgVer(p) ? `${pre}${p}?v=${imgVer(p)}` : all));
 const out = (path, html) => {
   const file = path.endsWith(".html") ? join(OUT, path) : join(OUT, path, "index.html");
   mkdirSync(dirname(file), { recursive: true });
-  writeFileSync(file, html);
+  writeFileSync(file, versionImages(html));
 };
 
 const pages = [];

@@ -36,6 +36,7 @@ for (const file of htmls) {
     if (!existsSync(target) && !existsSync(target + "/index.html")) ng.push(`${rel}: リンク先がない ${p}`);
   }
   for (const m of html.matchAll(/<img [^>]*>/g)) { if (!/alt="/.test(m[0])) ng.push(`${rel}: alt のない画像`); if (!/width="/.test(m[0]) || !/height="/.test(m[0])) ng.push(`${rel}: 大きさのない画像 ${m[0].slice(0, 60)}`); }
+  { const m = html.match(/["\s,]\/images\/[\w\/.-]+\.(?:webp|svg|png|jpg)(?=["\s])/); if (m) ng.push(`${rel}: 画像の URL に中身のハッシュ（?v=）がない ${m[0].trim()}（差し替えても本番に古い画像が残る）`); }
   const h1 = (html.match(/<h1[\s>]/g) || []).length; if (h1 !== 1) ng.push(`${rel}: h1 が ${h1} 個`);
   for (const must of ['property="og:image"', 'name="theme-color"', 'rel="icon"', 'rel="apple-touch-icon"', 'name="viewport"']) if (!html.includes(must)) ng.push(`${rel}: ${must} がない`);
   if (/class="serif"|Shippori/.test(html)) ng.push(`${rel}: 明朝の名残（serif／Shippori）が残っている`);
