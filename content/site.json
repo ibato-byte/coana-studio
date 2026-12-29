@@ -84,52 +84,53 @@
       {
         "cat": "デザイン制作・運用",
         "name": "NPO法人 公式Webサイト",
-        "slug": "npo-site",
-        "image": "/images/home-works/npo-site.webp"
+        "image": "/images/home-works/npo-site.webp",
+        "slug": "npo-site"
       },
       {
         "cat": "デザイン制作",
         "name": "広告用LP",
+        "image": "/images/home-works/ad-lp.webp",
         "slug": "smart-keiri-lp"
       },
       {
         "cat": "デザイン制作",
         "name": "アニメサイト",
+        "image": "/images/home-works/anime-site.webp",
         "slug": "usagi-site"
       },
       {
-        "cat": "リール動画の制作・分析・運用",
+        "cat": "動画制作・運用",
         "name": "派遣会社のSNS運用",
-        "image": "/images/home-works/reel-haken.webp",
-        "url": "https://www.instagram.com/__shinsakuhana__"
+        "image": "/images/home-works/sns-1.webp"
       },
       {
-        "cat": "リール動画の制作・分析・運用",
-        "name": "ホラーVRイベントのSNS運用",
-        "image": "/images/home-works/reel-horror-vr.webp",
-        "url": "https://www.instagram.com/senritsuxr"
+        "cat": "動画制作・運用",
+        "name": "TikTok・YouTube動画の作成および運用",
+        "image": "/images/home-works/sns-2.webp"
       },
       {
-        "cat": "リール動画の制作・分析・運用",
-        "name": "VRイベントのSNS運用",
-        "image": "/images/home-works/reel-vr.webp",
-        "url": "https://www.instagram.com/tosochu_vr_official"
+        "cat": "動画制作・運用",
+        "name": "イベントのSNS運用",
+        "image": "/images/home-works/sns-3.webp"
       },
       {
         "cat": "システム開発",
         "name": "顧客管理（CRM）システム作成",
+        "image": "/images/home-works/crm.webp",
         "slug": "crm"
       },
       {
         "cat": "システム開発",
         "name": "自動化システムの管理画面の開発",
+        "image": "/images/home-works/automation.webp",
         "slug": "hub"
       },
       {
         "cat": "AI活用",
         "name": "問い合わせ対応のAIチャット実装",
-        "slug": "chat",
-        "image": "/images/home-works/ai-chat.webp"
+        "image": "/images/home-works/ai-chat.webp",
+        "slug": "chat"
       }
     ]
   },
