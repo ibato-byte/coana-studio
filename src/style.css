@@ -204,6 +204,41 @@ body.menu-open{overflow:hidden}
 @media (min-width:520px) and (max-width:760px){.hero .btns{flex-direction:row}.hero .btn{width:auto;flex:0 1 auto;padding:0 30px}.hero-cta{align-items:flex-start}}
 @media print{.hero{background:#fff}.hero-art{display:none}.hero-stage{aspect-ratio:auto;margin-top:0}.hero-title,.hero-cta{position:static;width:auto;max-width:none}.hero-title img{width:60%}}
 
+/* ───────── トップ：WHAT WE DO（2026-12-29。オーナー支給の画像：1448×1086。ヒーローのすぐ下） ─────────
+   見出し（SVG）・説明文・3列の左端は、すべて本文の左端（.wrap）にそろえる＝左揃え。上はゆったりあける（オーナー指示）。
+   地の色 --milk は支給の画像の地の色（絵は透過の webp）。下の黄色の帯は支給の画像のもの（上の帯は、ヒーローの黄色に続くので置かない）。
+   列の幅の比 353:362:382 は元の画像と同じ。英字の見出しは列の幅に対する割合で置く（--w＝元の画像での幅）ので、3つの字の大きさがそろう。 */
+:root{--milk:#fdfaf6;--milk-line:#fed703}
+.wwd{background:var(--milk);color:#0a0a0a;padding:clamp(120px,12.5vw,200px) 0 clamp(80px,7.4vw,120px);border-bottom:clamp(10px,1.25vw,20px) solid var(--milk-line)}
+.wwd-title{line-height:0;text-align:left}
+.wwd-title img{width:min(100%,clamp(420px,51vw,760px));height:auto}
+.wwd-lead{width:fit-content;max-width:100%;margin-top:clamp(24px,2.4vw,36px);font-size:clamp(16px,1.72vw,26px);line-height:1.62;letter-spacing:.03em;text-align:left}
+.wwd-lead .ln{display:block}
+.wwd-cols{display:grid;grid-template-columns:353fr 362fr 382fr;column-gap:6%;margin-top:clamp(64px,8.6vw,128px)}
+.wwd-col{min-width:0;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;text-align:left}
+.wwd-art{width:100%;height:auto}
+.wwd-col h3{margin-top:clamp(14px,1.7vw,26px);padding-bottom:clamp(12px,1.25vw,20px);border-bottom:2px solid var(--milk-line)}
+.wwd-en{height:auto;width:calc(var(--w)/382*100%)}
+.wwd-col:nth-child(1) .wwd-en{width:calc(var(--w)/353*100%)}
+.wwd-col:nth-child(2) .wwd-en{width:calc(var(--w)/362*100%)}
+.wwd-ja{display:block;margin-top:clamp(4px,.5vw,8px);font-size:clamp(16px,1.8vw,26px);line-height:1.4;letter-spacing:.02em}
+.wwd-text{margin-top:clamp(14px,1.4vw,22px);font-size:clamp(14px,1.22vw,18px);line-height:1.75}
+.wwd-list{margin-top:clamp(16px,1.9vw,30px);font-size:clamp(14px,1.22vw,18px);line-height:1.75}
+@media (max-width:1000px){.wwd-cols{column-gap:4.4%}}
+/* スマホ：3列のままだと字が小さすぎるので、1列に積む */
+@media (max-width:760px){
+  .wwd{padding:96px 0 72px}
+  .wwd-title img{width:min(100%,420px)}
+  .wwd-lead{font-size:16px;line-height:1.8;letter-spacing:0;margin-top:22px}
+  .wwd-lead .ln{display:inline}
+  .wwd-cols{display:flex;flex-direction:column;gap:64px;margin-top:52px}
+  .wwd-col{display:block;max-width:440px}
+  .wwd-art{width:min(100%,362px)}
+  .wwd-col .wwd-en.wwd-en{width:calc(var(--w)/382*min(100%,340px))}
+  .wwd-ja{font-size:20px;margin-top:4px}
+  .wwd-text,.wwd-list{font-size:15.5px}
+}
+
 /* 文字が1字ずつ立ち上がる見出し（JS が .ch に分け、画面に入ったら .is-in）。JS がないときは最初から見える */
 .js .split{opacity:0;animation:forceShow 0s 2.5s forwards}
 .js .split.is-split{opacity:1;animation:none}

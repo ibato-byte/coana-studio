@@ -21,6 +21,12 @@ UP = 4                                  # 拡大率（輪郭を画素より細�
 X0, Y0, X1, Y1 = 40, 224, 804, 672      # 文字のある範囲（元画像 1672×941 の座標）。build.mjs・style.css の % はこの数字から
 BG = np.array([254.0, 209.0, 30.0])     # 地の黄色
 SPLIT_Y = 350                           # これより上＝大きな英字の2行（箱の中の座標）。下は日本語の行
+TITLE = "COANA STUDIO　想いを、伝わるデザインに。"
+# ほかの画像の文字にも使う（tools/what-we-do/make.sh）。何も渡さなければヒーローの値
+if os.environ.get("BOX"): X0, Y0, X1, Y1 = map(int, os.environ["BOX"].split(","))
+if os.environ.get("BG"): BG = np.array([float(v) for v in os.environ["BG"].split(",")])
+if os.environ.get("SPLIT"): SPLIT_Y = int(os.environ["SPLIT"])
+TITLE = os.environ.get("TITLE", TITLE)
 
 bgr = cv2.imread(src, cv2.IMREAD_COLOR)
 rgb = cv2.cvtColor(bgr, cv2.COLOR_BGR2RGB).astype(np.float32)[Y0:Y1, X0:X1]
@@ -290,8 +296,8 @@ for curve in plist:
 w, h = X1 - X0, Y1 - Y0
 svg = (
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">'
-    '<title>COANA STUDIO　想いを、伝わるデザインに。</title>'
-    '<path fill="#0a0a0a" fill-rule="evenodd" d="%s"/></svg>\n' % (w, h, w, h, "".join(d_all))
+    '<title>%s</title>'
+    '<path fill="#0a0a0a" fill-rule="evenodd" d="%s"/></svg>\n' % (w, h, w, h, TITLE, "".join(d_all))
 )
 open(out, "w", encoding="utf-8").write(svg)
 print("big contours", nbig, "small curves", len(plist), "svg bytes", len(svg))
