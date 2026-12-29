@@ -82,55 +82,54 @@
     "lead": "制作・開発実績",
     "items": [
       {
-        "key": "npo-site",
         "cat": "デザイン制作・運用",
         "name": "NPO法人 公式Webサイト",
-        "slug": "npo-site"
+        "slug": "npo-site",
+        "image": "/images/home-works/npo-site.webp"
       },
       {
-        "key": "ad-lp",
         "cat": "デザイン制作",
         "name": "広告用LP",
         "slug": "smart-keiri-lp"
       },
       {
-        "key": "anime-site",
         "cat": "デザイン制作",
         "name": "アニメサイト",
         "slug": "usagi-site"
       },
       {
-        "key": "sns-food",
-        "cat": "動画制作・運用",
-        "name": "派遣会社のSNS運用"
+        "cat": "リール動画の制作・分析・運用",
+        "name": "派遣会社のSNS運用",
+        "image": "/images/home-works/reel-haken.webp",
+        "url": "https://www.instagram.com/__shinsakuhana__"
       },
       {
-        "key": "sns-vr-1",
-        "cat": "動画制作・運用",
-        "name": "VRイベントのSNS運用"
+        "cat": "リール動画の制作・分析・運用",
+        "name": "ホラーVRイベントのSNS運用",
+        "image": "/images/home-works/reel-horror-vr.webp",
+        "url": "https://www.instagram.com/senritsuxr"
       },
       {
-        "key": "sns-vr-2",
-        "cat": "動画制作・運用",
-        "name": "VRイベントのSNS運用"
+        "cat": "リール動画の制作・分析・運用",
+        "name": "VRイベントのSNS運用",
+        "image": "/images/home-works/reel-vr.webp",
+        "url": "https://www.instagram.com/tosochu_vr_official"
       },
       {
-        "key": "crm",
         "cat": "システム開発",
         "name": "顧客管理（CRM）システム作成",
         "slug": "crm"
       },
       {
-        "key": "automation",
         "cat": "システム開発",
         "name": "自動化システムの管理画面の開発",
         "slug": "hub"
       },
       {
-        "key": "ai-chat",
         "cat": "AI活用",
         "name": "問い合わせ対応のAIチャット実装",
-        "slug": "chat"
+        "slug": "chat",
+        "image": "/images/home-works/ai-chat.webp"
       }
     ]
   },

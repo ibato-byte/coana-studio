@@ -341,18 +341,20 @@ const whatWeDo = () => { const d = site.what_we_do; return `
 </section>`; };
 
 // WORKS（2026-12-29 オーナー指示「『つくったもの』『目的のある、あそびごころ。』『できること』を外し、まとめて『WORKS』に。デザインは添付の画像を参考に、これまでのデザインとフォントを統一」）。
-// 見出しは WHAT WE DO と同じ字・大きさ・左端。写真は支給の画像から切り出し（tools/works/make_photos.py）、文字は本物の文字。作品ページがあるもの（slug）だけリンクにする
+// 見出しは WHAT WE DO と同じ字・大きさ・左端。サムネイルは実際の画面（2026-12-30 オーナー指示）：作品ページがあるもの（slug）は works.json の画面写真とページへのリンク、
+// SNS運用の3つ（url）は支給のリールの画面と Instagram へのリンク（新しいタブ）
 const homeWorks = () => { const d = site.home_works; return `
 <section class="wk" id="works" data-theme="light">
   <div class="wrap">
     <h2 class="wwd-title wk-title fade"><img src="/images/home-works/title.svg" alt="${esc(d.title)}" width="461" height="94" loading="lazy" decoding="async"></h2>
     <p class="wwd-lead wk-lead fade" style="--i:1">${esc(d.lead)}</p>
-    <ul class="wk-grid">${d.items.map((x, i) => { if (x.slug && !workBy[x.slug]) throw new Error("home_works: 作品がない " + x.slug); const t = x.slug ? "a" : "div"; return `
-      <li class="fade" style="--i:${i % 3}"><${t} class="wk-item"${x.slug ? ` href="/works/${x.slug}/"` : ""}>
-        <span class="wk-ph"><img src="/images/home-works/${x.key}.webp" alt="" width="898" height="394" loading="lazy" decoding="async"></span>
+    <ul class="wk-grid">${d.items.map((x, i) => { const w = x.slug && workBy[x.slug]; if (!w && !x.url) throw new Error("home_works: 作品もリンク先もない " + x.name); const src = x.image || w.image; return `
+      <li class="fade" style="--i:${i % 3}"><a class="wk-item" ${w ? `href="/works/${w.slug}/"` : `href="${x.url}" target="_blank" rel="noopener"`}>
+        <span class="wk-ph"><img src="${src}"${srcset(src, "(max-width: 640px) 92vw, 30vw")} alt="" width="1600" height="1000" loading="lazy" decoding="async"></span>
         <span class="wk-cat">${esc(x.cat)}</span>
-        <h3>${esc(x.name)}</h3>
-      </${t}></li>`; }).join("")}
+        <h3>${esc(x.name)}</h3>${w ? "" : `
+        <span class="wk-to">Instagramを見る ${icon.ext}</span>`}
+      </a></li>`; }).join("")}
     </ul>
   </div>
 </section>`; };

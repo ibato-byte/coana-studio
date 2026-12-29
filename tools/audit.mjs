@@ -125,6 +125,7 @@ for (const [w, h] of sizes) {
           if (getComputedStyle(la).fontSize !== getComputedStyle(lb).fontSize || Math.abs(a.left - b.left) > 1 || Math.abs((a.top - A.bottom) - (b.top - B.bottom)) > 1) out.onTile.push("WORKS の「制作・開発実績」が、WHAT WE DO の説明文と大きさ・間隔・左端でそろっていない");
         }
         const items = [...wk.querySelectorAll(".wk-item")]; if (items.length !== 9) out.onTile.push(`WORKS の作品が ${items.length} 個（9 のはず）`);
+        for (const e of items) if (!e.getAttribute("href")) out.onTile.push(`WORKS の「${e.querySelector("h3").textContent}」にリンクがない`);
         if (vw > 640) for (let i = 0; i < items.length; i += 3) { const hs = items.slice(i, i + 3).map((e) => e.querySelector(".wk-ph").getBoundingClientRect().height); if (Math.max(...hs) - Math.min(...hs) > 0.6) out.onTile.push(`WORKS の ${i / 3 + 1} 段目の写真の高さがそろっていない`); }
         for (const el of wk.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WORKS の画像が読めない：${el.getAttribute("src")}`);
       }
