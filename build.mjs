@@ -166,11 +166,9 @@ const footer = () => `
       <nav class="ft-nav" aria-label="フッター">
         <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
       </nav>
-      <div class="ft-meta"><span class="ft-place">東京・福岡</span></div>
     </div>
-    <p class="ft-wm" aria-hidden="true"><span class="split">COANA STUDIO</span></p>
     <div class="ft-copy">
-      <span>© COANA TOKYO LLC.　運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></span>
+      <span>運営：<a href="${site.operator.url}">${esc(site.operator.name)}</a></span>
       <a class="totop" href="#main" data-totop>${esc(site.footer.totop)} ${icon.up}</a>
     </div>
   </div>
@@ -237,10 +235,12 @@ const servicesBlock = (tag = "h2", title = "できること") => `
   </div>
 </section>`;
 
-const flow = () => `
-<section class="sec" id="flow" data-theme="light">
+// 進め方。トップ（top）だけ、見出しを WHAT WE DO と同じ作り（大きな英字＋日本語の一文、右揃え）にする（2026-12-30 オーナー指示）。サービスなどのページは、ほかの見出しとそろう今までの形
+const flow = (top = false) => `
+<section class="sec${top ? " sec-flow" : ""}" id="flow" data-theme="light">
   <div class="wrap">
-    ${secHead("進め方", "", "h2", "ご相談から公開まで")}
+    ${top ? `<h2 class="wwd-title pf-title fade"><img src="/images/what-we-do/project-flow.svg" alt="${esc(site.flow.title)}" width="934" height="94" loading="lazy" decoding="async"></h2>
+    <p class="wwd-lead pf-lead fade" style="--i:1">${esc(site.flow.lead)}</p>` : secHead("進め方", "", "h2", "ご相談から公開まで")}
     <svg class="steps-line" viewBox="0 0 1000 2" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1H1000" stroke="currentColor" stroke-width="2" pathLength="1"/></svg>
     <ol class="steps">
       ${site.flow.steps.map((s, i) => `<li style="--i:${i}"><span class="step-n">${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
@@ -324,6 +324,11 @@ const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", ar
 // WHAT WE DO（2026-12-29 オーナー支給の画像。ヒーローのすぐ下）。1枚の画像のまま貼らず、見出し＝SVG・絵＝webp・日本語＝本物の文字に分けて、
 // 元の画像と同じ並び（3列）で置く。スマホでは1列に積む。見出しと説明文は左揃え。素材を作り直す手順は tools/what-we-do/make.sh
 const WWD_W = { design: 140, sns: 326, system: 382 };
+// 絵は、動かせる部品（同じ大きさの透過 webp）を重ねて置く（tools/what-we-do/make_layers.py）。動きは src/style.css の「WHAT WE DO の絵の動き」
+const WWD_ART = { design: { w: 706, back: "back", parts: ["a", "b", "pc"] }, sns: { w: 724, back: "back", parts: ["l", "r", "phone"] }, system: { w: 764, back: "base", parts: ["cube"] } };
+const WWD_BARS = [["249,264 284,264 280,313 245,314"], ["297,236 333,234 328,312 291,313"], ["347,196 385,195 377,311 339,312"], ["399,157 437,155 427,310 388,311"]];
+const wwdArt = (key) => { const a = WWD_ART[key]; const im = (p) => `<img class="p-${p}" src="/images/what-we-do/${key}-${p}.webp" alt="" width="${a.w}" height="528" loading="lazy" decoding="async">`;
+  return `<div class="wwd-art art-${key}" style="aspect-ratio:${a.w}/528" aria-hidden="true">${im(a.back)}${key === "system" ? `<svg class="p-bars" viewBox="0 0 ${a.w} 528">${WWD_BARS.map((b, i) => `<polygon style="--n:${i}" points="${b}"/>`).join("")}</svg>` : ""}${a.parts.map(im).join("")}</div>`; };
 const whatWeDo = () => { const d = site.what_we_do; return `
 <section class="wwd" id="what-we-do" data-theme="light">
   <div class="wrap">
@@ -331,7 +336,7 @@ const whatWeDo = () => { const d = site.what_we_do; return `
     <p class="wwd-lead fade" style="--i:1">${d.lead.map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
     <div class="wwd-cols">${d.items.map((x, i) => `
       <div class="wwd-col fade" style="--i:${i}">
-        <img class="wwd-art" src="/images/what-we-do/${x.key}.webp" alt="" width="724" height="528" loading="lazy" decoding="async">
+        ${wwdArt(x.key)}
         <h3><img class="wwd-en" src="/images/what-we-do/${x.key}.svg" alt="${esc(x.en)}" width="${WWD_W[x.key]}" height="32" style="--w:${WWD_W[x.key]}" decoding="async"><span class="wwd-ja">${esc(x.name)}</span></h3>
         <p class="wwd-text">${esc(x.text)}</p>
         <p class="wwd-list">${x.list.map((t, j) => `<span class="nb">${esc(t)}${j < x.list.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
@@ -374,7 +379,7 @@ ${whatWeDo()}
 
 ${homeWorks()}
 
-${flow()}`;
+${flow(true)}`;
 
 /* ───────── 作品 ───────── */
 // 作品一覧のしぼり込み：サービスから3つのまとまりに分ける（1つの作品は、最初に当てはまるまとまりに入る）

@@ -216,9 +216,30 @@ body.menu-open{overflow:hidden}
 .wwd-title img{width:min(100%,clamp(420px,51vw,760px));height:auto}
 .wwd-lead{width:fit-content;max-width:100%;margin-top:clamp(24px,2.4vw,36px);font-size:clamp(16px,1.72vw,26px);line-height:1.62;letter-spacing:.03em;text-align:left}
 .wwd-lead .ln{display:block}
+/* 見出しと説明文を右に寄せる：WHAT WE DO と、トップの PROJECT FLOW（2026-12-30 オーナー指示）。WORKS は左のまま */
+.wwd .wwd-title,.wwd .wwd-lead,.pf-title,.pf-lead{text-align:right;margin-left:auto}
+.wwd .wwd-title img,.pf-title img{margin-left:auto}
+.pf-title img{width:min(100%,calc(clamp(420px,51vw,760px)*934/739))}
+.pf-lead{color:#0a0a0a;margin-bottom:clamp(44px,4.6vw,72px)}
 .wwd-cols{display:grid;grid-template-columns:353fr 362fr 382fr;column-gap:6%;margin-top:clamp(64px,8.6vw,128px)}
 .wwd-col{min-width:0;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;text-align:left}
-.wwd-art{width:100%;height:auto}
+.wwd-art{position:relative;width:100%}
+.wwd-art>*{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* WHAT WE DO の絵の動き（2026-12-30 オーナー指示「イラストに適当なアニメーションを」）：部品ごとに、少しずつずれた間で、ゆっくり上下する。動かすのは transform だけ。動きを減らす設定では止める（下の prefers-reduced-motion） */
+.p-bars polygon{fill:#fdce05;transform-box:fill-box;transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  .p-pc{animation:wwdFloat 5.6s ease-in-out infinite;transform-origin:47% 58%;--y:-1.5%;--r:-.6deg}
+  .p-a{animation:wwdFloat 4.6s ease-in-out -1.4s infinite;transform-origin:70% 30%;--y:-2.6%;--r:2.4deg}
+  .p-b{animation:wwdFloat 5s ease-in-out -3.1s infinite;transform-origin:78% 54%;--y:-2.4%;--r:-2.6deg}
+  .p-phone{animation:wwdFloat 5.4s ease-in-out infinite;transform-origin:49% 52%;--y:-1.8%;--r:.8deg}
+  .p-l{animation:wwdFloat 4.8s ease-in-out -1.9s infinite;transform-origin:26% 33%;--y:-2.8%;--r:-2.4deg}
+  .p-r{animation:wwdFloat 5.2s ease-in-out -3.4s infinite;transform-origin:76% 64%;--y:-2.6%;--r:2.4deg}
+  .p-cube{animation:wwdHover 4s ease-in-out infinite;transform-origin:76% 52%}
+  .p-bars polygon{animation:wwdBar 6s cubic-bezier(.3,.7,.2,1) calc(var(--n)*.16s) infinite both}
+}
+@keyframes wwdFloat{0%,100%{transform:none}50%{transform:translateY(var(--y)) rotate(var(--r))}}
+@keyframes wwdHover{0%,12%,100%{transform:none}56%{transform:translateY(-2.4%)}}
+@keyframes wwdBar{0%{transform:scaleY(.12)}22%,88%{transform:none}100%{transform:scaleY(.12)}}
 .wwd-col h3{margin-top:clamp(14px,1.7vw,26px);padding-bottom:clamp(12px,1.25vw,20px);border-bottom:2px solid var(--milk-line)}
 .wwd-en{height:auto;width:calc(var(--w)/382*100%)}
 .wwd-col:nth-child(1) .wwd-en{width:calc(var(--w)/353*100%)}
@@ -232,10 +253,12 @@ body.menu-open{overflow:hidden}
   .wwd{padding:96px 0 72px}
   .wwd-title img{width:min(100%,420px)}
   .wwd-lead{font-size:16px;line-height:1.8;letter-spacing:0;margin-top:22px}
+  .pf-lead{margin-bottom:36px}
   .wwd-lead .ln{display:inline}
   .wwd-cols{display:flex;flex-direction:column;gap:64px;margin-top:52px}
   .wwd-col{display:block;max-width:440px}
   .wwd-art{width:min(100%,362px)}
+  .pf-title img{width:min(100%,531px)}
   .wwd-col .wwd-en.wwd-en{width:calc(var(--w)/382*min(100%,340px))}
   .wwd-ja{font-size:20px;margin-top:4px}
   .wwd-text,.wwd-list{font-size:15.5px}
@@ -491,14 +514,12 @@ a.wk-item:hover{color:#0a0a0a}
 @media (hover:hover){.cta .btn-line:hover{background:var(--line-green)}}
 .ft{font-size:14px;color:var(--sub);background:var(--cream);overflow:hidden}
 .ft-in{padding-top:64px;padding-bottom:28px;display:flex;flex-direction:column;gap:40px}
-.ft-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:32px;align-items:start;border-top:1px solid var(--hair);padding-top:32px}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr);gap:32px;align-items:start;border-top:1px solid var(--hair);padding-top:32px}
 .ft-tag{font-family:var(--disp);font-size:20px;color:var(--ink);line-height:1.4}
 .ft-nav{display:grid;grid-template-columns:repeat(2,auto);gap:10px 32px;justify-content:start}
 .ft-nav a{color:var(--ink);font-weight:700;position:relative}
 .ft-nav a::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--sun);transform:scaleX(0);transform-origin:right;transition:transform .35s var(--ease)}
 .ft-nav a:hover::after{transform:scaleX(1);transform-origin:left}
-.ft-meta{display:flex;flex-direction:column;gap:6px;align-items:flex-end;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
-.ft-wm{margin:0;font-family:var(--disp);font-size:clamp(40px,7.4vw,122px);line-height:1;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;overflow:hidden}
 .ft-copy{border-top:1px solid var(--hair);padding-top:18px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
 .ft-copy a{color:var(--ink);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0}
 .totop{display:inline-flex;align-items:center;gap:8px;font-weight:700;color:var(--ink);text-decoration:none!important}
@@ -559,7 +580,6 @@ a.wk-item:hover{color:#0a0a0a}
   .hd-cta{display:none}
   .menu-btn{width:44px;height:44px}
     .ft-top{grid-template-columns:1fr;gap:24px}
-  .ft-meta{align-items:flex-start;flex-direction:row;gap:16px}
   .ft-nav{grid-template-columns:1fr 1fr}
   .spec{grid-template-columns:1fr 1fr}
   .spec div:nth-child(2n){border-right:0}
@@ -591,7 +611,6 @@ a.wk-item:hover{color:#0a0a0a}
 
   .menu-list a{font-size:34px}
   .menu-chars img{width:64px;height:64px}
-  .ft-wm{white-space:normal;line-height:.92;font-size:clamp(44px,15vw,80px)}
 }
 @media (max-width:300px){
   .price-big{font-weight:700;font-size:22px;line-height:1.6;margin:24px 0 28px;display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
