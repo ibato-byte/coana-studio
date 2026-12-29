@@ -11,4 +11,7 @@ export BG=253,250,246
 BOX=79,94,818,188 SPLIT=999 TITLE="WHAT WE DO" python3 -I tools/hero/fit_title.py $S $O/title.svg
 # 列の見出し：小さくてなぞると波打つので、同じ形の書体（Figtree 900）から輪郭にする
 python3 -I tools/what-we-do/make_heads.py "$FIGTREE" $O public/images/home-works
-python3 -I tools/what-we-do/make_art.py $S $O "$@"
+python3 -I tools/what-we-do/make_art.py $S tools/what-we-do/_flat "$@"
+for n in design sns system; do mv tools/what-we-do/_flat/$n.webp tools/what-we-do/flat-$n.webp; done; rmdir tools/what-we-do/_flat
+# 動かせる部品に分ける
+python3 -I tools/what-we-do/make_layers.py

@@ -40,3 +40,4 @@ def draw(path, text, w, cap, track, top, h):
 for name, text, w in (("design", "DESIGN", 140), ("sns", "SNS MANAGEMENT", 326), ("system", "SYSTEM DEVELOPMENT", 382)):   # w＝箱の幅（build.mjs の WWD_W と同じ）
     draw("%s/%s.svg" % (sys.argv[2], name), text, w, CAP, TRACK, TOP, H)
 draw("%s/title.svg" % sys.argv[3], "WORKS", None, CAP2, TRACK2, TOP2, H2)
+draw("%s/project-flow.svg" % sys.argv[2], "PROJECT FLOW", None, CAP2, TRACK2, TOP2, H2)   # トップ「進め方」の大見出し（2026-12-30）
