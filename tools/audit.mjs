@@ -97,6 +97,16 @@ for (const [w, h] of sizes) {
         if (hd && stage && stage.getBoundingClientRect().top + scrollY < hd.getBoundingClientRect().height - 1) out.onTile.push("ヒーローの箱がヘッダーの下にもぐっている（--hdh とヘッダーの高さが合っていない）");
         const bg = getComputedStyle(hero).backgroundColor; if (bg !== "rgb(255, 209, 31)") out.onTile.push(`ヒーローの地の色が、絵のふちの色（#ffd11f）と違う：${bg}`);
       }
+      // WHAT WE DO（2026-12-29〜。オーナー指示「上に余白」「見出しと説明文を左揃え」）：見出し・説明文・1列目の左端が本文の左端とそろう／上の余白が 90px 以上／素材が読めている
+      const wwd = document.querySelector(".wwd");
+      if (wwd) {
+        const wrap = wwd.querySelector(".wrap"), base = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
+        for (const q of [".wwd-title img", ".wwd-lead", ".wwd-col"]) { const el = wwd.querySelector(q); if (!el || Math.abs(el.getBoundingClientRect().left - base) > 1) out.onTile.push(`WHAT WE DO の ${q} が左揃えになっていない`); }
+        for (const q of [".wwd-title", ".wwd-lead"]) if (!["left", "start"].includes(getComputedStyle(wwd.querySelector(q)).textAlign)) out.onTile.push(`WHAT WE DO の ${q} が左寄せでない`);
+        if (wwd.querySelector(".wwd-title img").getBoundingClientRect().top - wwd.getBoundingClientRect().top < 90) out.onTile.push("WHAT WE DO の上の余白が足りない");
+        for (const el of wwd.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WHAT WE DO の画像が読めない：${el.getAttribute("src")}`);
+        if (wwd.previousElementSibling !== document.querySelector(".hero")) out.onTile.push("WHAT WE DO がヒーローのすぐ下にない");
+      }
       // 押せる大きさ（タッチの幅だけ）
       if (isTouch) for (const el of document.querySelectorAll("a,button,summary,input,select,textarea,label.consent")) {
         if (skip(el) || !vis(el)) continue;

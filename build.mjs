@@ -323,6 +323,25 @@ const homeWorks = site.home_works ? site.home_works.map((k) => workBy[k]).filter
 // 文字は大きい画面・高精細の画面でもぼけない／スマホでは 文字 → ボタン → 絵 と縦に積める（1枚のままだと文字が小さすぎる）。
 // 作り直す手順は tools/hero/README.md。
 const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", art_small: "/images/hero/art-912.webp", sizes: "(max-width: 760px) 100vw, 55vw" };
+// WHAT WE DO（2026-12-29 オーナー支給の画像。ヒーローのすぐ下）。1枚の画像のまま貼らず、見出し＝SVG・絵＝webp・日本語＝本物の文字に分けて、
+// 元の画像と同じ並び（3列）で置く。スマホでは1列に積む。見出しと説明文は左揃え。素材を作り直す手順は tools/what-we-do/make.sh
+const WWD_W = { design: 140, sns: 326, system: 382 };
+const whatWeDo = () => { const d = site.what_we_do; return `
+<section class="wwd" id="what-we-do" data-theme="light">
+  <div class="wrap">
+    <h2 class="wwd-title fade"><img src="/images/what-we-do/title.svg" alt="${esc(d.title)}" width="737" height="94" decoding="async"></h2>
+    <p class="wwd-lead fade" style="--i:1">${d.lead.map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
+    <div class="wwd-cols">${d.items.map((x, i) => `
+      <div class="wwd-col fade" style="--i:${i}">
+        <img class="wwd-art" src="/images/what-we-do/${x.key}.webp" alt="" width="724" height="528" loading="lazy" decoding="async">
+        <h3><img class="wwd-en" src="/images/what-we-do/${x.key}.svg" alt="${esc(x.en)}" width="${WWD_W[x.key]}" height="32" style="--w:${WWD_W[x.key]}" decoding="async"><span class="wwd-ja">${esc(x.name)}</span></h3>
+        <p class="wwd-text">${esc(x.text)}</p>
+        <p class="wwd-list">${x.list.map((t, j) => `<span class="nb">${esc(t)}${j < x.list.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
+      </div>`).join("")}
+    </div>
+  </div>
+</section>`; };
+
 const home = () => `
 <section class="hero" data-theme="lemon">
   <div class="hero-stage">
@@ -334,6 +353,7 @@ const home = () => `
     </div>
   </div>
 </section>
+${whatWeDo()}
 
 <section class="sec sec-works" id="works" data-theme="light">
   <div class="wrap">
