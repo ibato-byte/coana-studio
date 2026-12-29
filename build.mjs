@@ -346,6 +346,7 @@ const homeWorks = () => { const d = site.home_works; return `
 <section class="wk" id="works" data-theme="light">
   <div class="wrap">
     <h2 class="wwd-title wk-title fade"><img src="/images/home-works/title.svg" alt="${esc(d.title)}" width="461" height="94" loading="lazy" decoding="async"></h2>
+    <p class="wwd-lead wk-lead fade" style="--i:1">${esc(d.lead)}</p>
     <ul class="wk-grid">${d.items.map((x, i) => { if (x.slug && !workBy[x.slug]) throw new Error("home_works: 作品がない " + x.slug); const t = x.slug ? "a" : "div"; return `
       <li class="fade" style="--i:${i % 3}"><${t} class="wk-item"${x.slug ? ` href="/works/${x.slug}/"` : ""}>
         <span class="wk-ph"><img src="/images/home-works/${x.key}.webp" alt="" width="898" height="394" loading="lazy" decoding="async"></span>

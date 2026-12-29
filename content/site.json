@@ -79,6 +79,7 @@
   },
   "home_works": {
     "title": "WORKS",
+    "lead": "制作・開発実績",
     "items": [
       {
         "key": "npo-site",
