@@ -7,8 +7,8 @@ set -e
 cd "$(dirname "$0")/../.."
 S=tools/what-we-do/source.png; O=public/images/what-we-do; mkdir -p $O
 export BG=253,250,246
-# 大見出し：支給の画像の字をそのままなぞる（角は角のまま）。左端は字の左端に合わせる（左揃えがずれないように）
-BOX=81,94,818,188 SPLIT=999 TITLE="WHAT WE DO" python3 -I tools/hero/fit_title.py $S $O/title.svg
+# 大見出し：支給の画像の字をそのままなぞる（角は角のまま）。箱の左端は字の左端の 1px 外（字にかかると W の角が欠ける。2026-12-29 に直した）
+BOX=79,94,818,188 SPLIT=999 TITLE="WHAT WE DO" python3 -I tools/hero/fit_title.py $S $O/title.svg
 # 列の見出し：小さくてなぞると波打つので、同じ形の書体（Figtree 900）から輪郭にする
-python3 -I tools/what-we-do/make_heads.py "$FIGTREE" $O
+python3 -I tools/what-we-do/make_heads.py "$FIGTREE" $O public/images/home-works
 python3 -I tools/what-we-do/make_art.py $S $O "$@"

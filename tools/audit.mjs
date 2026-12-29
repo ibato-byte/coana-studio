@@ -29,7 +29,7 @@ for (const [w, h] of sizes) {
     await page.addStyleTag({ content: FREEZE });
     // 動きの完成形にする：全部 is-in、字の分割済み、2枚目の札は中立
     await page.evaluate(() => {
-      document.querySelectorAll(".split, .fade, .svc-row, .collage, .grid2, .grid3, .steps, .steps-line, .plans, .more-bar, .manifesto .big, .hero, .card").forEach((el) => el.classList.add("is-in"));
+      document.querySelectorAll(".split, .fade, .svc-row, .grid2, .grid3, .steps, .steps-line, .plans, .hero, .card").forEach((el) => el.classList.add("is-in"));
       document.querySelectorAll(".svc-art").forEach((a) => a.style.setProperty("--p", "0"));
       document.querySelector(".hd")?.classList.remove("is-away");
       window.scrollTo(0, 0);
@@ -106,6 +106,21 @@ for (const [w, h] of sizes) {
         if (wwd.querySelector(".wwd-title img").getBoundingClientRect().top - wwd.getBoundingClientRect().top < 90) out.onTile.push("WHAT WE DO の上の余白が足りない");
         for (const el of wwd.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WHAT WE DO の画像が読めない：${el.getAttribute("src")}`);
         if (wwd.previousElementSibling !== document.querySelector(".hero")) out.onTile.push("WHAT WE DO がヒーローのすぐ下にない");
+      }
+      // WORKS（2026-12-29〜。オーナー指示で「つくったもの」「目的のある、あそびごころ。」「できること」をまとめた章）：外した章が戻っていない／9作品／見出しの左端と字の高さが WHAT WE DO とそろう／段ごとに写真の高さがそろう
+      const wk = document.querySelector(".wk");
+      if (hero) {
+        if (!wk) out.onTile.push("WORKS がない");
+        for (const q of [".collage", ".manifesto", "main #services"]) if (document.querySelector(q)) out.onTile.push(`トップから外した章が戻っている：${q}`);
+      }
+      if (wk && wwd) {
+        if (wwd.nextElementSibling !== wk) out.onTile.push("WORKS が WHAT WE DO のすぐ下にない");
+        const A = wwd.querySelector(".wwd-title img").getBoundingClientRect(), B = wk.querySelector(".wk-title img").getBoundingClientRect(), G = wk.querySelector(".wk-ph").getBoundingClientRect();
+        if (Math.abs(A.left - B.left) > 1 || Math.abs(B.left - G.left) > 1) out.onTile.push("WORKS の見出し・写真の左端が WHAT WE DO とそろっていない");
+        if (Math.abs(A.height - B.height) > 1) out.onTile.push(`WORKS の見出しの大きさが WHAT WE DO と違う（${B.height.toFixed(1)}／${A.height.toFixed(1)}）`);
+        const items = [...wk.querySelectorAll(".wk-item")]; if (items.length !== 9) out.onTile.push(`WORKS の作品が ${items.length} 個（9 のはず）`);
+        if (vw > 640) for (let i = 0; i < items.length; i += 3) { const hs = items.slice(i, i + 3).map((e) => e.querySelector(".wk-ph").getBoundingClientRect().height); if (Math.max(...hs) - Math.min(...hs) > 0.6) out.onTile.push(`WORKS の ${i / 3 + 1} 段目の写真の高さがそろっていない`); }
+        for (const el of wk.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WORKS の画像が読めない：${el.getAttribute("src")}`);
       }
       // 押せる大きさ（タッチの幅だけ）
       if (isTouch) for (const el of document.querySelectorAll("a,button,summary,input,select,textarea,label.consent")) {

@@ -77,6 +77,62 @@
       }
     ]
   },
+  "home_works": {
+    "title": "WORKS",
+    "items": [
+      {
+        "key": "npo-site",
+        "cat": "デザイン制作・運用",
+        "name": "NPO法人 公式Webサイト",
+        "slug": "npo-site"
+      },
+      {
+        "key": "ad-lp",
+        "cat": "デザイン制作",
+        "name": "広告用LP",
+        "slug": "smart-keiri-lp"
+      },
+      {
+        "key": "anime-site",
+        "cat": "デザイン制作",
+        "name": "アニメサイト",
+        "slug": "usagi-site"
+      },
+      {
+        "key": "sns-food",
+        "cat": "動画制作・運用",
+        "name": "飲食店のSNS運用"
+      },
+      {
+        "key": "sns-vr-1",
+        "cat": "動画制作・運用",
+        "name": "VRイベントのSNS運用"
+      },
+      {
+        "key": "sns-vr-2",
+        "cat": "動画制作・運用",
+        "name": "VRイベントのSNS運用"
+      },
+      {
+        "key": "crm",
+        "cat": "システム開発",
+        "name": "顧客管理（CRM）システム作成",
+        "slug": "crm"
+      },
+      {
+        "key": "automation",
+        "cat": "システム開発",
+        "name": "自動化システムの管理画面の開発",
+        "slug": "hub"
+      },
+      {
+        "key": "ai-chat",
+        "cat": "AI活用",
+        "name": "問い合わせ対応のAIチャット実装",
+        "slug": "chat"
+      }
+    ]
+  },
   "works_intro": "画面はすべて実物です。サイトやゲームは本物を開いて、業務システムは見本をさわって試せます。",
   "works_policy": "お客さまの作品は、了承をいただいた範囲だけ載せ、社名は伏せています。",
   "services_intro": "外注や分業をはさまず、企画から公開まで同じ人が担当します。話が早く、料金も抑えられます。",
@@ -158,20 +214,8 @@
     "done_title": "送信しました",
     "done_text": "ありがとうございます。内容を確認して、メールでご連絡します。"
   },
-  "works_more": "もっと見る？",
-  "manifesto": {
-    "title": "目的のある、\nあそびごころ。",
-    "text": "少人数で、企画から公開後の運用まで同じ人が担当します。「見た人に何をしてほしいか」から逆算するので、サイトも動画もゲームも業務システムも、同じ考え方でつくれます。"
-  },
   "footer": {
     "tagline": "伝わるデザインと、動くシステムを。",
     "totop": "上へ戻る"
-  },
-  "home_works": [
-    "npo-site",
-    "hay-dash",
-    "smart-keiri-lp",
-    "usagi-site",
-    "crm"
-  ]
+  }
 }
