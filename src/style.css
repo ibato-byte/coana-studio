@@ -58,7 +58,7 @@ h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere
 .btn{position:relative;overflow:hidden;isolation:isolate}
 .btn::before{content:"";position:absolute;inset:auto 0 0 0;height:0;background:var(--ink-deep);z-index:-1;transition:height .35s var(--ease)}
 .btn:hover::before{height:100%}
-.btn-y::before{background:var(--sun-d)}.btn-c::before{background:var(--white)}.btn-oc::before,.btn-o::before{background:var(--cream)}.btn-line::before{background:#f0fbf3}
+.btn-y::before{background:var(--sun-d)}.btn-c::before{background:var(--white)}.btn-oc::before,.btn-o::before{background:var(--cream)}
 .btn .i{transition:transform .25s var(--ease)}
 .btn:active{transform:scale(.97)}
 .btn:hover .i{transform:translateX(3px)}
@@ -74,8 +74,10 @@ h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere
 .btn-oc{background:transparent;color:var(--cream);border-color:var(--cream)}
 .btn-oc:hover{color:var(--ink);border-color:var(--cream)}
 .btn-line{background:var(--white);color:var(--ink);border-color:var(--line-green)}
-.btn-line::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--line-green);flex:none}
-.btn-line:hover{background:#f0fbf3;color:var(--ink)}
+/* LINE のボタン（2026-12-30 オーナー指示）：緑のふちだけ。中に緑の印や動きは置かず、カーソルを当てたら全体が緑になる（字は紺のまま＝緑の上で 5:1 以上） */
+.btn-line::before{content:none}
+.btn-line:active{background:var(--line-green);color:var(--ink-deep)}
+@media (hover:hover){.btn-line:hover{background:var(--line-green);color:var(--ink-deep)}}
 .btns{display:flex;gap:14px;flex-wrap:wrap}
 .link{font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:.35em;padding:10px 0 3px;margin-top:-10px;background:linear-gradient(var(--sun),var(--sun)) left bottom/100% 2px no-repeat,linear-gradient(var(--ink),var(--ink)) left bottom/0 2px no-repeat;transition:background-size .4s var(--ease)}
 .link:hover{background-size:100% 2px,100% 2px}
@@ -160,7 +162,7 @@ body.menu-open{overflow:hidden}
 .menu-foot{margin-top:auto;padding-top:36px;padding-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
 .menu-foot .btns .btn-n{background:var(--ink);color:var(--sun)}
 .menu-foot .btn-line{border-color:var(--ink);color:var(--ink);background:transparent}
-.menu-foot .btn-line::before{background:var(--ink)}
+@media (hover:hover){.menu-foot .btn-line:hover{background:var(--line-green);border-color:var(--line-green)}}
 
 /* ───────── トップ：ヒーロー（2026-12-28。オーナー支給の画像に差し替え：黄色の地に「COANA STUDIO／想いを、伝わるデザインに。」と、ノートPC・スマホ・ポスターの絵） ─────────
    元の画像（1672×941）と同じ構図を、.hero-stage（同じ縦横比の箱）の中に % で置く。文字は SVG、右の絵は webp（分けた理由は build.mjs の HERO）。
@@ -473,17 +475,20 @@ a.wk-item:hover{color:#0a0a0a}
 
 /* 相談の帯・フッター */
 .cta{background:var(--ink-deep);color:var(--cream);position:relative;overflow:hidden}
-.cta::before{content:"";display:block;height:clamp(50px,7vw,110px);background:var(--cream);clip-path:ellipse(60% 100% at 70% 0%)}
-.cta-in{padding-top:72px;padding-bottom:110px;display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:40px;align-items:center}
-.cta-mark{justify-self:end;width:200px;color:var(--cream);--feather:var(--sun)}
-.cta-mark svg{display:block;width:100%;height:auto}
-@keyframes ripple{0%{transform:scale(.3);opacity:0}30%{opacity:.9}100%{transform:scale(1);opacity:0}}
+/* 上のふち：左右になめらかに続く波（2026-12-30 オーナー指示「綺麗なウエーブに」）。クリーム（--cream）の正弦波を1枚の SVG で敷く。スマホは波を2倍の幅にして、細かくなりすぎないように */
+.cta::before{content:"";display:block;height:clamp(44px,7vw,112px);margin-top:-1px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 100' preserveAspectRatio='none'%3E%3Cpath fill='%23fffbea' d='M-180-4V8C-48.9 8 48.9 92 180 92C311.1 92 408.9 8 540 8C671.1 8 768.9 92 900 92C1031.1 92 1128.9 8 1260 8C1391.1 8 1488.9 92 1620 92V-4Z'/%3E%3C/svg%3E") left top/100% 100% no-repeat}
+@media (max-width:760px){.cta::before{background-size:200% 100%}}
+.cta-in{padding-top:72px;padding-bottom:110px;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,25vw,340px);gap:40px 56px;align-items:center}
+.cta .btns{flex-direction:column;flex-wrap:nowrap;gap:18px}
+.cta .btns .btn{width:100%;min-height:clamp(64px,5.4vw,76px);padding:16px 28px;font-size:18px}
+@media (max-width:900px){.cta-in{grid-template-columns:1fr}.cta .btns{flex-direction:row}.cta .btns .btn{width:auto;flex:0 1 260px}}
 .cta-txt{display:flex;flex-direction:column;gap:28px;align-items:flex-start}
 .cta h2{font-family:var(--disp);font-weight:400;font-size:clamp(36px,6vw,92px);line-height:1.08;color:var(--cream)}
 .cta h2 em{font-style:normal;color:var(--sun)}
 .cta p{font-size:16px;line-height:2;color:var(--cream);max-width:640px;opacity:.92}
 .cta .btn-line{background:var(--cream)}
-.cta .btn-y{min-height:64px;padding:16px 36px;font-size:18px}
+.cta .btn-line:active{background:var(--line-green)}
+@media (hover:hover){.cta .btn-line:hover{background:var(--line-green)}}
 .ft{font-size:14px;color:var(--sub);background:var(--cream);overflow:hidden}
 .ft-in{padding-top:64px;padding-bottom:28px;display:flex;flex-direction:column;gap:40px}
 .ft-top{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1.4fr) auto;gap:32px;align-items:start;border-top:1px solid var(--hair);padding-top:32px}
@@ -541,7 +546,6 @@ a.wk-item:hover{color:#0a0a0a}
   .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
           .about-row,.contact-row{grid-template-columns:1fr;gap:36px}
   .work-cols{grid-template-columns:1fr;gap:36px}
-  .cta-in{grid-template-columns:1fr}
   }
 @media (max-width:480px){
   .svc-hero h1 .brk,.work-head h1 .brk,.card h3 .brk,.card h2 .brk{display:block}
@@ -578,8 +582,8 @@ a.wk-item:hover{color:#0a0a0a}
   .shots .shot-sp{max-width:58%;margin-left:auto;margin-right:auto}
   .shots-tall{grid-template-columns:repeat(2,minmax(0,1fr))}
   .cta-in{padding-top:48px;padding-bottom:64px;gap:20px}
-  .cta .btns{flex-direction:column;align-self:stretch}
-  .cta .btn{width:100%}
+  .cta .btns{flex-direction:column;align-self:stretch;gap:14px}
+  .cta .btns .btn{width:100%;flex:none}
   .form{padding:22px 18px}
   .facts-inline{grid-template-columns:1fr}
   .svc-hero{padding:110px 0 48px}
@@ -645,7 +649,6 @@ a.wk-item:hover{color:#0a0a0a}
   .rate{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 28px}
   .rate-b{grid-column:1 / -1}
   .rates-one .rate{grid-template-columns:1fr}
-  .cta-mark{display:none}
 }
 @media (max-width:760px){
   .notes>div{grid-template-columns:1fr;padding:22px 0}
