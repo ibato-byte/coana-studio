@@ -240,7 +240,7 @@ const servicesBlock = (tag = "h2", title = "できること") => `
 const flow = () => `
 <section class="sec" id="flow" data-theme="light">
   <div class="wrap">
-    ${secHead("進め方", site.flow.lead, "h2", "ご相談から公開まで")}
+    ${secHead("進め方", "", "h2", "ご相談から公開まで")}
     <svg class="steps-line" viewBox="0 0 1000 2" preserveAspectRatio="none" aria-hidden="true"><path d="M0 1H1000" stroke="currentColor" stroke-width="2" pathLength="1"/></svg>
     <ol class="steps">
       ${site.flow.steps.map((s, i) => `<li style="--i:${i}"><span class="step-n">${i + 1}</span><strong>${esc(s.name)}</strong><p>${esc(s.text)}</p></li>`).join("")}
