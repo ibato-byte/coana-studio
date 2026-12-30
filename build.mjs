@@ -412,7 +412,7 @@ const worksIndex = () => `
 <section class="sec sec-top">
   <div class="wrap">
     ${secHead("つくったもの", "", "h1", "すべての作品")}
-    <p class="policy">${esc(site.works_policy)}</p>
+    <p class="head-note">${esc(site.works_policy)}</p>
     <div class="filter" role="group" aria-label="種類でしぼる" data-filter hidden>
       ${[["all", "すべて", listed.length], ...workGroups.map((g) => [g.key, g.label, listed.filter((w) => groupOf(w) === g.key).length])].map(([k, l, n], i) => `<button type="button" data-kind="${k}" aria-pressed="${i === 0}">${esc(l)}<small>${n}</small></button>`).join("")}
     </div>
