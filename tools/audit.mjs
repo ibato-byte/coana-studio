@@ -98,15 +98,15 @@ for (const [w, h] of sizes) {
         if (hd && stage && stage.getBoundingClientRect().top + scrollY < hd.getBoundingClientRect().height - 1) out.onTile.push("ヒーローの箱がヘッダーの下にもぐっている（--hdh とヘッダーの高さが合っていない）");
         const bg = getComputedStyle(hero).backgroundColor; if (bg !== "rgb(255, 209, 31)") out.onTile.push(`ヒーローの地の色が、絵のふちの色（#ffd11f）と違う：${bg}`);
       }
-      // WHAT WE DO（2026-12-29〜。オーナー指示「上に余白」。2026-12-30「見出しと説明文を右寄せに」）：見出し・説明文の右端が本文の右端とそろう（PROJECT FLOW も）／上の余白が 90px 以上／素材が読めている
+      // WHAT WE DO（2026-12-29〜。オーナー指示「上に余白」。2026-12-30「見出しを右寄せに」「説明文を消す」）：見出しの右端が本文の右端とそろう（PROJECT FLOW も）／上の余白が 90px 以上／素材が読めている
       const wwd = document.querySelector(".wwd");
       if (wwd) {
         const wrap = wwd.querySelector(".wrap"), base = wrap.getBoundingClientRect().left + parseFloat(getComputedStyle(wrap).paddingLeft);
         const right = wrap.getBoundingClientRect().right - parseFloat(getComputedStyle(wrap).paddingRight);
         const chkR = (el, name) => { if (!el) return out.onTile.push(`${name} がない`); if (Math.abs(el.getBoundingClientRect().right - right) > 1) out.onTile.push(`${name} が右揃えになっていない`); };
-        chkR(wwd.querySelector(".wwd-title img"), "WHAT WE DO の見出し"); chkR(wwd.querySelector(".wwd-lead"), "WHAT WE DO の説明文");
+        chkR(wwd.querySelector(".wwd-title img"), "WHAT WE DO の見出し"); if (wwd.querySelector(".wwd-lead")) out.onTile.push("WHAT WE DO の見出しの下に、外した説明文が戻っている");
         chkR(document.querySelector("#flow .pf-title img"), "PROJECT FLOW の見出し"); chkR(document.querySelector("#flow .pf-lead"), "PROJECT FLOW の一文");
-        for (const q of [".wwd-lead", ".pf-lead"]) if (getComputedStyle(document.querySelector(q)).textAlign !== "right") out.onTile.push(`${q} の行が右寄せでない`);
+        if (getComputedStyle(document.querySelector(".pf-lead")).textAlign !== "right") out.onTile.push(".pf-lead の行が右寄せでない");
         if (Math.abs(wwd.querySelector(".wwd-col").getBoundingClientRect().left - base) > 1) out.onTile.push("WHAT WE DO の列の左端がずれている");
         if (wwd.querySelector(".wwd-title img").getBoundingClientRect().top - wwd.getBoundingClientRect().top < 90) out.onTile.push("WHAT WE DO の上の余白が足りない");
         for (const el of wwd.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WHAT WE DO の画像が読めない：${el.getAttribute("src")}`);
@@ -124,6 +124,16 @@ for (const [w, h] of sizes) {
           if (t.right > p.left && t.bottom > p.top) out.onTile.push("キャッチコピーの文字と写真が重なる");
           if (t.left < 10 || p.right > vw - 10 || p.bottom > s.bottom - 20) out.onTile.push("キャッチコピーの文字か写真が端に付いている");
           if (cc.querySelector(".cc-art i").getBoundingClientRect().bottom > wwd.querySelector(".wwd-title img").getBoundingClientRect().top - 40) out.onTile.push("キャッチコピーの黄色の丸が WHAT WE DO の見出しに近すぎる");
+          const ld = cc.querySelector(".cc-lead"); // 説明文：英字の下・写真に重ならない・箱の中・画像の字（幅の 1.86%）より小さい
+          if (!ld || !vis(ld)) out.onTile.push("キャッチコピーの説明文がない");
+          else {
+            const rg = document.createRange(); rg.selectNodeContents(ld); const l = rg.getBoundingClientRect(), st = cc.querySelector(".cc-stage").getBoundingClientRect();
+            if (l.top < t.bottom + 12) out.onTile.push("キャッチコピーの説明文が英字に近すぎる");
+            if (l.right > p.left - 12 && l.bottom > p.top - 20) out.onTile.push("キャッチコピーの説明文が写真に重なる・近すぎる");
+            if (l.bottom > st.bottom - 10) out.onTile.push("キャッチコピーの説明文が箱からはみ出す");
+            if (vw > 900 && ld.querySelectorAll(".ln").length !== Math.round(ld.getBoundingClientRect().height / parseFloat(getComputedStyle(ld).lineHeight))) out.onTile.push("キャッチコピーの説明文の行が、決めた所で折れていない");
+            if (vw > 900 && parseFloat(getComputedStyle(ld).fontSize) > st.width * 0.0165) out.onTile.push("キャッチコピーの説明文が大きすぎる（オーナー指示「一回り小さく」）");
+          }
           for (const el of cc.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`キャッチコピーの画像が読めない：${el.getAttribute("src")}`);
         }
       }
@@ -138,11 +148,11 @@ for (const [w, h] of sizes) {
         const A = wwd.querySelector(".wwd-title img").getBoundingClientRect(), B = wk.querySelector(".wk-title img").getBoundingClientRect(), G = wk.querySelector(".wk-ph").getBoundingClientRect();
         if (Math.abs(B.left - G.left) > 1) out.onTile.push("WORKS の見出し・写真の左端がそろっていない");
         if (Math.abs(A.height - B.height) > 1) out.onTile.push(`WORKS の見出しの大きさが WHAT WE DO と違う（${B.height.toFixed(1)}／${A.height.toFixed(1)}）`);
-        const la = wwd.querySelector(".wwd-lead"), lb = wk.querySelector(".wk-lead"); // 見出しの下の「制作・開発実績」：WHAT WE DO の説明文と同じ大きさ・間隔・左端
+        const la = document.querySelector("#flow .pf-lead"), P = document.querySelector("#flow .pf-title img").getBoundingClientRect(), lb = wk.querySelector(".wk-lead"); // 見出しの下の「制作・開発実績」：PROJECT FLOW の一文と同じ大きさ・間隔、見出しと同じ左端
         if (!lb || !vis(lb)) out.onTile.push("WORKS の見出しの下に「制作・開発実績」がない");
         else {
           const a = la.getBoundingClientRect(), b = lb.getBoundingClientRect();
-          if (getComputedStyle(la).fontSize !== getComputedStyle(lb).fontSize || Math.abs(B.left - b.left) > 1 || Math.abs((a.top - A.bottom) - (b.top - B.bottom)) > 1) out.onTile.push("WORKS の「制作・開発実績」が、WHAT WE DO の説明文と大きさ・間隔・左端でそろっていない");
+          if (getComputedStyle(la).fontSize !== getComputedStyle(lb).fontSize || Math.abs(B.left - b.left) > 1 || Math.abs((a.top - P.bottom) - (b.top - B.bottom)) > 1) out.onTile.push("WORKS の「制作・開発実績」が、PROJECT FLOW の一文と大きさ・間隔でそろっていない（または見出しと左端がずれている）");
         }
         const items = [...wk.querySelectorAll(".wk-item")]; if (items.length !== 9) out.onTile.push(`WORKS の作品が ${items.length} 個（9 のはず）`);
         if (wk.querySelector('a[href*="instagram.com"]')) out.onTile.push("WORKS に Instagram へのリンクが戻っている");
