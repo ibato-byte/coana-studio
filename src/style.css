@@ -353,6 +353,9 @@ body.menu-open{overflow:hidden}
 .sec-head h1,.sec-head h2{font-family:var(--disp);font-weight:400;font-size:clamp(42px,6.4vw,92px);line-height:1.08}
 .sec-head p{max-width:520px;font-size:17px;color:var(--body);line-height:1.8}
 .policy{margin-top:40px;font-size:13.5px;color:var(--sub)}
+/* 「つくったもの」の見出しのすぐ下の一文（2026-12-31）。見出しの下のあき（56px・スマホ 28px）を詰める。.policy は料金の注記と共通なので、そちらは変えない */
+.head-note{margin:-34px 0 40px;font-size:15px;line-height:1.8;color:var(--sub)}
+@media (max-width:760px){.head-note{margin:-12px 0 24px;font-size:14px}}
 .crumb{font-size:13.5px;color:var(--sub);margin-bottom:18px}
 .crumb a{color:var(--sub);text-decoration:underline;text-underline-offset:3px;display:inline-block;padding:10px 0;margin:-10px 0}
 .lead{font-size:19px;line-height:1.85;color:var(--body);max-width:760px}
