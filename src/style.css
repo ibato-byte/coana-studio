@@ -206,6 +206,21 @@ body.menu-open{overflow:hidden}
 @media (min-width:520px) and (max-width:760px){.hero .btns{flex-direction:row}.hero .btn{width:auto;flex:0 1 auto;padding:0 30px}.hero-cta{align-items:flex-start}}
 @media print{.hero{background:#fff}.hero-art{display:none}.hero-stage{aspect-ratio:auto;margin-top:0}.hero-title,.hero-cta{position:static;width:auto;max-width:none}.hero-title img{width:60%}}
 
+/* ───────── トップ：キャッチコピー（2026-12-30。オーナー支給の画像：1774×887。ヒーローと WHAT WE DO の間） ─────────
+   元の画像と同じ構図を、.cc-stage（同じ縦横比の箱）の中に % で置く。黄色の丸は画像の楕円と同じ形。右は画面の端で切れ、下は WHAT WE DO の上の余白へ少しはみ出す（箱の下で切ると、地の色が同じなので平らに切れて見える）。スマホは「文字 → 写真」と縦に積む。 */
+.cc{position:relative;background:var(--milk);overflow-x:clip}
+.cc-stage{position:relative;width:min(100%,1920px);aspect-ratio:1774/887;margin:0 auto}
+.cc-title{position:absolute;left:3.269%;top:27.734%;width:38.67%;margin:0;line-height:0;z-index:1}
+.cc-title img{display:block;width:100%;height:auto}
+.cc-art{position:absolute;left:43.912%;top:15.84%;width:54.058%}
+.cc-art img{position:relative;display:block;width:100%;height:auto}
+.cc-art i{position:absolute;left:47.1%;top:45.8%;width:71.1%;aspect-ratio:682/553;border-radius:50%;background:var(--milk-line)}
+@media (max-width:760px){
+  .cc-stage{aspect-ratio:auto;padding:88px var(--gut) max(72px,19vw)}
+  .cc-title{position:static;width:min(100%,460px)}
+  .cc-art{position:relative;left:auto;top:auto;width:auto;margin-top:44px}
+}
+
 /* ───────── トップ：WHAT WE DO（2026-12-29。オーナー支給の画像：1448×1086。ヒーローのすぐ下） ─────────
    見出し（SVG）・説明文・3列の左端は、すべて本文の左端（.wrap）にそろえる＝左揃え。上はゆったりあける（オーナー指示）。
    地の色 --milk は支給の画像の地の色（絵は透過の webp）。下の黄色の帯は支給の画像のもの（上の帯は、ヒーローの黄色に続くので置かない）。
