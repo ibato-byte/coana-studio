@@ -99,6 +99,7 @@ const phrase = (html) => {
     .replace(/(<span class="fl-t">)([^<]{7,})(<\/span>)/g, (all, open, text, close) => wrap(open, text, close, all));
 };
 const em = (s = "", mark = "") => { const h = nl(s); const m = esc(mark); return mark && h.includes(m) ? h.replace(m, `<em>${m}</em>`) : h; };
+const listed = works.filter((w) => !w.unlisted); // 「つくったもの」の一覧・前後の作品・「ほかの作品」に出すもの（works.json の unlisted は、サービスのページからだけ見られる）
 const workBy = Object.fromEntries(works.map((w) => [w.slug, w]));
 const serviceBy = Object.fromEntries(services.map((s) => [s.slug, s]));
 
@@ -201,7 +202,7 @@ const workCard = (w, { h = "h3", cls = "", tall = false } = {}) => {
 <a class="card${cls ? " " + cls : ""}" href="/works/${w.slug}/">
   ${img}
   <div class="card-row"><${h}>${nameHtml(w)}</${h}><span class="kind">${esc(w.status || w.kind)}</span></div>
-  <p>${nbTail(esc(w.summary))}<span class="scope">${dots(w.scope)}</span></p>
+  <p>${jp(w.summary) || nbTail(esc(w.summary))}<span class="scope">${dots(w.scope)}</span></p>
 </a>`;
 };
 
@@ -403,19 +404,19 @@ ${flow(true)}`;
 const workGroups = [
   { key: "site", label: "サイト・LP", services: ["web"] },
   { key: "system", label: "業務システム・AI", services: ["system", "ai"] },
-  { key: "play", label: "ゲーム・動画", services: ["game", "video", "sns"] },
+  { key: "play", label: "ゲーム", services: ["game", "video", "sns"] },
 ];
 const groupOf = (w) => (workGroups.find((g) => w.services.some((x) => g.services.includes(x))) || workGroups[0]).key;
 
 const worksIndex = () => `
 <section class="sec sec-top">
   <div class="wrap">
-    ${secHead("つくったもの", site.works_intro, "h1", "すべての作品")}
+    ${secHead("つくったもの", "", "h1", "すべての作品")}
     <div class="filter" role="group" aria-label="種類でしぼる" data-filter hidden>
-      ${[["all", "すべて", works.length], ...workGroups.map((g) => [g.key, g.label, works.filter((w) => groupOf(w) === g.key).length])].map(([k, l, n], i) => `<button type="button" data-kind="${k}" aria-pressed="${i === 0}">${esc(l)}<small>${n}</small></button>`).join("")}
+      ${[["all", "すべて", listed.length], ...workGroups.map((g) => [g.key, g.label, listed.filter((w) => groupOf(w) === g.key).length])].map(([k, l, n], i) => `<button type="button" data-kind="${k}" aria-pressed="${i === 0}">${esc(l)}<small>${n}</small></button>`).join("")}
     </div>
     <p class="visually-hidden" aria-live="polite" data-filter-status></p>
-    <div class="grid2" data-filter-list>${works.map((w) => workCard(w, { h: "h2" }).replace('<a class="card', `<a data-group="${groupOf(w)}" data-slug="${w.slug}" class="card`)).join("")}</div>
+    <div class="grid2" data-filter-list>${listed.map((w) => workCard(w, { h: "h2" }).replace('<a class="card', `<a data-group="${groupOf(w)}" data-slug="${w.slug}" class="card`)).join("")}</div>
     <p class="policy">${esc(site.works_policy)}</p>
   </div>
 </section>`;
@@ -425,9 +426,9 @@ const zoom = (src, alt, img) => `<a class="zoom" href="${src}" data-zoom data-ca
 
 const workPage = (w) => {
   const related = w.services.map((s) => serviceBy[s]).filter(Boolean);
-  const others = works.filter((o) => o.slug !== w.slug && o.services.some((s) => w.services.includes(s))).slice(0, 2);
+  const others = listed.filter((o) => o.slug !== w.slug && o.services.some((s) => w.services.includes(s))).slice(0, 2);
   // 前後の作品（works.json の並びの順。端はつなげて一周する）
-  const at = works.findIndex((x) => x.slug === w.slug), prev = works[(at - 1 + works.length) % works.length], next = works[(at + 1) % works.length];
+  const n = listed.length, at = listed.findIndex((x) => x.slug === w.slug), prev = listed[at < 0 ? n - 1 : (at - 1 + n) % n], next = listed[(at + 1) % n];
   return `
 <article class="sec sec-top work">
   <div class="wrap">
@@ -641,7 +642,7 @@ const pages = [];
 const add = (path, opts) => { pages.push(path); out(path, page({ path, ...opts })); };
 
 add("/", { title: site.brand, description: site.description, body: home(), type: "WebSite" });
-add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・業務システム・動画・ゲームの実物です。サイトは本物のページを開け、業務システムは見本をさわって試せます。", body: worksIndex(), type: "CollectionPage" });
+add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・業務システム・AIチャット・ゲームをご紹介します。", body: worksIndex(), type: "CollectionPage" });
 for (const w of works) add(`/works/${w.slug}/`, {
   title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
@@ -671,7 +672,7 @@ writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}
 ${services.map((s) => `- [${s.name}](${site.url}/services/${s.slug}/)：${s.short}（${s.price_line}${s.price_note}）`).join("\n")}
 
 ## つくったもの
-${works.map((w) => `- [${w.name}](${site.url}/works/${w.slug}/)：${w.kind}。${w.summary}`).join("\n")}
+${listed.map((w) => `- [${w.name}](${site.url}/works/${w.slug}/)：${w.kind}。${w.summary}`).join("\n")}
 
 ## 運営
 - [${site.operator.name}](${site.operator.url})

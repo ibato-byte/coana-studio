@@ -7,7 +7,7 @@
       "services": [
         "web"
       ],
-      "summary": "寄付の決済つきです。スタッフの方が全ページを自分で更新できます。",
+      "summary": "寄付の決済機能と、スタッフが記事や画像等を管理・編集できるようCMSを組み込みました。",
       "scope": "企画・構成・デザイン・実装・運用",
       "image": "/images/works/npo-pc.webp",
       "image_sp": "/images/works/npo-sp.webp",
@@ -51,7 +51,7 @@
       "services": [
         "web"
       ],
-      "summary": "料金の早見表は、選んだ条件に合わせて金額がその場で変わります。",
+      "summary": "料金の早見表では、閲覧者が選んだ条件に合わせて、すぐに料金が表示されるよう設計しました。",
       "scope": "企画・デザイン・実装・公開・計測",
       "image": "/images/works/kicho-pc.webp",
       "image_sp": "/images/works/kicho-sp.webp",
@@ -126,7 +126,7 @@
       "services": [
         "system"
       ],
-      "summary": "問い合わせの取り込みから受注、毎月の作業までを1つの画面で管理します。見本をさわって試せます。",
+      "summary": "問い合わせの取り込みから受注、毎月の作業までを1つの画面で管理できるようにしました。",
       "scope": "設計・デザイン・開発・運用",
       "image": "/images/works/crm.webp",
       "alt": "顧客管理システムの画面",
@@ -271,7 +271,7 @@
         "system",
         "ai"
       ],
-      "summary": "動いている自動化の結果と次の予定を、1つの画面に集めました。人の確認が要るものだけを知らせます。見本をさわって試せます。",
+      "summary": "自動化の仕組みづくりと、その結果や次の予定を、1つの画面に集め、人の確認が要るものだけを知らせる管理システムです。",
       "scope": "設計・デザイン・開発・運用",
       "image": "/images/works/hub.webp",
       "alt": "自動化の管理システムの画面",
@@ -443,6 +443,7 @@
     {
       "slug": "usagi-video",
       "name": "東京うさぎオフィス SNS動画",
+      "unlisted": true,
       "kind": "動画・アニメ",
       "services": [
         "video",
