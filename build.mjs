@@ -13,9 +13,12 @@ const works = works_meta.items;
 const services = read("content/services.json").items;
 const css = readFileSync(join(ROOT, "src/style.css"), "utf8");
 const js = readFileSync(join(ROOT, "src/main.js"), "utf8");
+// CSS はページの中に直接入れる（2026-12-30：公開の切り替わりの1〜2分に「新しいページ＋古い CSS」が組み合わさり、古い CSS が新しい URL のまま保存されて本番が崩れた。別ファイルに戻さない）。
+// コメントと行頭の空白・改行だけ取る（calc() の中の空白などには触らない）
+const cssMin = css.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
 const BUILD = new Date().toISOString().slice(0, 10);
 // キャッシュの鍵は中身のハッシュ（日付だけだと、同じ日に2回出したとき古い CSS が使われる＝2026-12-26 に本番が崩れた）
-const VER = createHash("sha1").update(css + js).digest("hex").slice(0, 10);
+const VER = createHash("sha1").update(js).digest("hex").slice(0, 10);
 const demoFiles = ["public/assets/demo/demo.js", "public/assets/demo/demo.css"].map((p) => join(ROOT, p));
 const DVER = demoFiles.every(existsSync) ? createHash("sha1").update(demoFiles.map((p) => readFileSync(p)).join("")).digest("hex").slice(0, 10) : BUILD;
 const MARK = readFileSync(join(ROOT, "public/images/brand/mark.svg"), "utf8").replace(/<svg /, '<svg aria-hidden="true" focusable="false" ');
@@ -295,7 +298,7 @@ ${path === "/" ? `<link rel="preload" as="image" href="${HERO.title}" type="imag
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}
-<link rel="stylesheet" href="/assets/style.css?v=${VER}">
+<style>${cssMin}</style>
 ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
@@ -607,9 +610,6 @@ const notFound = () => `
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(join(OUT, "assets"), { recursive: true });
 if (existsSync(join(ROOT, "public"))) cpSync(join(ROOT, "public"), OUT, { recursive: true });
-// 配るCSSは、コメントと行頭の空白・改行だけ取る（calc() の中の空白などには触らない）
-const cssMin = css.replace(/\/\*[\s\S]*?\*\//g, "").split("\n").map((l) => l.trim()).filter(Boolean).join("\n");
-writeFileSync(join(OUT, "assets/style.css"), cssMin);
 if (LOCAL_FONTS) {
   const fd = join(OUT, "assets/fonts"); mkdirSync(fd, { recursive: true });
   let fcss = "";
