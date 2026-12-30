@@ -324,17 +324,18 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 // 文字は大きい画面・高精細の画面でもぼけない／スマホでは 文字 → ボタン → 絵 と縦に積める（1枚のままだと文字が小さすぎる）。
 // 作り直す手順は tools/hero/README.md。
 const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", art_small: "/images/hero/art-912.webp", sizes: "(max-width: 760px) 100vw, 55vw" };
-// キャッチコピー（2026-12-30 オーナー支給の画像。ヒーローと WHAT WE DO の間）。文字＝SVG・写真＝webp・黄色の丸＝CSS に分け、元の画像（1774×887）と同じ位置に % で置く。素材は tools/catch/
-const catchCopy = () => `
+// キャッチコピー（2026-12-30 オーナー支給の画像。同日、英字のコピー＋説明文の画像に差し替え。ヒーローと WHAT WE DO の間）。英字＝SVG・説明文＝本物の文字・写真＝webp・黄色の丸＝CSS に分け、元の画像（1774×887）と同じ位置に % で置く。素材は tools/catch/
+const catchCopy = () => { const d = site.catch; return `
 <section class="cc" id="catch" data-theme="light">
   <div class="cc-stage">
-    <h2 class="cc-title fade"><img src="/images/catch/title.svg" alt="${esc(site.catch)}" width="686" height="373" decoding="async"></h2>
-    <div class="cc-art" aria-hidden="true"><i></i><img class="fade" style="--i:1" src="/images/catch/photo.webp" srcset="/images/catch/photo-957.webp 957w, /images/catch/photo.webp 1914w" sizes="(max-width: 760px) 92vw, 54vw" alt="" width="1914" height="1206" loading="lazy" decoding="async"></div>
+    <h2 class="cc-title fade"><img src="/images/catch/title.svg" alt="${esc(d.title)}" width="620" height="298" decoding="async"></h2>
+    <p class="cc-lead fade" style="--i:1">${d.lead.map((t) => `<span class="ln">${(jp(t) || esc(t)).replace(/・<wbr>/g, "・").replace(/(^|>)([^<>]*・[^<>]*)(?=<|$)/g, '$1<span class="nb">$2</span>')}<wbr></span>`).join("")}</p>
+    <div class="cc-art" aria-hidden="true"><i></i><img class="fade" style="--i:2" src="/images/catch/photo.webp" srcset="/images/catch/photo-957.webp 957w, /images/catch/photo.webp 1914w" sizes="(max-width: 760px) 92vw, 54vw" alt="" width="1914" height="1206" loading="lazy" decoding="async"></div>
   </div>
-</section>`;
+</section>`; };
 
 // WHAT WE DO（2026-12-29 オーナー支給の画像。キャッチコピーのすぐ下）。1枚の画像のまま貼らず、見出し＝SVG・絵＝webp・日本語＝本物の文字に分けて、
-// 元の画像と同じ並び（3列）で置く。スマホでは1列に積む。見出しと説明文は左揃え。素材を作り直す手順は tools/what-we-do/make.sh
+// 元の画像と同じ並び（3列）で置く。スマホでは1列に積む。見出しは右揃え。見出しの下の説明文は、2026-12-30 にキャッチコピーの章へ移した（ここには置かない）。素材を作り直す手順は tools/what-we-do/make.sh
 const WWD_W = { design: 140, sns: 326, system: 382 };
 // 絵は、動かせる部品（同じ大きさの透過 webp）を重ねて置く（tools/what-we-do/make_layers.py）。動きは src/style.css の「WHAT WE DO の絵の動き」
 const WWD_ART = { design: { w: 706, back: "back", parts: ["a", "b", "pc"] }, sns: { w: 724, back: "back", parts: ["l", "r", "phone"] }, system: { w: 764, back: "base", parts: ["cube"] } };
@@ -345,7 +346,6 @@ const whatWeDo = () => { const d = site.what_we_do; return `
 <section class="wwd" id="what-we-do" data-theme="light">
   <div class="wrap">
     <h2 class="wwd-title fade"><img src="/images/what-we-do/title.svg" alt="${esc(d.title)}" width="739" height="94" decoding="async"></h2>
-    <p class="wwd-lead fade" style="--i:1">${d.lead.map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
     <div class="wwd-cols">${d.items.map((x, i) => `
       <div class="wwd-col fade" style="--i:${i}">
         ${wwdArt(x.key)}

@@ -205,17 +205,22 @@ body.menu-open{overflow:hidden}
 @media print{.hero{background:#fff}.hero-art{display:none}.hero-stage{aspect-ratio:auto;margin-top:0}.hero-title,.hero-cta{position:static;width:auto;max-width:none}.hero-title img{width:60%}}
 
 /* ───────── トップ：キャッチコピー（2026-12-30。オーナー支給の画像：1774×887。ヒーローと WHAT WE DO の間） ─────────
-   元の画像と同じ構図を、.cc-stage（同じ縦横比の箱）の中に % で置く。黄色の丸は画像の楕円と同じ形。右は画面の端で切れ、下は WHAT WE DO の上の余白へ少しはみ出す（箱の下で切ると、地の色が同じなので平らに切れて見える）。スマホは「文字 → 写真」と縦に積む。 */
+   元の画像と同じ構図を、.cc-stage（同じ縦横比の箱）の中に % で置く。黄色の丸は画像の楕円と同じ形。右は画面の端で切れ、下は WHAT WE DO の上の余白へ少しはみ出す（箱の下で切ると、地の色が同じなので平らに切れて見える）。スマホは「英字 → 説明文 → 写真」と縦に積む。 */
 .cc{position:relative;background:var(--milk);overflow-x:clip}
 .cc-stage{position:relative;width:min(100%,1920px);aspect-ratio:1774/887;margin:0 auto}
-.cc-title{position:absolute;left:3.269%;top:27.734%;width:38.67%;margin:0;line-height:0;z-index:1}
+.cc-title{position:absolute;left:3.777%;top:20.068%;width:34.949%;margin:0;line-height:0;z-index:1}
 .cc-title img{display:block;width:100%;height:auto}
+/* 説明文は、画像の字（33px＝幅の 1.86%）より一回り小さく（28px＝1.58%。オーナー指示）。小さくした分、行は文節で切れる4行にしてある */
+.cc-lead{position:absolute;left:3.9%;top:60.1%;width:38.6%;margin:0;color:#0a0a0a;font-size:clamp(14px,1.58vw,30.3px);font-weight:500;line-height:1.7;letter-spacing:0;z-index:1}
+.cc-lead .ln{display:block}
+@media (max-width:900px){.cc-lead .ln{display:inline}}
 .cc-art{position:absolute;left:43.912%;top:15.84%;width:54.058%}
 .cc-art img{position:relative;display:block;width:100%;height:auto}
 .cc-art i{position:absolute;left:47.1%;top:45.8%;width:71.1%;aspect-ratio:682/553;border-radius:50%;background:var(--milk-line)}
 @media (max-width:760px){
   .cc-stage{aspect-ratio:auto;padding:88px var(--gut) max(72px,19vw)}
   .cc-title{position:static;width:min(100%,460px)}
+  .cc-lead{position:static;width:auto;max-width:34em;margin-top:26px;font-size:15px;line-height:1.8}
   .cc-art{position:relative;left:auto;top:auto;width:auto;margin-top:44px}
 }
 
@@ -228,9 +233,8 @@ body.menu-open{overflow:hidden}
 .wwd-title{line-height:0;text-align:left}
 .wwd-title img{width:min(100%,clamp(420px,51vw,760px));height:auto}
 .wwd-lead{width:fit-content;max-width:100%;margin-top:clamp(24px,2.4vw,36px);font-size:clamp(16px,1.72vw,26px);line-height:1.62;letter-spacing:.03em;text-align:left}
-.wwd-lead .ln{display:block}
-/* 見出しと説明文を右に寄せる：WHAT WE DO と、トップの PROJECT FLOW（2026-12-30 オーナー指示）。WORKS は左のまま */
-.wwd .wwd-title,.wwd .wwd-lead,.pf-title,.pf-lead{text-align:right;margin-left:auto}
+/* 右に寄せる：WHAT WE DO の見出しと、トップの PROJECT FLOW（2026-12-30 オーナー指示）。WORKS は左のまま */
+.wwd .wwd-title,.pf-title,.pf-lead{text-align:right;margin-left:auto}
 .wwd .wwd-title img,.pf-title img{margin-left:auto}
 .pf-title img{width:min(100%,calc(clamp(420px,51vw,760px)*934/739))}
 .pf-lead{color:#0a0a0a;margin-bottom:clamp(44px,4.6vw,72px)}
@@ -271,7 +275,6 @@ body.menu-open{overflow:hidden}
   .wwd-title img{width:min(100%,420px)}
   .wwd-lead{font-size:16px;line-height:1.8;letter-spacing:0;margin-top:22px}
   .pf-lead{margin-bottom:36px}
-  .wwd-lead .ln{display:inline}
   .wwd-cols{display:flex;flex-direction:column;gap:64px;margin-top:52px}
   .wwd-col{display:block;max-width:440px}
   .wwd-art{width:min(100%,362px)}
