@@ -10,6 +10,8 @@ const ng = [];
   const css = readFileSync(new URL("../src/style.css", import.meta.url), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
   for (const [re, why] of [[/backdrop-filter/, "ぼかした半透明の面（ガラス風）"], [/filter:\s*blur\(|radial-gradient\(/, "ぼけた光の玉"], [/background-clip:\s*text|-webkit-text-fill-color/, "グラデーションの文字"], [/#(?:6366f1|8b5cf6|7c3aed|a855f7)/i, "紫のグラデーションの色"]]) if (re.test(css)) ng.push(`src/style.css: AI っぽい見た目が戻っている：${why}`);
 }
+// 公開の切り替わりの見張り（2026-12-30：新しいページに古い CSS が当たったまま保存され、本番が崩れた）：CSS はページの中に入れる／長く保存させない
+for (const m of readFileSync(join(OUT, "_headers"), "utf8").matchAll(/Cache-Control:.*?max-age=(\d+)(.*)/g)) if (+m[1] > 3600 || /immutable/.test(m[2])) ng.push(`_headers: 長く保存させる設定が戻っている ${m[0]}`);
 const BAD_WORDS = [/SNS運用支援/ /* サービス名は「SNS運用代行」にそろえる（2026-12-29 オーナー決定） */, /自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");
@@ -37,6 +39,7 @@ for (const file of htmls) {
   }
   for (const m of html.matchAll(/<img [^>]*>/g)) { if (!/alt="/.test(m[0])) ng.push(`${rel}: alt のない画像`); if (!/width="/.test(m[0]) || !/height="/.test(m[0])) ng.push(`${rel}: 大きさのない画像 ${m[0].slice(0, 60)}`); }
   { const m = html.match(/["\s,]\/images\/[\w\/.-]+\.(?:webp|svg|png|jpg)(?=["\s])/); if (m) ng.push(`${rel}: 画像の URL に中身のハッシュ（?v=）がない ${m[0].trim()}（差し替えても本番に古い画像が残る）`); }
+  if (/href="\/assets\/style/.test(html) || !/<style>[\s\S]{20000,}?<\/style>/.test(html)) ng.push(`${rel}: CSS がページの中に入っていない`);
   const h1 = (html.match(/<h1[\s>]/g) || []).length; if (h1 !== 1) ng.push(`${rel}: h1 が ${h1} 個`);
   for (const must of ['property="og:image"', 'name="theme-color"', 'rel="icon"', 'rel="apple-touch-icon"', 'name="viewport"']) if (!html.includes(must)) ng.push(`${rel}: ${must} がない`);
   if (/class="serif"|Shippori/.test(html)) ng.push(`${rel}: 明朝の名残（serif／Shippori）が残っている`);
