@@ -360,18 +360,22 @@ const whatWeDo = () => { const d = site.what_we_do; return `
 </section>`; };
 
 // WORKS（2026-12-29 オーナー指示「『つくったもの』『目的のある、あそびごころ。』『できること』を外し、まとめて『WORKS』に。デザインは添付の画像を参考に、これまでのデザインとフォントを統一」）。
-// 見出しは WHAT WE DO と同じ字・大きさ・左端。サムネイルは支給のイメージ写真（2026-12-30 オーナー決定。実際の画面・お客さまの画像・Instagram へのリンクは載せない）。作品ページがあるもの（slug）だけリンクにする
+// 見出しは WHAT WE DO と同じ字・大きさ。見出しの下に一文、その横に「つくったもの」へのボタン（2026-12-30 オーナー指示）。
+// サムネイルは支給のイメージ写真（丸）を5つ＋4つに並べ、リンクは付けない（同日のオーナー指示「サムネイルには直接リンクを載せず、クリックできないように」）
 const homeWorks = () => { const d = site.home_works; return `
 <section class="wk" id="works" data-theme="light">
   <div class="wrap">
     <h2 class="wwd-title wk-title fade"><img src="/images/home-works/title.svg" alt="${esc(d.title)}" width="461" height="94" loading="lazy" decoding="async"></h2>
-    <p class="wwd-lead wk-lead fade" style="--i:1">${esc(d.lead)}</p>
-    <ul class="wk-grid">${d.items.map((x, i) => { if (x.slug && !workBy[x.slug]) throw new Error("home_works: 作品がない " + x.slug); const t = x.slug ? "a" : "div"; return `
-      <li class="fade" style="--i:${i % 3}"><${t} class="wk-item"${x.slug ? ` href="/works/${x.slug}/"` : ""}>
-        <span class="wk-ph"><img src="${x.image}" alt="" width="898" height="394" loading="lazy" decoding="async"></span>
+    <div class="wk-head fade" style="--i:1">
+      <p class="wwd-lead wk-lead">${esc(d.lead)}</p>
+      <a class="btn btn-n wk-more" href="/works/">${esc(d.more)}${icon.arrow}</a>
+    </div>
+    <ul class="wk-grid">${d.items.map((x, i) => `
+      <li class="wk-item fade" style="--i:${i % 5}">
+        <span class="wk-ph"><img src="${x.image}" alt="" width="568" height="568" loading="lazy" decoding="async"></span>
         <span class="wk-cat">${esc(x.cat)}</span>
-        <h3>${esc(x.name)}</h3>
-      </${t}></li>`; }).join("")}
+        <h3>${nameHtml(x)}</h3>
+      </li>`).join("")}
     </ul>
   </div>
 </section>`; };

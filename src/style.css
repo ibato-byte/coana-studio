@@ -287,28 +287,37 @@ body.menu-open{overflow:hidden}
   .wwd-note .ln{display:inline}
 }
 
-/* ───────── トップ：WORKS（2026-12-29。オーナー支給の画像 1534×881 を参考に、3列×3段） ─────────
-   見出しは WHAT WE DO と同じ字の高さ（.wwd-title の幅 × 461/739）。色・本文の書体も WHAT WE DO とそろえる。写真の縦横比は段ごとに支給の画像のまま。 */
+/* ───────── トップ：WORKS（2026-12-30。オーナー支給の画像 1672×941 のとおり、丸いサムネイルを5つ＋4つ、文字は中央） ─────────
+   見出しは WHAT WE DO と同じ字の高さ（.wwd-title の幅 × 461/739）。色・本文の書体も WHAT WE DO とそろえる。丸の大きさ・間・字の大きさは、支給の画像の割合（丸 289・間 28・題名 25／幅 1557）。 */
 .wk{color:#0a0a0a;padding:clamp(104px,10.5vw,168px) 0 clamp(40px,4vw,64px)}
 .wk-title img{width:calc(min(100%,clamp(420px,51vw,760px))*461/739)}
-.wk-grid{list-style:none;margin:clamp(44px,4.6vw,72px) 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(32px,3.4vw,52px) 2.6%}
-.wk-item{display:block;color:#0a0a0a}
-.wk-ph{display:block;overflow:hidden;aspect-ratio:898/394;border-radius:clamp(12px,1.1vw,16px)}
-.wk-grid>li:nth-child(n+4) .wk-ph{aspect-ratio:898/364}
-.wk-grid>li:nth-child(n+7) .wk-ph{aspect-ratio:898/340}
-.wk-ph img{width:100%;height:100%;object-fit:cover;transition:transform .7s var(--ease)}
-.wk-cat{display:block;margin-top:clamp(9px,.9vw,14px);font-size:clamp(12.5px,1.08vw,16px);font-weight:700;line-height:1.5}
-.wk-item h3{margin-top:2px;font-size:clamp(15px,1.45vw,22px);line-height:1.45;text-wrap:wrap}
-a.wk-item:hover{color:#0a0a0a}
-@media (hover:hover){a.wk-item:hover .wk-ph img{transform:scale(1.04)}a.wk-item:hover h3{text-decoration:underline;text-decoration-color:var(--milk-line);text-decoration-thickness:3px;text-underline-offset:6px}}
-/* スマホ：1列に積む（3列のままだと字が小さすぎる） */
+/* 一文の横にボタン。ボタンのほうが背が高いので、上下に -10px して一文の位置（見出しとの間）を変えない */
+.wk-head{display:flex;flex-wrap:wrap;align-items:center;gap:20px clamp(24px,2.6vw,40px);margin-top:clamp(24px,2.4vw,36px)}
+.wk-head .wk-lead{margin-top:0}
+.wk-more{margin-block:-10px;min-height:clamp(44px,3.6vw,52px);padding:8px clamp(22px,1.95vw,28px);font-size:clamp(14.5px,1.12vw,16px)}
+.wk-grid{list-style:none;margin:clamp(52px,5.2vw,80px) 0 0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(36px,3.4vw,52px) 1.8%}
+.wk-item{width:calc((100% - 1.8%*4)/5);min-width:0;text-align:center}
+.wk-ph{display:block;overflow:hidden;aspect-ratio:1;border-radius:50%}
+.wk-ph img{display:block;width:100%;height:100%;object-fit:cover}
+.wk-cat{display:block;margin-top:clamp(12px,1.15vw,17px);font-size:clamp(12.5px,1.1vw,15.5px);font-weight:500;line-height:1.5}
+.wk-item h3{margin:3px -6px 0;font-size:clamp(14px,1.42vw,20px);line-height:1.5;word-break:keep-all;overflow-wrap:anywhere;text-wrap:wrap}
+/* 一文の上のあきは .wwd-lead（760px 以下は 22px）と同じ。ボタンが横に入らない幅だけ、下に置く */
+@media (max-width:760px){.wk-head{margin-top:22px}}
+@media (max-width:520px){.wk-more{margin-block:0;min-height:50px;padding:10px 26px;font-size:15.5px}}
+/* タブレット：3つずつ、スマホ：2つずつ（最後の1つは中央） */
+@media (max-width:1000px){
+  .wk-grid{gap:44px 3.4%}
+  .wk-item{width:calc((100% - 3.4%*2)/3)}
+  .wk-cat{font-size:13.5px}
+  .wk-item h3{font-size:clamp(15px,2.1vw,19px)}
+}
 @media (max-width:640px){
   .wk{padding:80px 0 24px}
   .wk-title img{width:calc(min(100%,420px)*461/739)}
-  .wk-grid{grid-template-columns:minmax(0,1fr);gap:34px;margin-top:36px}
-  .wk-ph{border-radius:14px}
-  .wk-cat{font-size:13.5px;margin-top:10px}
-  .wk-item h3{font-size:18px}
+  .wk-grid{gap:34px 4%;margin-top:44px}
+  .wk-item{width:48%}
+  .wk-cat{font-size:12.5px;margin-top:12px}
+  .wk-item h3{font-size:clamp(13.5px,3.9vw,17px)}
 }
 
 /* 文字が1字ずつ立ち上がる見出し（JS が .ch に分け、画面に入ったら .is-in）。JS がないときは最初から見える */

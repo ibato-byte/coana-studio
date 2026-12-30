@@ -87,58 +87,60 @@
   },
   "home_works": {
     "title": "WORKS",
-    "lead": "制作・開発実績",
+    "lead": "これまでのご依頼・実績の一例",
+    "more": "つくったものを見る",
     "items": [
       {
         "cat": "デザイン制作・運用",
         "name": "NPO法人 公式Webサイト",
-        "image": "/images/home-works/npo-site.webp",
-        "slug": "npo-site"
+        "wrap": "NPO法人 |公式Webサイト",
+        "image": "/images/home-works/npo-site.webp"
       },
       {
         "cat": "デザイン制作",
         "name": "広告用LP",
-        "image": "/images/home-works/ad-lp.webp",
-        "slug": "smart-keiri-lp"
+        "image": "/images/home-works/ad-lp.webp"
       },
       {
         "cat": "デザイン制作",
         "name": "アニメサイト",
-        "image": "/images/home-works/anime-site.webp",
-        "slug": "usagi-site"
+        "image": "/images/home-works/anime-site.webp"
       },
       {
         "cat": "動画制作・運用",
         "name": "派遣会社のSNS運用",
+        "wrap": "派遣会社の|SNS運用",
         "image": "/images/home-works/sns-1.webp"
       },
       {
         "cat": "動画制作・運用",
         "name": "TikTok・YouTube動画の作成および運用",
+        "wrap": "TikTok・|YouTube動画の|作成および運用",
         "image": "/images/home-works/sns-2.webp"
       },
       {
         "cat": "動画制作・運用",
         "name": "イベントのSNS運用",
+        "wrap": "イベントの|SNS運用",
         "image": "/images/home-works/sns-3.webp"
       },
       {
         "cat": "システム開発",
         "name": "顧客管理（CRM）システム作成",
-        "image": "/images/home-works/crm.webp",
-        "slug": "crm"
+        "wrap": "顧客管理（CRM）|システム作成",
+        "image": "/images/home-works/crm.webp"
       },
       {
         "cat": "システム開発",
         "name": "自動化システムの管理画面の開発",
-        "image": "/images/home-works/automation.webp",
-        "slug": "hub"
+        "wrap": "自動化システムの|管理画面の開発",
+        "image": "/images/home-works/automation.webp"
       },
       {
         "cat": "AI活用",
         "name": "問い合わせ対応のAIチャット実装",
-        "image": "/images/home-works/ai-chat.webp",
-        "slug": "chat"
+        "wrap": "問い合わせ対応の|AIチャット実装",
+        "image": "/images/home-works/ai-chat.webp"
       }
     ]
   },

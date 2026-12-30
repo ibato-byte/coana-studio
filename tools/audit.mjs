@@ -137,7 +137,7 @@ for (const [w, h] of sizes) {
           for (const el of cc.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`キャッチコピーの画像が読めない：${el.getAttribute("src")}`);
         }
       }
-      // WORKS（2026-12-29〜。オーナー指示で「つくったもの」「目的のある、あそびごころ。」「できること」をまとめた章）：外した章が戻っていない／9作品／見出しの左端と字の高さが WHAT WE DO とそろう／段ごとに写真の高さがそろう
+      // WORKS（2026-12-29〜。オーナー指示で「つくったもの」「目的のある、あそびごころ。」「できること」をまとめた章）：外した章が戻っていない／9作品／見出しの字の高さが WHAT WE DO とそろう／丸いサムネイル・並び・ボタン
       const wk = document.querySelector(".wk");
       if (hero) {
         if (!wk) out.onTile.push("WORKS がない");
@@ -145,19 +145,28 @@ for (const [w, h] of sizes) {
       }
       if (wk && wwd) {
         if (wwd.nextElementSibling !== wk) out.onTile.push("WORKS が WHAT WE DO のすぐ下にない");
-        const A = wwd.querySelector(".wwd-title img").getBoundingClientRect(), B = wk.querySelector(".wk-title img").getBoundingClientRect(), G = wk.querySelector(".wk-ph").getBoundingClientRect();
-        if (Math.abs(B.left - G.left) > 1) out.onTile.push("WORKS の見出し・写真の左端がそろっていない");
+        const A = wwd.querySelector(".wwd-title img").getBoundingClientRect(), B = wk.querySelector(".wk-title img").getBoundingClientRect(), G = wk.querySelector(".wk-grid").getBoundingClientRect();
+        if (Math.abs(B.left - G.left) > 1) out.onTile.push("WORKS の見出しの左端が本文とそろっていない");
         if (Math.abs(A.height - B.height) > 1) out.onTile.push(`WORKS の見出しの大きさが WHAT WE DO と違う（${B.height.toFixed(1)}／${A.height.toFixed(1)}）`);
-        const la = document.querySelector("#flow .pf-lead"), P = document.querySelector("#flow .pf-title img").getBoundingClientRect(), lb = wk.querySelector(".wk-lead"); // 見出しの下の「制作・開発実績」：PROJECT FLOW の一文と同じ大きさ・間隔、見出しと同じ左端
-        if (!lb || !vis(lb)) out.onTile.push("WORKS の見出しの下に「制作・開発実績」がない");
+        const la = document.querySelector("#flow .pf-lead"), P = document.querySelector("#flow .pf-title img").getBoundingClientRect(), lb = wk.querySelector(".wk-lead"); // 見出しの下の「これまでのご依頼・実績の一例」（2026-12-30 オーナー指示）：PROJECT FLOW の一文と同じ大きさ・間隔、見出しと同じ左端
+        if (!lb || !vis(lb) || lb.textContent.trim() !== "これまでのご依頼・実績の一例") out.onTile.push("WORKS の見出しの下に「これまでのご依頼・実績の一例」がない");
         else {
           const a = la.getBoundingClientRect(), b = lb.getBoundingClientRect();
-          if (getComputedStyle(la).fontSize !== getComputedStyle(lb).fontSize || Math.abs(B.left - b.left) > 1 || Math.abs((a.top - P.bottom) - (b.top - B.bottom)) > 1) out.onTile.push("WORKS の「制作・開発実績」が、PROJECT FLOW の一文と大きさ・間隔でそろっていない（または見出しと左端がずれている）");
+          if (getComputedStyle(la).fontSize !== getComputedStyle(lb).fontSize || Math.abs(B.left - b.left) > 1 || Math.abs((a.top - P.bottom) - (b.top - B.bottom)) > 1) out.onTile.push("WORKS の見出しの下の一文が、PROJECT FLOW の一文と大きさ・間隔でそろっていない（または見出しと左端がずれている）");
         }
         const items = [...wk.querySelectorAll(".wk-item")]; if (items.length !== 9) out.onTile.push(`WORKS の作品が ${items.length} 個（9 のはず）`);
         if (wk.querySelector('a[href*="instagram.com"]')) out.onTile.push("WORKS に Instagram へのリンクが戻っている");
         for (const e of wk.querySelectorAll(".wk-ph img")) if (!e.getAttribute("src").startsWith("/images/home-works/")) out.onTile.push(`WORKS に実際の画面が戻っている：${e.getAttribute("src")}`);
-        if (vw > 640) for (let i = 0; i < items.length; i += 3) { const hs = items.slice(i, i + 3).map((e) => e.querySelector(".wk-ph").getBoundingClientRect().height); if (Math.max(...hs) - Math.min(...hs) > 0.6) out.onTile.push(`WORKS の ${i / 3 + 1} 段目の写真の高さがそろっていない`); }
+// 一文の横のボタン（2026-12-30 オーナー指示）：「つくったもの」へ行く・一文の右で高さの中心がそろう（横に入らない幅では下）
+        const mo = wk.querySelector(".wk-more");
+        if (!mo || !vis(mo) || mo.getAttribute("href") !== "/works/") out.onTile.push("WORKS の一文の横に、「つくったもの」へのボタンがない");
+        else if (lb) { const m = mo.getBoundingClientRect(), l = lb.getBoundingClientRect(); if (vw > 520 ? m.left < l.right + 12 || Math.abs((m.top + m.bottom) / 2 - (l.top + l.bottom) / 2) > 1.5 : m.top < l.bottom && m.left < l.right + 12) out.onTile.push("WORKS のボタンが一文の横にない・重なる"); }
+        // サムネイル（同日のオーナー指示）：クリックできない・正円・1000px より広い画面では5つ＋4つ（狭い画面は3つずつ・2つずつ）・どの段も中央
+        if (wk.querySelector(".wk-grid a, .wk-grid button, .wk-grid [onclick]")) out.onTile.push("WORKS のサムネイルにリンクが戻っている");
+        const ph = [...wk.querySelectorAll(".wk-ph")].map((e) => { const q = e.getBoundingClientRect(); if (Math.abs(q.width - q.height) > 0.6 || getComputedStyle(e).borderTopLeftRadius !== "50%") out.onTile.push("WORKS のサムネイルが正円でない"); return q; });
+        const rows = {}; for (const q of ph) (rows[Math.round(q.top)] ||= []).push(q);
+        const cnt = Object.values(rows).map((x) => x.length).join("+"), want = vw > 1000 ? "5+4" : vw > 640 ? "3+3+3" : "2+2+2+2+1"; if (cnt !== want) out.onTile.push(`WORKS の並びが ${cnt}（${want} のはず）`);
+        for (const x of Object.values(rows)) if (Math.abs((x[0].left + x[x.length - 1].right) / 2 - (G.left + G.right) / 2) > 1.5) out.onTile.push("WORKS の段が中央にそろっていない");
         for (const el of wk.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WORKS の画像が読めない：${el.getAttribute("src")}`);
       }
       // 相談の帯（2026-12-30〜）：大きなロゴがない／ボタン2つが、広い幅では見出しの右・狭い幅では下にあって重ならない／LINE のボタンの中に緑の印がない
