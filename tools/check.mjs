@@ -53,5 +53,8 @@ for (const file of htmls) {
   for (const must of ['property="og:image"', 'name="theme-color"', 'rel="icon"', 'rel="apple-touch-icon"', 'name="viewport"']) if (!html.includes(must)) ng.push(`${rel}: ${must} がない`);
   if (/class="serif"|Shippori/.test(html)) ng.push(`${rel}: 明朝の名残（serif／Shippori）が残っている`);
 }
+// 「つくったもの」から外した作品（works.json の unlisted。2026-12-31 オーナー指示）が、一覧やほかの作品のページに戻っていないか
+for (const w of JSON.parse(readFileSync(new URL("../content/works.json", import.meta.url), "utf8")).items.filter((x) => x.unlisted))
+  for (const f of htmls) { const rel = f.slice(OUT.length - 1); if (rel.startsWith("/works/") && !rel.startsWith(`/works/${w.slug}/`) && readFileSync(f, "utf8").includes(`/works/${w.slug}/`)) ng.push(`${rel}: 一覧から外した作品「${w.name}」が出ている`); }
 if (ng.length) { console.error("NG\n" + ng.join("\n")); process.exit(1); }
 console.log(`check OK (${htmls.length} pages)`);
