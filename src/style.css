@@ -168,7 +168,7 @@ body.menu-open{overflow:hidden}
    元の画像（1672×941）と同じ構図を、.hero-stage（同じ縦横比の箱）の中に % で置く。文字は SVG、右の絵は webp（分けた理由は build.mjs の HERO）。
    箱の幅 --sw は「画面の幅」「ヘッダーの下〜画面の下に収まる幅」「1920px」の小さいほう（低い画面でも 960px より小さくしない）。
    地の色（--lemon）は絵のふちの色と同じなので、箱の外（左右の余白・ヘッダーの下）との継ぎ目が出ない。色を変えるときは絵も作り直す（tools/hero/README.md）。
-   ボタンと料金の一文は、画像の左下の余白（タグラインの下・台の左）。大きさは箱に合わせて変わる（--u＝元の画像の 1px ぶん）。
+   ボタンは、画像の左下の余白（タグラインの下・台の左）。大きさは箱に合わせて変わる（--u＝元の画像の 1px ぶん）。
    作品の壁・黄色いランプ・丸い札（チモシーダッシュ）は、同日のオーナー指示で外した。戻さない。 */
 :root{--lemon:#ffd11f}
 .hero{position:relative;background:var(--lemon);color:var(--ink-deep);overflow:hidden;isolation:isolate;--hdh:82px;
@@ -187,7 +187,6 @@ body.menu-open{overflow:hidden}
 .hero .btn-o::before{background:var(--ink-deep)}
 .hero .btn-n:hover{color:var(--cream)}
 .hero .btn-o:hover{color:var(--cream)}
-.hero .note{margin:0;font-size:clamp(12.5px,calc(var(--u)*16),18px);font-weight:500;line-height:1.55;color:var(--ink-deep)}
 @keyframes floaty{0%,100%{translate:0 0}50%{translate:0 -14px}}
 /* タブレットの幅：箱が小さいので、ボタンを少し上へ（下の余白を残す） */
 @media (max-width:1000px){.hero-cta{top:73.4%;gap:9px}}
@@ -199,7 +198,6 @@ body.menu-open{overflow:hidden}
   .hero-cta{position:static;order:1;max-width:none;margin:clamp(18px,5.6vw,34px) var(--gut) 0;align-items:stretch;gap:14px}
   .hero .btns{flex-direction:column;gap:10px}
   .hero .btn{width:100%;min-height:52px;font-size:16px}
-  .hero .note{font-size:13.5px}
   .hero-art{position:static;order:2;width:100%;height:auto;aspect-ratio:912/941;margin-top:clamp(0px,1.5vw,10px)}
 }
 /* 幅のあるスマホ・小さいタブレット：ボタンは横に並べる（横いっぱいの帯にしない） */
@@ -237,7 +235,7 @@ body.menu-open{overflow:hidden}
 .pf-title img{width:min(100%,calc(clamp(420px,51vw,760px)*934/739))}
 .pf-lead{color:#0a0a0a;margin-bottom:clamp(44px,4.6vw,72px)}
 .wwd-cols{display:grid;grid-template-columns:353fr 362fr 382fr;column-gap:6%;margin-top:clamp(64px,8.6vw,128px)}
-.wwd-col{min-width:0;display:grid;grid-template-rows:subgrid;grid-row:span 4;row-gap:0;text-align:left}
+.wwd-col{min-width:0;display:grid;grid-template-rows:subgrid;grid-row:span 5;row-gap:0;text-align:left}
 .wwd-art{position:relative;width:100%}
 .wwd-art>*{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* WHAT WE DO の絵の動き（2026-12-30 オーナー指示「イラストに適当なアニメーションを」）：部品ごとに、少しずつずれた間で、ゆっくり上下する。動かすのは transform だけ。動きを減らす設定では止める（下の prefers-reduced-motion） */
@@ -260,7 +258,11 @@ body.menu-open{overflow:hidden}
 .wwd-col:nth-child(1) .wwd-en{width:calc(var(--w)/353*100%)}
 .wwd-col:nth-child(2) .wwd-en{width:calc(var(--w)/362*100%)}
 .wwd-ja{display:block;margin-top:clamp(4px,.5vw,8px);font-size:clamp(16px,1.8vw,26px);line-height:1.4;letter-spacing:.02em}
-.wwd-text{margin-top:clamp(14px,1.4vw,22px);font-size:clamp(14px,1.22vw,18px);line-height:1.75}
+/* 最低料金と、いちばん下の※（2026-12-30 オーナー指示）：黄色の線の下・説明文の上に、説明文より1回り小さい字で */
+.wwd-price{margin-top:clamp(12px,1.1vw,18px);font-size:clamp(13px,1.08vw,16px);font-weight:700;line-height:1.6}
+.wwd-note{max-width:44em;margin-top:clamp(40px,4.4vw,68px);font-size:clamp(13px,1vw,15px);line-height:1.8}
+.wwd-note .ln{display:inline-block}
+.wwd-text{margin-top:clamp(8px,.8vw,12px);font-size:clamp(14px,1.22vw,18px);line-height:1.75}
 .wwd-list{margin-top:clamp(16px,1.9vw,30px);font-size:clamp(14px,1.22vw,18px);line-height:1.75}
 @media (max-width:1000px){.wwd-cols{column-gap:4.4%}}
 /* スマホ：3列のままだと字が小さすぎるので、1列に積む */
@@ -277,6 +279,9 @@ body.menu-open{overflow:hidden}
   .wwd-col .wwd-en.wwd-en{width:calc(var(--w)/382*min(100%,340px))}
   .wwd-ja{font-size:20px;margin-top:4px}
   .wwd-text,.wwd-list{font-size:15.5px}
+  .wwd-price{font-size:14px;margin-top:14px}
+  .wwd-note{font-size:13px;margin-top:52px}
+  .wwd-note .ln{display:inline}
 }
 
 /* ───────── トップ：WORKS（2026-12-29。オーナー支給の画像 1534×881 を参考に、3列×3段） ─────────
@@ -902,3 +907,7 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 /* G-06 スマホ：行が折り返しても、押せる高さ（48px）を保つ */
 @media (max-width:760px){.filter{gap:0 20px;margin-bottom:28px}.filter button{font-size:15px}}
 @media print{.filter{display:none}}
+
+/* トップだけ：進め方から下（番号・小見出し・相談の帯・フッターの言葉）の書体を、上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（2026-12-30 オーナー指示）。ほかのページは、そのページの見出しと同じ Dela Gothic One のまま */
+.top .steps .step-n,.top .cta h2{font-family:var(--sans);font-weight:900}
+.top .steps strong,.top .ft-tag{font-family:var(--sans);font-weight:700;letter-spacing:.02em}

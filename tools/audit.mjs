@@ -82,8 +82,9 @@ for (const [w, h] of sizes) {
         if (!aBox) out.onTile.push("ヒーローの絵（art.webp）が見えない");
         if (title && !(title.naturalWidth > 0)) out.onTile.push("ヒーローの文字（title.svg）が読み込めていない");
         if (art && !(art.naturalWidth > 0)) out.onTile.push("ヒーローの絵（art.webp）が読み込めていない");
-        const parts = [...hero.querySelectorAll(".hero-cta .btn, .hero-cta .note")];
-        if (parts.length !== 3) out.onTile.push(`ヒーローのボタン2つと料金の一文がそろっていない（${parts.length} 個）`);
+        const parts = [...hero.querySelectorAll(".hero-cta .btn")];
+        if (parts.length !== 2) out.onTile.push(`ヒーローのボタンが2つでない（${parts.length} 個）`);
+        if (hero.querySelector(".note")) out.onTile.push("ヒーローに料金の一文が戻っている（2026-12-30 オーナー指示で削除）");
         for (const el of parts) {
           const rc = el.getBoundingClientRect(); const b = { l: rc.left, t: rc.top + scrollY, r: rc.right, b: rc.bottom + scrollY };
           const name = (el.textContent || "").trim().slice(0, 10);
@@ -109,6 +110,13 @@ for (const [w, h] of sizes) {
         if (Math.abs(wwd.querySelector(".wwd-col").getBoundingClientRect().left - base) > 1) out.onTile.push("WHAT WE DO の列の左端がずれている");
         if (wwd.querySelector(".wwd-title img").getBoundingClientRect().top - wwd.getBoundingClientRect().top < 90) out.onTile.push("WHAT WE DO の上の余白が足りない");
         for (const el of wwd.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WHAT WE DO の画像が読めない：${el.getAttribute("src")}`);
+        for (const c of wwd.querySelectorAll(".wwd-col")) { // 最低料金（2026-12-30 オーナー指示）：黄色の線の下・説明文の上、説明文より小さい字
+          const p = c.querySelector(".wwd-price"), x = c.querySelector(".wwd-text"), h = c.querySelector("h3");
+          if (!p || !vis(p)) { out.onTile.push("WHAT WE DO の最低料金がない"); continue; }
+          if (p.getBoundingClientRect().top < h.getBoundingClientRect().bottom || p.getBoundingClientRect().bottom > x.getBoundingClientRect().top || parseFloat(getComputedStyle(p).fontSize) >= parseFloat(getComputedStyle(x).fontSize)) out.onTile.push("WHAT WE DO の最低料金の場所か大きさが違う");
+        }
+        if (!wwd.querySelector(".wwd-note")) out.onTile.push("WHAT WE DO の※（価格は目安）がない");
+        for (const q of [".steps .step-n", ".steps strong", ".cta h2", ".ft-tag"]) if (/Dela/.test(getComputedStyle(document.querySelector(q)).fontFamily)) out.onTile.push(`トップの ${q} の書体が上の章とそろっていない`);
         const cc = document.querySelector(".cc"); // キャッチコピー（2026-12-30 オーナー指示）：ヒーロー → キャッチコピー → WHAT WE DO の順／文字と写真が重ならない
         if (!cc || cc.previousElementSibling !== document.querySelector(".hero") || cc.nextElementSibling !== wwd) out.onTile.push("キャッチコピーが、ヒーローと WHAT WE DO の間にない");
         else {

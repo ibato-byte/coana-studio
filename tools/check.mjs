@@ -12,6 +12,15 @@ const ng = [];
 }
 // 公開の切り替わりの見張り（2026-12-30：新しいページに古い CSS が当たったまま保存され、本番が崩れた）：CSS はページの中に入れる／長く保存させない
 for (const m of readFileSync(join(OUT, "_headers"), "utf8").matchAll(/Cache-Control:.*?max-age=(\d+)(.*)/g)) if (+m[1] > 3600 || /immutable/.test(m[2])) ng.push(`_headers: 長く保存させる設定が戻っている ${m[0]}`);
+// 料金の食い違いの見張り（2026-12-30：トップの SNS は月5万円、サービスのページは月10万円のままだった）
+{
+  const J = (f) => JSON.parse(readFileSync(new URL("../content/" + f, import.meta.url), "utf8"));
+  const w = J("site.json").what_we_do.items, sv = Object.fromEntries(J("services.json").items.map((x) => [x.slug, x]));
+  const top = (k) => w.find((x) => x.key === k).price.join(""), amt = (t) => (t.match(/([\d.]+万)円/) || [])[1];
+  if (amt(top("sns")) !== amt(sv.sns.price_line) || !sv.sns.plans.some((p) => p.price === sv.sns.price_line)) ng.push("SNS運用代行の料金が、トップとサービスのページで違う");
+  if (amt(top("design")) !== amt(sv.web.price_line)) ng.push("LP の料金が、トップとサービスのページで違う");
+  if (amt(top("system")) !== amt(sv.system.price_line)) ng.push("システム開発の最低料金が、トップとサービスのページで違う");
+}
 const BAD_WORDS = [/SNS運用支援/ /* サービス名は「SNS運用代行」にそろえる（2026-12-29 オーナー決定） */, /自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");

@@ -297,12 +297,12 @@ ${path === "/" ? `<link rel="preload" as="image" href="${HERO.title}" type="imag
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/images/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
 ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700&display=swap">`}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Noto+Sans+JP:wght@400;500;700;900&display=swap">`}
 <style>${cssMin}</style>
 ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
-<body>
+<body${path === "/" ? ' class="top"' : ""}>
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-in">${MARK}</div></div>
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
@@ -350,10 +350,12 @@ const whatWeDo = () => { const d = site.what_we_do; return `
       <div class="wwd-col fade" style="--i:${i}">
         ${wwdArt(x.key)}
         <h3><img class="wwd-en" src="/images/what-we-do/${x.key}.svg" alt="${esc(x.en)}" width="${WWD_W[x.key]}" height="32" style="--w:${WWD_W[x.key]}" decoding="async"><span class="wwd-ja">${esc(x.name)}</span></h3>
+        <p class="wwd-price">${x.price.map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
         <p class="wwd-text">${esc(x.text)}</p>
         <p class="wwd-list">${x.list.map((t, j) => `<span class="nb">${esc(t)}${j < x.list.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
       </div>`).join("")}
     </div>
+    <p class="wwd-note fade">${d.price_note.split(/(?<=。)/).map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
   </div>
 </section>`; };
 
@@ -381,7 +383,6 @@ const home = () => `
     <div class="hero-art fade" style="--i:1" aria-hidden="true"><img src="${HERO.art}" srcset="${HERO.art_small} 912w, ${HERO.art} 1824w" sizes="${HERO.sizes}" alt="" width="1824" height="1882" fetchpriority="high" decoding="async"></div>
     <div class="hero-cta">
       <div class="btns fade" style="--i:2"><a class="btn btn-n" href="/works/">つくったものを見る</a><a class="btn btn-o" href="/contact/">相談する</a></div>
-      <p class="note fade" style="--i:3">${String(site.hero.note).split(/(?<=[｜、])/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
     </div>
   </div>
 </section>
@@ -613,7 +614,7 @@ if (existsSync(join(ROOT, "public"))) cpSync(join(ROOT, "public"), OUT, { recurs
 if (LOCAL_FONTS) {
   const fd = join(OUT, "assets/fonts"); mkdirSync(fd, { recursive: true });
   let fcss = "";
-  for (const [pkg, files] of [["dela-gothic-one", ["japanese-400.css", "latin-400.css", "latin-ext-400.css"]], ["noto-sans-jp", ["japanese-400.css", "japanese-500.css", "japanese-700.css", "latin-400.css", "latin-500.css", "latin-700.css"]]]) {
+  for (const [pkg, files] of [["dela-gothic-one", ["japanese-400.css", "latin-400.css", "latin-ext-400.css"]], ["noto-sans-jp", ["japanese-400.css", "japanese-500.css", "japanese-700.css", "japanese-900.css", "latin-900.css", "latin-400.css", "latin-500.css", "latin-700.css"]]]) {
     cpSync(join(LOCAL_FONTS, pkg, "files"), join(fd, pkg, "files"), { recursive: true });
     for (const f of files) { const p = join(LOCAL_FONTS, pkg, f); if (existsSync(p)) fcss += readFileSync(p, "utf8").replace(/url\(\.\/files\//g, `url(./${pkg}/files/`) + "\n"; }
   }
