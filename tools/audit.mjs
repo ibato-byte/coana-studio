@@ -109,7 +109,15 @@ for (const [w, h] of sizes) {
         if (Math.abs(wwd.querySelector(".wwd-col").getBoundingClientRect().left - base) > 1) out.onTile.push("WHAT WE DO の列の左端がずれている");
         if (wwd.querySelector(".wwd-title img").getBoundingClientRect().top - wwd.getBoundingClientRect().top < 90) out.onTile.push("WHAT WE DO の上の余白が足りない");
         for (const el of wwd.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`WHAT WE DO の画像が読めない：${el.getAttribute("src")}`);
-        if (wwd.previousElementSibling !== document.querySelector(".hero")) out.onTile.push("WHAT WE DO がヒーローのすぐ下にない");
+        const cc = document.querySelector(".cc"); // キャッチコピー（2026-12-30 オーナー指示）：ヒーロー → キャッチコピー → WHAT WE DO の順／文字と写真が重ならない
+        if (!cc || cc.previousElementSibling !== document.querySelector(".hero") || cc.nextElementSibling !== wwd) out.onTile.push("キャッチコピーが、ヒーローと WHAT WE DO の間にない");
+        else {
+          const t = cc.querySelector(".cc-title img").getBoundingClientRect(), p = cc.querySelector(".cc-art img").getBoundingClientRect(), s = cc.getBoundingClientRect();
+          if (t.right > p.left && t.bottom > p.top) out.onTile.push("キャッチコピーの文字と写真が重なる");
+          if (t.left < 10 || p.right > vw - 10 || p.bottom > s.bottom - 20) out.onTile.push("キャッチコピーの文字か写真が端に付いている");
+          if (cc.querySelector(".cc-art i").getBoundingClientRect().bottom > wwd.querySelector(".wwd-title img").getBoundingClientRect().top - 40) out.onTile.push("キャッチコピーの黄色の丸が WHAT WE DO の見出しに近すぎる");
+          for (const el of cc.querySelectorAll("img")) if (el.complete && !(el.naturalWidth > 0)) out.onTile.push(`キャッチコピーの画像が読めない：${el.getAttribute("src")}`);
+        }
       }
       // WORKS（2026-12-29〜。オーナー指示で「つくったもの」「目的のある、あそびごころ。」「できること」をまとめた章）：外した章が戻っていない／9作品／見出しの左端と字の高さが WHAT WE DO とそろう／段ごとに写真の高さがそろう
       const wk = document.querySelector(".wk");
