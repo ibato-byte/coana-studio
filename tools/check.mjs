@@ -20,8 +20,13 @@ for (const m of readFileSync(join(OUT, "_headers"), "utf8").matchAll(/Cache-Cont
   if (amt(top("sns")) !== amt(sv.sns.price_line) || !sv.sns.plans.some((p) => p.price === sv.sns.price_line)) ng.push("SNS運用代行の料金が、トップとサービスのページで違う");
   if (amt(top("design")) !== amt(sv.web.price_line)) ng.push("LP の料金が、トップとサービスのページで違う");
   if (amt(top("system")) !== amt(sv.system.price_line)) ng.push("システム開発の最低料金が、トップとサービスのページで違う");
+  // 「できること」の料金表（98,000円〜 の形）と、すぐ下のサービスごとの料金（9.8万円〜 の形）
+  const row = Object.fromEntries(J("site.json").menu_price.items.flatMap((x) => x.rows)), yen = (t) => Number(t.replace(/\D/g, ""));
+  const all = (t) => [...t.matchAll(/([\d.]+)万円/g)].map((m) => Math.round(m[1] * 10000));
+  for (const [n, k, i] of [["LP制作", "web", 0], ["Webサイト制作", "web", 1], ["SNS運用代行", "sns", 0], ["業務自動化", "system", 0], ["業務システム開発", "system", 1], ["生成AI導入", "ai", 0]])
+    if (!row[n] || yen(row[n]) !== all(sv[k].price_line)[i]) ng.push(`料金表の「${n}」（${row[n]}）が、サービスの料金（${sv[k].price_line}）と違う`);
 }
-const BAD_WORDS = [/SNS運用支援/ /* サービス名は「SNS運用代行」にそろえる（2026-12-29 オーナー決定） */, /自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
+const BAD_WORDS = [/SNS運用支援(?!・代行)/ /* サービス名は「SNS運用代行」にそろえる（2026-12-29 オーナー決定）。「SNS運用支援・代行」は、できることの料金表の支給の文（2026-12-31） */, /自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");
   const rel = file.slice(OUT.length - 1);

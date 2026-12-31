@@ -497,6 +497,23 @@ ${w.demo ? "" : `<dialog class="lb" id="lb" aria-label="画面を大きく見る
 };
 
 /* ───────── サービス ───────── */
+// 料金表（2026-12-31 オーナー支給の画像を、ヒーローのすぐ下に）。英字の見出し＝Figtree 700 の輪郭の SVG（tools/menu-price/）、ほかは本物の文字。金額は services.json とそろえる（tools/check.mjs が見張る）
+const MP_W = { design: 142, sns: 373, system: 456 }; // 見出しの SVG の幅（高さは 32）
+const mpPrice = (t) => { const m = t.match(/^(\D*)([\d,]+)(円〜)$/); return m ? `<dd>${m[1] ? `<small>${esc(m[1])}</small>` : ""}${m[2]}<small>${m[3]}</small></dd>` : `<dd class="mp-ask">${esc(t)}</dd>`; };
+const menuPrice = () => { const d = site.menu_price; return `
+<section class="mp" id="price" data-theme="light" aria-label="料金の目安">
+  <div class="wrap">
+    <p class="mp-lead fade">${d.lead.split("｜").map((t) => `<span class="ln">${jp(t) || esc(t)}</span>`).join("")}</p>
+    <div class="mp-cards">${d.items.map((x, i) => `
+      <div class="mp-card fade" style="--i:${i + 1}">
+        <h2><img src="/images/menu-price/${x.key}.svg" alt="${esc(x.en)}" width="${MP_W[x.key]}" height="32" style="--w:${MP_W[x.key]}" decoding="async"><span>${esc(x.name)}</span></h2>
+        <dl>${x.rows.map(([n, p]) => `<div><dt>${jp(n) || esc(n)}</dt>${mpPrice(p)}</div>`).join("")}</dl>
+      </div>`).join("")}
+    </div>
+    <p class="mp-note fade">${esc(d.note)}</p>
+  </div>
+</section>`; };
+
 const servicesIndex = () => `
 <section class="hero hero-svc" data-theme="lemon">
   <div class="hero-stage">
@@ -504,6 +521,7 @@ const servicesIndex = () => `
     <div class="hero-art fade" style="--i:1" aria-hidden="true"><img src="${SVC_HERO.art}" srcset="${SVC_HERO.art_small} 992w, ${SVC_HERO.art} 1984w" sizes="${SVC_HERO.sizes}" alt="" width="1984" height="1448" fetchpriority="high" decoding="async"></div>
   </div>
 </section>
+${menuPrice()}
 ${servicesBlock()}
 ${flow()}`;
 
