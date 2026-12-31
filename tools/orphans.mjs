@@ -49,6 +49,15 @@ for (const w of widths) {
   await page.close();
   process.stdout.write(`… ${w}px 済み\n`);
 }
+// 動きを減らす設定（iPhone の「視差効果を減らす」）でも、見出しが語ごとにまとまっているか。まとまっていないと「かか／らない」のように語の途中で折れる（2027-01-01）
+{
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: "reduce" }), page = await ctx.newPage();
+  for (const u of pages) {
+    await page.goto(BASE + u, { waitUntil: "load" }); await page.waitForTimeout(200);
+    for (const x of await page.evaluate(() => [...document.querySelectorAll(".split:not(.is-split)")].map((e) => e.textContent.trim().slice(0, 12)))) (found[`動きを減らす設定で、見出し「${x}」が語ごとにまとまっていない`] = found[`動きを減らす設定で、見出し「${x}」が語ごとにまとまっていない`] || []).push(`${u}@390`);
+  }
+  await ctx.close();
+}
 await browser.close();
 const keys = Object.keys(found);
 if (keys.length) { console.log(`NG ${keys.length}`); for (const k of keys) console.log(`${k}  ← ${found[k].slice(0, 4).join(" ")}${found[k].length > 4 ? ` ほか${found[k].length - 4}` : ""}`); process.exit(1); }
