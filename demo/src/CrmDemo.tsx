@@ -79,7 +79,7 @@ const seed = (): State => ({
   inbox: [
     { id: 301, from: "お試し商会", via: "form", subject: "経理代行の相談", kind: "lead", service: "経理代行" },
     { id: 302, from: "作例デザイン室", via: "mail", subject: "クラウド会計を入れたい", kind: "lead", service: "クラウド会計の導入支援" },
-    { id: 303, from: "架空マーケティング", via: "mail", subject: "広告運用のご提案", kind: "sales" },
+    { id: 303, from: "みほん広告", via: "mail", subject: "広告運用のご提案", kind: "sales" },
     { id: 304, from: "ダミー通信", via: "mail", subject: "【メルマガ】今月のお知らせ", kind: "news" },
   ],
   sales: [],
