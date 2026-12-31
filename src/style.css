@@ -96,7 +96,6 @@ h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere
 .hd::before{content:"";position:absolute;inset:0;background:var(--hd-bg,#fffbea);opacity:0;transition:opacity .3s;z-index:-1;box-shadow:0 1px 0 var(--hair)}
 .hd.is-scrolled::before{opacity:1}
 .hd.hd-dark{--hd-bg:rgba(13,35,56,.78)}
-.hd.hd-sun{--hd-bg:rgba(252,187,56,.94)}
 .hd.hd-lemon{--hd-bg:var(--lemon)}
 .hd.is-scrolled .hd-in{padding-top:12px;padding-bottom:10px}
 .hd-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;padding-top:20px;padding-bottom:14px}
@@ -121,8 +120,6 @@ h1,h2,h3,.big,.disp{line-break:strict;word-break:keep-all;overflow-wrap:anywhere
 .hd-dark .btn-s{background:var(--cream);color:var(--ink);border-color:var(--cream)}
 .hd-dark .btn-s:hover{background:var(--white);color:var(--ink)}
 .hd-dark .menu-btn{background:transparent;color:var(--cream);border-color:var(--cream)}
-.hd-sun .btn-s{background:var(--ink);color:var(--sun);border-color:var(--ink)}
-.hd-sun .menu-btn{background:transparent;color:var(--ink);border-color:var(--ink)}
 .hd-lemon .logo,.hd-lemon .nav a{color:var(--ink-deep)}
 .hd-lemon .logo{--feather:var(--cream)}
 .hd-lemon .btn-s{background:var(--ink-deep);color:var(--cream);border-color:var(--ink-deep)}
@@ -389,12 +386,6 @@ body.menu-open{overflow:hidden}
 .js .is-in>.card .frame img,.js .card.is-in .frame img{scale:1}
 
 
-/* ───────── 黄色の面（上は曲線）。いまはサービスの詳細ページの「選ばれる理由」の章だけ ───────── */
-.sun{background:var(--sun);color:var(--ink);position:relative}
-.sun::before{content:"";display:block;height:clamp(60px,9vw,140px);background:var(--cream);clip-path:ellipse(62% 100% at 32% 0%)}
-.sun .wrap{position:relative}
-.sun .sec-head{padding-top:48px}
-.sun .sec-head p{color:var(--ink)}
 /* ───────── できること（/services/。地はヘッダーと同じクリーム） ───────── */
 /* ヒーロー（2026-12-31 オーナー支給の画像、2172×724）。作りはトップの .hero と同じで、縦横比と文字・絵の場所（%）だけ違う。600px 以下は「文字 → 絵」と縦に積む */
 .hero-svc{--sw:max(min(100vw,960px),min(100vw,calc((100svh - var(--hdh))*3),1920px))}
@@ -827,7 +818,6 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 /* Q-05 お問い合わせ：フォームの下に同じ行き先の帯を出さない（フッターとの間に罫線だけ） */
 /* Q-06 固定ヘッダー：紺・黄色の章の上では地が透けて、下を通る見出しがロゴに重なって見えていた → 透けない地に */
 .hd.hd-dark{--hd-bg:#0d2338}
-.hd.hd-sun{--hd-bg:#fcbb38}
 /* Q-07 横いっぱいの最後の1枚：説明の1行が長くなりすぎていた（audit の「1行が長い」）→ 44字までで折る */
 @media (min-width:761px){.grid2>.card:last-child:nth-child(odd)>p{max-width:44em}}
 /* Q-08 フォーム：入力中の欄の名前が、クリームの地に黄色の字になっていた（読みにくい・決まりに反する）→ 紺のまま、欄の枠で示す */
@@ -983,6 +973,9 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 @media (max-width:760px){.filter{gap:0 20px;margin-bottom:28px}.filter button{font-size:15px}}
 @media print{.filter{display:none}}
 
-/* トップと「できること」（/services/。body.sans）：見出し・番号・相談の帯・フッターの言葉の書体を、トップの上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（トップ＝2026-12-30、できること＝2026-12-31 オーナー指示）。ほかのページは、そのページの見出しと同じ Dela Gothic One のまま */
-:is(.top,.sans) .steps .step-n,:is(.top,.sans) .cta h2,.sans .sec-head h2,.sans .svc-side h2{font-family:var(--sans);font-weight:900}
-:is(.top,.sans) .steps strong,:is(.top,.sans) .ft-tag{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
+/* トップ（body.top）と、サービス・料金のページ（/services/ と詳細ページ6つ。body.sans）：見出し・番号・相談の帯・フッターの言葉の書体を、トップの上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（トップ＝2026-12-30、/services/＝2026-12-31、詳細ページ＝2027-01-01 オーナー指示）。ほかのページは Dela Gothic One のまま */
+:is(.top,.sans) .steps .step-n,:is(.top,.sans) .cta h2,.sans .sec-head h2,.sans .svc-side h2,.sans .svc-hero h1{font-family:var(--sans);font-weight:900}
+:is(.top,.sans) .steps strong,:is(.top,.sans) .ft-tag,.sans .notes dt,.sans .rate-h h3,.sans .rate-price b,.sans .card h2,.sans .card h3{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
+/* 詳細ページの「選ばれる理由」：黄色の面をやめて、地をほかの章と同じクリームに（2027-01-01 オーナー指示）。すぐ上の見出しの章と地が続くので、上のあきを詰める */
+.svc-page + .why{padding-top:40px}
+.rate-quote h3 small{margin-left:.4em;font-size:14px;font-weight:500;color:var(--sub)}

@@ -168,7 +168,7 @@ const footer = () => `
     <div class="ft-top">
       <p class="ft-tag">${esc(site.footer.tagline)}</p>
       <nav class="ft-nav" aria-label="フッター">
-        <a href="/works/">つくったもの</a><a href="/services/">できること</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
+        <a href="/works/">つくったもの</a><a href="/services/">サービス・料金</a><a href="/about/">スタジオについて</a><a href="/contact/">お問い合わせ</a><a href="${site.operator.privacy}">プライバシーポリシー</a><a href="${site.operator.url}">coana.co.jp</a>
       </nav>
     </div>
     <div class="ft-copy">
@@ -262,7 +262,7 @@ const page = ({ path, title, description, body, type = "WebPage", image = "/og-i
     { "@context": "https://schema.org", "@type": "Organization", name: site.brand, url: site.url, logo: site.url + "/icon-512.png", parentOrganization: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, sameAs: [site.operator.url] },
     { "@context": "https://schema.org", "@type": type, name: title, url, description, isPartOf: { "@type": "WebSite", name: site.brand, url: site.url } },
     ...(jsonld ? [jsonld] : []),
-    ...(path !== "/" && path !== "/404" ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.brand, item: site.url + "/" }, ...path.split("/").filter(Boolean).map((seg, i, arr) => ({ "@type": "ListItem", position: i + 2, name: i === arr.length - 1 ? title : ({ works: "つくったもの", services: "できること" }[seg] || seg), item: site.url + "/" + arr.slice(0, i + 1).join("/") + "/" }))] }] : []),
+    ...(path !== "/" && path !== "/404" ? [{ "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: site.brand, item: site.url + "/" }, ...path.split("/").filter(Boolean).map((seg, i, arr) => ({ "@type": "ListItem", position: i + 2, name: i === arr.length - 1 ? title : ({ works: "つくったもの", services: "サービス・料金" }[seg] || seg), item: site.url + "/" + arr.slice(0, i + 1).join("/") + "/" }))] }] : []),
   ];
   return `<!doctype html>
 <html lang="ja">
@@ -531,7 +531,7 @@ const servicePage = (s) => {
   return `
 <article class="svc-hero svc-page">
   <div class="wrap">
-    <p class="crumb"><a href="/services/">できること</a> / ${esc(s.name)}</p>
+    <p class="crumb"><a href="/services/">サービス・料金</a> / ${esc(s.name)}</p>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${priceHtml(s.price_line, s.price_note)}</p>
@@ -539,8 +539,8 @@ const servicePage = (s) => {
   </div>
 </article>
 
-<section class="sun why" data-theme="sun">
-  <div class="wrap" style="padding-bottom:120px">
+<section class="sec why" data-theme="light">
+  <div class="wrap">
     ${secHead(s.why_title)}
     <dl class="notes rule-draw">${s.why.map((p) => `<div><dt>${esc(p.name)}</dt><dd>${esc(p.text)}</dd></div>`).join("")}</dl>
   </div>
@@ -563,7 +563,7 @@ ${ws.length ? `<section class="sec"><div class="wrap">${secHead("このサービ
       </div>`).join("")}</div>
     <p class="policy">${esc(s.plans_note)}</p>` : `
     <div class="rates rates-one rule-draw"><div class="rate rate-quote">
-      <div class="rate-h"><h3>${String(s.price_line).split(/(?<=に)/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</h3></div>
+      <div class="rate-h"><h3>${String(s.price_line).split(/(?<=に)/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}${s.price_note ? `<small>${esc(s.price_note)}</small>` : ""}</h3></div>
       <div class="rate-b">
         <p>${esc(s.plans_note)}</p>
         ${s.price_factors ? `<p class="best">金額が変わるところ：${s.price_factors.map((f) => esc(f)).join("、")}</p>` : ""}
@@ -675,14 +675,14 @@ for (const w of works) add(`/works/${w.slug}/`, {
   title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
-add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
+add("/services/", { title: "サービス・料金", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
 for (const s of services) add(`/services/${s.slug}/`, {
-  title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`,
+  title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`, sans: true,
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },
 });
 add("/about/", { title: "スタジオについて", description: site.about.paragraphs[0], body: aboutPage(), type: "AboutPage" });
 add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へのご相談・お見積もりは無料です。LP・Webサイト、業務システム、SNS運用、動画、ゲームのご相談を、フォームかLINEで受け付けています。", body: contactPage(), type: "ContactPage" });
-out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "お探しのページは見つかりませんでした。COANA STUDIO のトップから、つくったもの・できることをご覧ください。", body: notFound(), noindex: true }));
+out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "お探しのページは見つかりませんでした。COANA STUDIO のトップから、つくったもの、サービス・料金をご覧ください。", body: notFound(), noindex: true }));
 
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${BUILD}</lastmod></url>`).join("\n")}\n</urlset>\n`);
 writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}
@@ -692,11 +692,11 @@ writeFileSync(join(OUT, "llms.txt"), `# ${site.brand}
 ## おもなページ
 - [トップ](${site.url}/)
 - [つくったもの（作品の一覧）](${site.url}/works/)
-- [できること（サービスと料金の目安）](${site.url}/services/)
+- [サービス・料金](${site.url}/services/)
 - [スタジオについて](${site.url}/about/)
 - [お問い合わせ](${site.url}/contact/)
 
-## できること
+## サービス
 ${services.map((s) => `- [${s.name}](${site.url}/services/${s.slug}/)：${s.short}（${s.price_line}${s.price_note}）`).join("\n")}
 
 ## つくったもの
