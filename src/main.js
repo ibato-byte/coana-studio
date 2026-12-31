@@ -124,7 +124,6 @@
         themeEl = sec;
         var t = sec.getAttribute("data-theme");
         hd.classList.toggle("hd-dark", t === "dark");
-        hd.classList.toggle("hd-sun", t === "sun");
         hd.classList.toggle("hd-lemon", t === "lemon"); // トップのヒーロー（黄色の地）
       }
     }
@@ -153,8 +152,8 @@
   headerTheme();
   if (!reduce) parallax();
 
-  if (!reduce) {
-    // 見出しを1字ずつに分ける（読み上げは元の文のまま）
+  // 見出しを語ごとにまとめ、1字ずつに分ける（読み上げは元の文のまま）。動きを減らす設定でも分ける：動きは付かないが、語の途中（「かか／らない」「つ／くったもの」）で行が折れないように（2027-01-01）
+  {
     var splitEl = function (el) {
       if (el.querySelector(".ch")) return;
       el.__orig = el.innerHTML; el.__w = el.clientWidth || (el.parentElement && el.parentElement.clientWidth) || 0;
@@ -238,7 +237,9 @@
         });
       }, 200);
     });
+  }
 
+  if (!reduce) {
     // 画面に入ったら .is-in（見出しの字・カード・できること・WHAT WE DO・WORKS）
     var targets = document.querySelectorAll(".split:not(.hero .split), .fade:not(.hero .fade), .grid2, .steps-line, .rule-draw, .shots");
     var io = new IntersectionObserver(function (entries) {

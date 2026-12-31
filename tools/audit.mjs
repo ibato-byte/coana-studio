@@ -192,8 +192,12 @@ for (const [w, h] of sizes) {
       }
       // 1行が長すぎる本文（PC で 48 字以上）
       // 「できること」（/services/。2026-12-31 オーナー指示）：地はヘッダーと同じクリーム（黄色の面に戻っていない）／書体はトップと同じ Noto Sans JP
+      // サービス・料金（/services/ と詳細ページ6つ。2026-12-31・2027-01-01 オーナー指示）：黄色の面に戻っていない／書体はトップと同じ Noto Sans JP（Dela Gothic One が1字も残っていない。ロゴとメニューは除く）
+      if (location.pathname.startsWith("/services/")) {
+        for (const sec of document.querySelectorAll("main > section, main > article")) { const c = getComputedStyle(sec).backgroundColor; if (!sec.matches(".hero") && !["rgba(0, 0, 0, 0)", "rgb(255, 251, 234)"].includes(c)) out.onTile.push(`章の地がクリームでない（${c}）`); }
+        for (const el of document.querySelectorAll("main *, .cta *, .ft *")) if ([...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && /Dela/.test(getComputedStyle(el).fontFamily)) out.onTile.push(`「${el.textContent.trim().slice(0, 10)}」の書体がトップとそろっていない`);
+      }
       if (location.pathname === "/services/") {
-        if (document.querySelector("main .sun, main [data-theme=sun]")) out.onTile.push("「できること」の地が黄色に戻っている");
         // ヒーロー（同日のオーナー指示）：支給の画像の文字と絵が読めている・重ならない・横にはみ出さない／地の色が絵のふちと同じ／ヘッダーの下にもぐらない／前の見出しと一文が戻っていない
         const sh = document.querySelector("main > .hero-svc:first-child"), im = sh ? [...sh.querySelectorAll("h1 img, .hero-art img")] : [];
         if (im.length !== 2 || im.some((x) => !(x.naturalWidth > 0) || !vis(x))) out.onTile.push("「できること」のヒーローの文字か絵が出ていない");
@@ -214,7 +218,6 @@ for (const [w, h] of sizes) {
           if (vw > 960) for (const s of ["h2 span", "dl > div:nth-child(1) dd", "dl > div:nth-child(2) dt", "dl > div:nth-child(3) dt", "dl > div:nth-child(3) dd"]) { const y = mc.map((c) => c.querySelector(s).getBoundingClientRect().bottom); if (Math.max(...y) - Math.min(...y) > 1.5) out.onTile.push(`料金表の行（${s}）の高さが、札どうしでそろっていない`); }
         }
         if (document.querySelector("#services .sec-head") || /外注や分業をはさまず/.test(document.querySelector("main").textContent)) out.onTile.push("「できること」の前の見出しか一文が戻っている");
-        for (const el of document.querySelectorAll("main h1, main h2, main h3, .steps .step-n, .steps strong, .cta h2, .ft-tag")) if (/Dela/.test(getComputedStyle(el).fontFamily)) out.onTile.push(`「できること」の「${el.textContent.trim().slice(0, 10)}」の書体がトップとそろっていない`);
       }
       if (vw >= 1000) for (const el of document.querySelectorAll("p, li, dd")) {
         if (skip(el) || !vis(el)) continue;
