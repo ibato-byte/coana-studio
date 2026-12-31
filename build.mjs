@@ -231,8 +231,9 @@ const serviceRow = (s, { h = "h3" } = {}) => {
   </div>
 </div>`;
 };
+// 地はヘッダーと同じクリーム（2026-12-31 オーナー指示。前の黄色の面・上の曲線から変更）
 const servicesBlock = (tag = "h2", title = "できること") => `
-<section class="sun" id="services" data-theme="sun">
+<section class="sec sec-top svc-index" id="services" data-theme="light">
   <div class="wrap">
     ${secHead(title, site.services_intro, tag)}
     <div class="svc-rows">${services.map((s) => serviceRow(s, { h: tag === "h1" ? "h2" : "h3" })).join("")}</div>
@@ -252,7 +253,7 @@ const flow = (top = false) => `
   </div>
 </section>`;
 
-const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false, demo = false }) => {
+const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false, demo = false, sans = false }) => {
   const url = site.url + path;
   const fullTitle = path === "/" ? `${site.brand}｜LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム制作` : `${title}｜${site.brand}`;
   const ogTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")}` : fullTitle;
@@ -303,7 +304,7 @@ ${LOCAL_FONTS ? '<link rel="stylesheet" href="/assets/fonts/fonts.css">' : `<lin
 ${demo ? `<link rel="stylesheet" href="/assets/demo/demo.css?v=${DVER}">` : ""}
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 </head>
-<body${path === "/" ? ' class="top"' : ""}>
+<body${path === "/" ? ' class="top"' : sans ? ' class="sans"' : ""}>
 <div class="loader" id="loader" aria-hidden="true"><div class="loader-in">${MARK}</div></div>
 <a class="skip" href="#main">本文へ</a>
 ${header(path)}
@@ -494,7 +495,7 @@ ${w.demo ? "" : `<dialog class="lb" id="lb" aria-label="画面を大きく見る
 
 /* ───────── サービス ───────── */
 const servicesIndex = () => `
-${servicesBlock("h1").replace('class="sun"', 'class="sun sun-top"')}
+${servicesBlock("h1")}
 ${flow()}`;
 
 const servicePage = (s) => {
@@ -647,7 +648,7 @@ for (const w of works) add(`/works/${w.slug}/`, {
   title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
-add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage" });
+add("/services/", { title: "できること", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
 for (const s of services) add(`/services/${s.slug}/`, {
   title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`,
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },

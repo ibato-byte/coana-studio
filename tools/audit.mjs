@@ -191,6 +191,11 @@ for (const [w, h] of sizes) {
         }
       }
       // 1行が長すぎる本文（PC で 48 字以上）
+      // 「できること」（/services/。2026-12-31 オーナー指示）：地はヘッダーと同じクリーム（黄色の面に戻っていない）／書体はトップと同じ Noto Sans JP
+      if (location.pathname === "/services/") {
+        if (document.querySelector("main .sun, main [data-theme=sun]")) out.onTile.push("「できること」の地が黄色に戻っている");
+        for (const el of document.querySelectorAll("main h1, main h2, main h3, .steps .step-n, .steps strong, .cta h2, .ft-tag")) if (/Dela/.test(getComputedStyle(el).fontFamily)) out.onTile.push(`「できること」の「${el.textContent.trim().slice(0, 10)}」の書体がトップとそろっていない`);
+      }
       if (vw >= 1000) for (const el of document.querySelectorAll("p, li, dd")) {
         if (skip(el) || !vis(el)) continue;
         const cs = getComputedStyle(el); const fs = parseFloat(cs.fontSize);

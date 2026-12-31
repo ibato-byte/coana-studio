@@ -389,14 +389,16 @@ body.menu-open{overflow:hidden}
 .js .is-in>.card .frame img,.js .card.is-in .frame img{scale:1}
 
 
-/* ───────── できること（黄色の面。上は曲線） ───────── */
+/* ───────── 黄色の面（上は曲線）。いまはサービスの詳細ページの「選ばれる理由」の章だけ ───────── */
 .sun{background:var(--sun);color:var(--ink);position:relative}
 .sun::before{content:"";display:block;height:clamp(60px,9vw,140px);background:var(--cream);clip-path:ellipse(62% 100% at 32% 0%)}
 .sun .wrap{position:relative}
-.sun-top{margin-top:96px}
-.sun-top .sec-head{padding-top:24px}
 .sun .sec-head{padding-top:48px}
 .sun .sec-head p{color:var(--ink)}
+/* ───────── できること（/services/。地はヘッダーと同じクリーム） ───────── */
+.svc-index{padding-bottom:0}
+.svc-index .sec-head p{color:var(--ink)}
+.svc-index .svc-rows{padding-bottom:0} /* 地が「進め方」と続くので、黄色の面だったころの下のあき（140px）はいらない */
 .svc-rows{display:flex;flex-direction:column;gap:0;padding-bottom:140px}
 .svc-row{padding:clamp(48px,6vw,88px) 0;border-top:1px solid rgba(22,51,77,.22)}
 .svc-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
@@ -923,6 +925,6 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 @media (max-width:760px){.filter{gap:0 20px;margin-bottom:28px}.filter button{font-size:15px}}
 @media print{.filter{display:none}}
 
-/* トップだけ：進め方から下（番号・小見出し・相談の帯・フッターの言葉）の書体を、上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（2026-12-30 オーナー指示）。ほかのページは、そのページの見出しと同じ Dela Gothic One のまま */
-.top .steps .step-n,.top .cta h2{font-family:var(--sans);font-weight:900}
-.top .steps strong,.top .ft-tag{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
+/* トップと「できること」（/services/。body.sans）：見出し・番号・相談の帯・フッターの言葉の書体を、トップの上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（トップ＝2026-12-30、できること＝2026-12-31 オーナー指示）。ほかのページは、そのページの見出しと同じ Dela Gothic One のまま */
+:is(.top,.sans) .steps .step-n,:is(.top,.sans) .cta h2,.sans .sec-head h1,.sans .sec-head h2,.sans .svc-side h2{font-family:var(--sans);font-weight:900}
+:is(.top,.sans) .steps strong,:is(.top,.sans) .ft-tag{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
