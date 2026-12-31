@@ -535,7 +535,7 @@ const servicePage = (s) => {
   return `
 <article class="svc-hero svc-page">
   <div class="wrap">
-    <p class="crumb"><a href="/services/">サービス・料金</a> / ${esc(s.name)}</p>
+    <p class="crumb"><a href="/services/">サービス・料金</a> / ${s.name.split(/(?<=・)/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${priceHtml(s.price_line, s.price_note)}</p>
