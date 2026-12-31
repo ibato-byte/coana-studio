@@ -1,4 +1,4 @@
-// 全ページ × 12 の幅で、横はみ出し・文字の切れ・12px 未満の字・壊れた画像・JS のエラーがないかを見る。
+// 全ページ × 15 の幅で、ヘッダーの左右のそろい・横はみ出し・文字の切れ・12px 未満の字・壊れた画像・JS のエラーがないかを見る。
 // 使い方: node tools/serve.mjs を立ち上げてから  PLAYWRIGHT_MODULE=playwright-core CHROME_PATH=/usr/bin/google-chrome node tools/responsive.mjs
 // 依存: playwright-core（コーポレートの node_modules を借りる場合は NODE_PATH を指す）
 import { readFileSync } from "node:fs";
@@ -9,7 +9,7 @@ const BASE = process.env.BASE || "http://localhost:4173";
 const ROOT = new URL("../", import.meta.url).pathname;
 const pages = [...readFileSync(ROOT + "dist/sitemap.xml", "utf8").matchAll(/<loc>https?:\/\/[^/]+(\/[^<]*)<\/loc>/g)].map((m) => m[1]);
 pages.push("/404.html");
-const widths = (process.env.WIDTHS || "280,320,360,390,414,600,768,834,1024,1180,1280,1440,1920,2240").split(",").map(Number);
+const widths = (process.env.WIDTHS || "280,320,360,390,414,600,768,834,1000,1024,1180,1280,1440,1920,2240").split(",").map(Number);
 const only = process.env.ONLY ? pages.filter((p) => p === process.env.ONLY) : pages;
 
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined });
@@ -49,9 +49,19 @@ for (const w of widths) {
       // 画面の右へはみ出す要素（横スクロールの原因）
       out.right = [];
       if (out.overflow > 0) for (const el of document.body.querySelectorAll("*")) { const r = el.getBoundingClientRect(); if (r.right > de.clientWidth + 1 && r.width > 0 && getComputedStyle(el).position !== "fixed") { out.right.push(el.tagName + "." + el.className.toString().split(" ")[0]); if (out.right.length > 5) break; } }
+      // ヘッダー：ロゴは左端、「相談する」とメニューは右端（本文の幅のふち）にそろっているか。
+      // 2027-01-01：761〜1000px でナビが消えたとき、ボタンが真ん中の列に入ってロゴのすぐ横に来ていた（はみ出しも重なりもないので、ほかの検査では見つからなかった）
+      const hi = document.querySelector(".hd-in"), hl = hi && hi.querySelector(".logo"), hr = hi && hi.querySelector(".hd-r");
+      if (hi && hl && hr) {
+        const b = hi.getBoundingClientRect(), cs = getComputedStyle(hi), L = b.left + parseFloat(cs.paddingLeft), R = b.right - parseFloat(cs.paddingRight);
+        const dl = hl.getBoundingClientRect().left - L, dr = R - hr.getBoundingClientRect().right;
+        if (Math.abs(dl) > 2) out.head = `ロゴが左端から ${Math.round(dl)}px ずれている`;
+        if (Math.abs(dr) > 2) out.head = `ボタンが右端から ${Math.round(dr)}px ずれている`;
+      }
       return out;
     });
     n++;
+    if (r.head) ng.push(`${p} @${w}: ヘッダーの${r.head}`);
     if (r.overflow > 0) ng.push(`${p} @${w}: 横に ${r.overflow}px はみ出し（${r.right.join(" ")}）`);
     for (const c of r.clipped) ng.push(`${p} @${w}: 文字が切れている ${c}`);
     for (const s of r.small) ng.push(`${p} @${w}: 12px 未満の字 ${s}`);
