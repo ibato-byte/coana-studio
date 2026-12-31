@@ -71,7 +71,7 @@ for (const [w, h] of sizes) {
       //  ・ボタンと料金の一文が、文字（COANA STUDIO／想いを、…）と、右の絵の描かれている所（ノートPC・台）に重ならない
       //  ・ボタンが最初の画面に収まっている（高さ 620 以上の画面）
       //  ・文字と絵が重ならない（横に並ぶ幅）／地の色が絵のふちの色と同じ（違うと、絵のまわりに四角い継ぎ目が出る）
-      const hero = document.querySelector(".hero");
+      const hero = document.querySelector(".top .hero");
       if (hero) {
         const part = (el, fr) => { const rc = el.getBoundingClientRect(); return { l: rc.left + rc.width * fr[0], t: rc.top + scrollY + rc.height * fr[1], r: rc.left + rc.width * fr[2], b: rc.top + scrollY + rc.height * fr[3] }; };
         const title = hero.querySelector(".hero-title img"), art = hero.querySelector(".hero-art img");
@@ -194,6 +194,17 @@ for (const [w, h] of sizes) {
       // 「できること」（/services/。2026-12-31 オーナー指示）：地はヘッダーと同じクリーム（黄色の面に戻っていない）／書体はトップと同じ Noto Sans JP
       if (location.pathname === "/services/") {
         if (document.querySelector("main .sun, main [data-theme=sun]")) out.onTile.push("「できること」の地が黄色に戻っている");
+        // ヒーロー（同日のオーナー指示）：支給の画像の文字と絵が読めている・重ならない・横にはみ出さない／地の色が絵のふちと同じ／ヘッダーの下にもぐらない／前の見出しと一文が戻っていない
+        const sh = document.querySelector("main > .hero-svc:first-child"), im = sh ? [...sh.querySelectorAll("h1 img, .hero-art img")] : [];
+        if (im.length !== 2 || im.some((x) => !(x.naturalWidth > 0) || !vis(x))) out.onTile.push("「できること」のヒーローの文字か絵が出ていない");
+        else {
+          const [t, a] = im.map((x) => x.getBoundingClientRect()); const at = a.top + a.height * 0.068; // 絵の描かれている所は上から 6.8%（紙の角）から
+          if (vw > 600 ? t.right > a.left + a.width * 0.022 : t.bottom > at) out.onTile.push("「できること」のヒーローの文字と絵が重なる");
+          if (t.left < 0 || a.right > vw + 1) out.onTile.push("「できること」のヒーローが横にはみ出している");
+          if (getComputedStyle(sh).backgroundColor !== "rgb(255, 209, 31)") out.onTile.push("「できること」のヒーローの地の色が、絵のふちの色（#ffd11f）と違う");
+          if (sh.querySelector(".hero-stage").getBoundingClientRect().top + scrollY < document.querySelector(".hd").getBoundingClientRect().height - 1) out.onTile.push("「できること」のヒーローがヘッダーの下にもぐっている");
+        }
+        if (document.querySelector("#services .sec-head") || /外注や分業をはさまず/.test(document.querySelector("main").textContent)) out.onTile.push("「できること」の前の見出しか一文が戻っている");
         for (const el of document.querySelectorAll("main h1, main h2, main h3, .steps .step-n, .steps strong, .cta h2, .ft-tag")) if (/Dela/.test(getComputedStyle(el).fontFamily)) out.onTile.push(`「できること」の「${el.textContent.trim().slice(0, 10)}」の書体がトップとそろっていない`);
       }
       if (vw >= 1000) for (const el of document.querySelectorAll("p, li, dd")) {

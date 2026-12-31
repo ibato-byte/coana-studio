@@ -232,11 +232,11 @@ const serviceRow = (s, { h = "h3" } = {}) => {
 </div>`;
 };
 // 地はヘッダーと同じクリーム（2026-12-31 オーナー指示。前の黄色の面・上の曲線から変更）
-const servicesBlock = (tag = "h2", title = "できること") => `
-<section class="sec sec-top svc-index" id="services" data-theme="light">
+// 見出し「できること」と一文は、同日のオーナー指示で外した（下の SVC_HERO のヒーローに差し替え）
+const servicesBlock = () => `
+<section class="sec svc-index" id="services" data-theme="light">
   <div class="wrap">
-    ${secHead(title, site.services_intro, tag)}
-    <div class="svc-rows">${services.map((s) => serviceRow(s, { h: tag === "h1" ? "h2" : "h3" })).join("")}</div>
+    <div class="svc-rows">${services.map((s) => serviceRow(s, { h: "h2" })).join("")}</div>
   </div>
 </section>`;
 
@@ -255,6 +255,7 @@ const flow = (top = false) => `
 
 const page = ({ path, title, description, body, type = "WebPage", image = "/og-image.jpg", jsonld = null, noindex = false, demo = false, sans = false }) => {
   const url = site.url + path;
+  const hero = { "/": HERO, "/services/": SVC_HERO }[path]; // 黄色の画像のヒーローがあるページ：先に読み込む・ブラウザの枠の色も黄色に
   const fullTitle = path === "/" ? `${site.brand}｜LP・Webサイト制作・業務システム開発・SNS運用・動画・ゲーム制作` : `${title}｜${site.brand}`;
   const ogTitle = path === "/" ? `${site.brand}｜${site.tagline.replace(/\n/g, "")}` : fullTitle;
   const ld = [
@@ -288,12 +289,12 @@ ${noindex ? '<meta name="robots" content="noindex">' : ""}
 <meta name="twitter:title" content="${esc(ogTitle)}">
 <meta name="twitter:description" content="${esc(description)}">
 <meta name="twitter:image" content="${site.url}${image}">
-${path === "/" ? `<link rel="preload" as="image" href="${HERO.title}" type="image/svg+xml" fetchpriority="high">
-<link rel="preload" as="image" href="${HERO.art}" imagesrcset="${HERO.art_small} 912w, ${HERO.art} 1824w" imagesizes="${HERO.sizes}" fetchpriority="high">` : ""}
+${hero ? `<link rel="preload" as="image" href="${hero.title}" type="image/svg+xml" fetchpriority="high">
+<link rel="preload" as="image" href="${hero.art}" imagesrcset="${hero.art_small} ${hero.w / 2}w, ${hero.art} ${hero.w}w" imagesizes="${hero.sizes}" fetchpriority="high">` : ""}
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
-<meta name="theme-color" content="${path === "/" ? "#ffd11f" : "#fffbea"}">
+<meta name="theme-color" content="${hero ? "#ffd11f" : "#fffbea"}">
 <script>if(!matchMedia("(prefers-reduced-motion: reduce)").matches){document.documentElement.classList.add("js");setTimeout(function(){if(!window.__coanaReady)document.documentElement.classList.remove("js")},4000)}</script>
 <script>(function(){var q=function(t){if(t){if(t.ready)t.ready.catch(function(){});if(t.finished)t.finished.catch(function(){})}};addEventListener("pagereveal",function(e){if(e.viewTransition){document.documentElement.classList.add("vt");q(e.viewTransition)}});addEventListener("pageswap",function(e){q(e.viewTransition)});addEventListener("unhandledrejection",function(e){var r=e.reason;if(r&&/^Transition was (aborted|skipped)/.test(String(r.message||"")))e.preventDefault()})})()</script>
 <script type="speculationrules">{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/images/*"}},{"not":{"href_matches":"/assets/*"}}]},"eagerness":"moderate"}]}</script>
@@ -325,7 +326,9 @@ ${demo ? `<script type="module" src="/assets/demo/demo.js?v=${DVER}"></script>` 
 // 同じ黄色（--lemon）の地に、元の画像と同じ位置で置く（.hero-stage の中に % で。どの幅でも同じ構図）。分けた理由：
 // 文字は大きい画面・高精細の画面でもぼけない／スマホでは 文字 → ボタン → 絵 と縦に積める（1枚のままだと文字が小さすぎる）。
 // 作り直す手順は tools/hero/README.md。
-const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", art_small: "/images/hero/art-912.webp", sizes: "(max-width: 760px) 100vw, 55vw" };
+const HERO = { title: "/images/hero/title.svg", art: "/images/hero/art.webp", art_small: "/images/hero/art-912.webp", w: 1824, sizes: "(max-width: 760px) 100vw, 55vw" };
+// 「できること」（/services/）のヒーロー（2026-12-31 オーナー支給の画像。見出し「できること」と一文の代わり）。トップと同じ作り：文字＝SVG、右の絵＝webp。素材は tools/hero-services/
+const SVC_HERO = { title: "/images/hero-services/title.svg", art: "/images/hero-services/art.webp", art_small: "/images/hero-services/art-992.webp", w: 1984, sizes: "(max-width: 600px) 100vw, 46vw" };
 // キャッチコピー（2026-12-30 オーナー支給の画像。同日、英字のコピー＋説明文の画像に差し替え。ヒーローと WHAT WE DO の間）。英字＝SVG・説明文＝本物の文字・写真＝webp・黄色の丸＝CSS に分け、元の画像（1774×887）と同じ位置に % で置く。素材は tools/catch/
 const catchCopy = () => { const d = site.catch; return `
 <section class="cc" id="catch" data-theme="light">
@@ -495,7 +498,13 @@ ${w.demo ? "" : `<dialog class="lb" id="lb" aria-label="画面を大きく見る
 
 /* ───────── サービス ───────── */
 const servicesIndex = () => `
-${servicesBlock("h1")}
+<section class="hero hero-svc" data-theme="lemon">
+  <div class="hero-stage">
+    <h1 class="hero-title fade"><img src="${SVC_HERO.title}" alt="${esc(site.services_hero.alt)}" width="1132" height="272" fetchpriority="high" decoding="async"></h1>
+    <div class="hero-art fade" style="--i:1" aria-hidden="true"><img src="${SVC_HERO.art}" srcset="${SVC_HERO.art_small} 992w, ${SVC_HERO.art} 1984w" sizes="${SVC_HERO.sizes}" alt="" width="1984" height="1448" fetchpriority="high" decoding="async"></div>
+  </div>
+</section>
+${servicesBlock()}
 ${flow()}`;
 
 const servicePage = (s) => {
