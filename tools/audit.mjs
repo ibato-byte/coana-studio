@@ -204,14 +204,14 @@ for (const [w, h] of sizes) {
           if (getComputedStyle(sh).backgroundColor !== "rgb(255, 209, 31)") out.onTile.push("「できること」のヒーローの地の色が、絵のふちの色（#ffd11f）と違う");
           if (sh.querySelector(".hero-stage").getBoundingClientRect().top + scrollY < document.querySelector(".hd").getBoundingClientRect().height - 1) out.onTile.push("「できること」のヒーローがヘッダーの下にもぐっている");
         }
-        // 料金表（同日のオーナー指示。ヒーローのすぐ下）：順番・札3枚・見出しの絵・札からのはみ出し・861px 以上は3列で上下がそろう
+        // 料金表（同日のオーナー指示。ヒーローのすぐ下）：順番・札3枚・見出しの絵・札からのはみ出し・961px 以上は3列で上下がそろう
         const mp = document.querySelector("main > .hero-svc + .mp"), mc = mp ? [...mp.querySelectorAll(".mp-card")] : [];
         if (mc.length !== 3 || mc.some((c) => { const i = c.querySelector("h2 img"); return !i || !(i.naturalWidth > 0); })) out.onTile.push("「できること」の料金表が、ヒーローのすぐ下に3枚そろって出ていない");
         else {
           const R = mc.map((c) => c.getBoundingClientRect());
           for (const [i, c] of mc.entries()) for (const el of c.querySelectorAll("h2 img, h2 span, dt, dd")) { const r = document.createRange(); r.selectNodeContents(el); const b = el.tagName === "IMG" ? el.getBoundingClientRect() : r.getBoundingClientRect(); if (b.right > R[i].right - 10 || b.left < R[i].left + 10) out.onTile.push(`料金表の「${el.textContent || el.alt}」が札の端に付いている`); }
-          if (vw > 860 && (Math.abs(R[0].top - R[2].top) > 1 || Math.abs(R[0].bottom - R[1].bottom) > 1)) out.onTile.push("料金表の札の高さがそろっていない");
-          if (vw > 860) for (const s of ["h2 span", "dl > div:nth-child(1) dd", "dl > div:nth-child(2) dt"]) { const y = mc.map((c) => c.querySelector(s).getBoundingClientRect().bottom); if (Math.max(...y) - Math.min(...y) > 1.5) out.onTile.push(`料金表の行（${s}）の高さが、札どうしでそろっていない`); }
+          if (vw > 960 && (Math.abs(R[0].top - R[2].top) > 1 || Math.abs(R[0].bottom - R[1].bottom) > 1)) out.onTile.push("料金表の札の高さがそろっていない");
+          if (vw > 960) for (const s of ["h2 span", "dl > div:nth-child(1) dd", "dl > div:nth-child(2) dt", "dl > div:nth-child(3) dt", "dl > div:nth-child(3) dd"]) { const y = mc.map((c) => c.querySelector(s).getBoundingClientRect().bottom); if (Math.max(...y) - Math.min(...y) > 1.5) out.onTile.push(`料金表の行（${s}）の高さが、札どうしでそろっていない`); }
         }
         if (document.querySelector("#services .sec-head") || /外注や分業をはさまず/.test(document.querySelector("main").textContent)) out.onTile.push("「できること」の前の見出しか一文が戻っている");
         for (const el of document.querySelectorAll("main h1, main h2, main h3, .steps .step-n, .steps strong, .cta h2, .ft-tag")) if (/Dela/.test(getComputedStyle(el).fontFamily)) out.onTile.push(`「できること」の「${el.textContent.trim().slice(0, 10)}」の書体がトップとそろっていない`);
