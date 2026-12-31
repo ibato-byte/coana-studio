@@ -500,6 +500,15 @@ body.menu-open{overflow:hidden}
 .shots .frame img{height:auto;object-fit:initial}
 .shot-sp{max-width:280px}
 .shots-tall{grid-template-columns:repeat(2,minmax(0,300px));justify-content:start}
+/* ロゴ・パッケージなどの制作例：1枚目を横いっぱい、ほかは2列。枠の比はそろえ、縦に長い絵は上だけ見せる（押すと全体） */
+.shots-set{grid-template-columns:repeat(2,minmax(0,1fr));gap:36px 28px}
+.shots-set figure{margin:0;min-width:0}
+.shots-set .shot-wide{grid-column:1/-1}
+.shots-set figure:not(.shot-wide) .frame{aspect-ratio:var(--ar,4/3)}
+.shots-set figure:not(.shot-wide) .frame .zoom{display:block;height:100%}
+.shots-set figure:not(.shot-wide) .frame img{height:100%;object-fit:cover;object-position:center}
+.shots-set figure:not(.shot-wide) .frame.is-top img{object-position:top}
+.shots-set figcaption{margin-top:12px;font-size:15px;line-height:1.7;color:var(--body)}
 .work-cols{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:56px;align-items:start}
 .work-cols-one{grid-template-columns:minmax(0,1fr)}
 /* 「・」で区切った短い語の並び（担当範囲・種類・使ったもの）は、語の途中で折らない */
@@ -684,6 +693,7 @@ body.menu-open{overflow:hidden}
   .shots{grid-template-columns:1fr;margin:28px 0 40px}
   .shots .shot-sp{max-width:58%;margin-left:auto;margin-right:auto}
   .shots-tall{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shots-set{grid-template-columns:1fr;gap:28px}
   .cta-in{padding-top:48px;padding-bottom:64px;gap:20px}
   .cta .btns{flex-direction:column;align-self:stretch;gap:14px}
   .cta .btns .btn{width:100%;flex:none}

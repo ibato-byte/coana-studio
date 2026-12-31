@@ -221,7 +221,7 @@ const serviceRow = (s, { h = "h3" } = {}) => {
   <div class="svc-side">
     <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
     <p>${esc(s.short)}</p>
-    <p class="svc-menu">${tags.map((t) => `<span class="nb">${esc(t)}</span>`).join("／<wbr>")}</p>
+    <p class="svc-menu">${tags.map((t, i) => `<span class="nb">${esc(t)}${i < tags.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
     <span class="price">${priceHtml(s.price_line, s.price_note)}</span>
     <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
   </div>
@@ -404,8 +404,9 @@ ${homeWorks()}
 ${flow(true)}`;
 
 /* ───────── 作品 ───────── */
-// 作品一覧のしぼり込み：サービスから3つのまとまりに分ける（1つの作品は、最初に当てはまるまとまりに入る）
+// 作品一覧のしぼり込み：サービスから4つのまとまりに分ける（1つの作品は、最初に当てはまるまとまりに入る。ロゴとサイトの両方がある制作例は「ロゴ・印刷物」）
 const workGroups = [
+  { key: "design", label: "ロゴ・印刷物", services: ["design"] },
   { key: "site", label: "サイト・LP", services: ["web"] },
   { key: "system", label: "業務システム・AI", services: ["system", "ai"] },
   { key: "play", label: "ゲーム", services: ["game", "video", "sns"] },
@@ -459,9 +460,12 @@ const workPage = (w) => {
     ${w.demo ? "" : w.vertical ? `<div class="shots shots-tall">
       <figure class="frame">${zoom(w.image, w.alt, `<img src="${w.image}" alt="${esc(w.alt)}" width="540" height="960">`)}</figure>
       <figure class="frame">${zoom(w.image_sp, `${w.name}の別の回のサムネイル`, `<img src="${w.image_sp}" alt="${esc(w.name)}の別の回のサムネイル" width="540" height="960" loading="lazy">`)}</figure>
+    </div>` : w.gallery ? `<div class="shots shots-set">
+      <figure class="shot-wide"><div class="frame">${zoom(w.image, w.alt, `<img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000">`)}</div></figure>
+      ${w.gallery.map((g) => `<figure><div class="frame${g.top ? " is-top" : ""}"${g.ar ? ` style="--ar:${g.ar}"` : ""}>${zoom(g.src, g.alt, `<img src="${g.src}" alt="${esc(g.alt)}" width="${g.w}" height="${g.h}" loading="lazy">`)}</div><figcaption>${esc(g.cap)}</figcaption></figure>`).join("")}
     </div>` : `<div class="shots">
       <figure class="shot-pc frame">${zoom(w.image, w.alt, `<img src="${w.image}" alt="${esc(w.alt)}" width="1600" height="1000">`)}</figure>
-      ${w.image_sp ? `<figure class="shot-sp frame">${zoom(w.image_sp, `${w.name}をスマホで見た画面`, `<img src="${w.image_sp}" alt="${esc(w.name)}をスマホで見た画面" width="600" height="1298" loading="lazy">`)}</figure>` : ""}
+      ${w.image_sp ? `<figure class="shot-sp frame">${zoom(w.image_sp, w.image_sp_alt || `${w.name}をスマホで見た画面`, `<img src="${w.image_sp}" alt="${esc(w.image_sp_alt || `${w.name}をスマホで見た画面`)}" width="${(w.sp_size || [600])[0]}" height="${(w.sp_size || [0, 1298])[1]}" loading="lazy">`)}</figure>` : ""}
     </div>`}
     <div class="work-cols${w.result || (w.specs || []).length ? "" : " work-cols-one"}">
       <section>
@@ -531,7 +535,7 @@ const servicePage = (s) => {
   return `
 <article class="svc-hero svc-page">
   <div class="wrap">
-    <p class="crumb"><a href="/services/">サービス・料金</a> / ${esc(s.name)}</p>
+    <p class="crumb"><a href="/services/">サービス・料金</a> / ${s.name.split(/(?<=・)/).map((t) => `<span class="nb">${esc(t)}</span>`).join("<wbr>")}</p>
     <h1>${nameHtml(s)}</h1>
     <p class="lead">${esc(s.lead)}</p>
     <p class="price-big">${priceHtml(s.price_line, s.price_note)}</p>
@@ -670,18 +674,18 @@ const pages = [];
 const add = (path, opts) => { pages.push(path); out(path, page({ path, ...opts })); };
 
 add("/", { title: site.brand, description: site.description, body: home(), type: "WebSite" });
-add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・業務システム・AIチャット・ゲームをご紹介します。", body: worksIndex(), type: "CollectionPage" });
+add("/works/", { title: "つくったもの", description: "COANA STUDIO がつくったサイト・LP・ロゴ・パッケージ・業務システム・AIチャット・ゲームをご紹介します。", body: worksIndex(), type: "CollectionPage" });
 for (const w of works) add(`/works/${w.slug}/`, {
   title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
-add("/services/", { title: "サービス・料金", description: "LP・Webサイト制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
+add("/services/", { title: "サービス・料金", description: "LP・Webサイト制作、ロゴ・チラシ・パッケージ制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
 for (const s of services) add(`/services/${s.slug}/`, {
   title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`, sans: true,
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },
 });
 add("/about/", { title: "スタジオについて", description: site.about.paragraphs[0], body: aboutPage(), type: "AboutPage" });
-add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へのご相談・お見積もりは無料です。LP・Webサイト、業務システム、SNS運用、動画、ゲームのご相談を、フォームかLINEで受け付けています。", body: contactPage(), type: "ContactPage" });
+add("/contact/", { title: "お問い合わせ", description: "COANA STUDIO へのご相談・お見積もりは無料です。LP・Webサイト、ロゴ・チラシ、業務システム、SNS運用、動画、ゲームのご相談を、フォームかLINEで受け付けています。", body: contactPage(), type: "ContactPage" });
 out("404.html", page({ path: "/404", title: "ページが見つかりません", description: "お探しのページは見つかりませんでした。COANA STUDIO のトップから、つくったもの、サービス・料金をご覧ください。", body: notFound(), noindex: true }));
 
 writeFileSync(join(OUT, "sitemap.xml"), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map((p) => `  <url><loc>${site.url}${p}</loc><lastmod>${BUILD}</lastmod></url>`).join("\n")}\n</urlset>\n`);
