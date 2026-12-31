@@ -118,7 +118,7 @@ const icon = {
 
 const logo = (cls = "") => `<a class="logo ${cls}" href="/" aria-label="COANA STUDIO トップ">${MARK}<span class="wm">COANA STUDIO</span></a>`;
 const header = (path) => `
-<header class="hd${path === "/" ? " hd-lemon" : ""}">
+<header class="hd${path === "/" || path === "/services/" ? " hd-lemon" : ""}">
   <div class="wrap hd-in">
     ${logo()}
     <nav class="nav" aria-label="サイト内">
