@@ -651,6 +651,7 @@ body.menu-open{overflow:hidden}
   .flowline .fl-t{padding-top:5px}
   .flowline li:not(:last-child)::after{right:auto;left:16px;top:34px;bottom:4px;width:2px;height:auto;border:0;background:var(--hair);transform:none}
   .nav{display:none}
+  .hd-in{grid-template-columns:1fr auto} /* ナビが消えるので2列に。3列のままだと、ボタンが真ん中の列に入ってロゴのすぐ横に来る */
   .svc-row{grid-template-columns:1fr;gap:28px}
   .svc-side{position:static}
   .svc-art .frame.second{width:64%}
