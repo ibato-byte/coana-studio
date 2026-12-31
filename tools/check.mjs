@@ -50,6 +50,8 @@ for (const file of htmls) {
   { const m = html.match(/["\s,]\/images\/[\w\/.-]+\.(?:webp|svg|png|jpg)(?=["\s])/); if (m) ng.push(`${rel}: 画像の URL に中身のハッシュ（?v=）がない ${m[0].trim()}（差し替えても本番に古い画像が残る）`); }
   if (/href="\/assets\/style/.test(html) || !/<style>[\s\S]{20000,}?<\/style>/.test(html)) ng.push(`${rel}: CSS がページの中に入っていない`);
   const h1 = (html.match(/<h1[\s>]/g) || []).length; if (h1 !== 1) ng.push(`${rel}: h1 が ${h1} 個`);
+  // 黄色の画像のヒーローで始まるページは、ヘッダーの色とブラウザの枠の色も最初から黄色用に（読み込みの幕が開いた直後、羽の色が黄色の地に沈んで見えなかった。2026-12-31）
+  if (/<main[^>]*>\s*<section class="hero/.test(html) !== /<header class="hd hd-lemon"/.test(html) || /<header class="hd hd-lemon"/.test(html) !== html.includes('name="theme-color" content="#ffd11f"')) ng.push(`${rel}: ヒーローの地の色と、ヘッダー（hd-lemon）・theme-color が合っていない`);
   for (const must of ['property="og:image"', 'name="theme-color"', 'rel="icon"', 'rel="apple-touch-icon"', 'name="viewport"']) if (!html.includes(must)) ng.push(`${rel}: ${must} がない`);
   if (/class="serif"|Shippori/.test(html)) ng.push(`${rel}: 明朝の名残（serif／Shippori）が残っている`);
 }
