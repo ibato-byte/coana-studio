@@ -129,28 +129,15 @@
     }
   }
 
-  // できること：画面の中の位置（-1〜1）を --p に入れる（2枚目の札が少し起き上がる）
-  var arts = Array.prototype.slice.call(document.querySelectorAll(".svc-art"));
-  function parallax() {
-    var vh = window.innerHeight;
-    arts.forEach(function (a) {
-      var r = a.getBoundingClientRect();
-      if (r.bottom < -200 || r.top > vh + 200) return;
-      var p = ((r.top + r.height / 2) - vh / 2) / vh;
-      a.style.setProperty("--p", Math.max(-1, Math.min(1, p)).toFixed(3));
-    });
-  }
-
   var ticking = false;
   function onScroll() {
     if (ticking) return; ticking = true;
-    requestAnimationFrame(function () { headerTheme(); if (!reduce) parallax(); ticking = false; });
+    requestAnimationFrame(function () { headerTheme(); ticking = false; });
   }
   window.addEventListener("scroll", onScroll, { passive: true });
   window.addEventListener("resize", onScroll);
   // ヘッダーの色は読み込み直後にも合わせる（上に重ねているので、下の章が紺なら白い字に）
   headerTheme();
-  if (!reduce) parallax();
 
   // 見出しを語ごとにまとめ、1字ずつに分ける（読み上げは元の文のまま）。動きを減らす設定でも分ける：動きは付かないが、語の途中（「かか／らない」「つ／くったもの」）で行が折れないように（2027-01-01）
   {

@@ -29,6 +29,13 @@ for (const m of readFileSync(join(OUT, "_headers"), "utf8").matchAll(/Cache-Cont
   for (const [n, k, i] of [["LP制作", "web", 0], ["Webサイト制作", "web", 1], ["SNS運用代行", "sns", 0], ["ロゴ制作", "design", 0], ["リール動画・ショートムービー制作", "video", 0], ["業務自動化", "system", 0], ["業務システム開発", "system", 1], ["生成AI導入", "ai", 0]])
     if (!row[n] || yen(row[n].replace(/^1本/, "")) !== all(sv[k].price_line)[i]) ng.push(`料金表の「${n}」（${row[n]}）が、サービスの料金（${sv[k].price_line}）と違う`);
 }
+// サービス一覧（/services/。2027-01-02）：7つのサービスが1回ずつ出て、名前が services.json と同じ（「ゲーム・アプリ制作」だけは支給の画像の言い方）
+{
+  const J = (f) => JSON.parse(readFileSync(new URL("../content/" + f, import.meta.url), "utf8"));
+  const cards = J("site.json").service_menu.items.flatMap((x) => x.cards), sv = J("services.json").items, own = { game: "ゲーム・アプリ制作" };
+  for (const s of sv) { const c = cards.filter(([k]) => k === s.slug); if (c.length !== 1) ng.push(`サービス一覧に「${s.name}」が ${c.length} 回出ている`); else if (c[0][1].replace(/\|/g, "") !== (own[s.slug] || s.name)) ng.push(`サービス一覧の「${c[0][1]}」が、サービスの名前（${s.name}）と違う`); }
+  for (const [k] of cards) if (!sv.some((s) => s.slug === k)) ng.push(`サービス一覧に、ないサービスがある：${k}`);
+}
 const BAD_WORDS = [/架空|実在の(?:お店|商品|教室)では|作りもの/ /* 2027-01-01 オーナー指示「架空の、といった言葉はあえて言わなくていい」。「制作例」「見本」と書く */, /SNS運用支援/ /* サービス名は「SNS運用代行」にそろえる（2026-12-29・2027-01-01 オーナー決定。料金表の「SNS運用支援・代行」もそろえた） */, />\s*できること\s*(?:<|｜)/ /* メニュー・パンくず・title の名前は「サービス・料金」（2027-01-01 オーナー決定） */, /自社の/, /のご相談も。/, /まで。(?=<)/, /書き出し/, /上限/, /サーバーを借りない/, /COANA TOKYOで使っ/, /freee認定アドバイザー/, /デザイナーの/, /カンプ/, /しっかり/, /終わりにせず|終わりではなく/, /大切にしています/, /安心して/, /のではなく、|からでなく、/, /寄り添|伴走|ワンストップ|シームレス|最先端|革新的/, /——|──|—/]; // 「デザイナーの」「カンプ」：デザインも社内のメンバーがつくっている。外のデザイナーの絵を実装しただけに読める書き方をしない（2026-12-26 オーナー指摘）
 for (const file of htmls) {
   const html = readFileSync(file, "utf8");

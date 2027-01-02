@@ -186,6 +186,40 @@
       }
     ]
   },
+  "service_menu": {
+    "en": "SERVICE MENU",
+    "name": "サービス一覧",
+    "items": [
+      {
+        "key": "design",
+        "en": "DESIGN",
+        "name": "デザイン制作",
+        "cards": [
+          ["web", "LP・Webサイト制作"],
+          ["design", "ロゴ・チラシ・|パッケージ制作"],
+          ["video", "動画・アニメ制作"]
+        ]
+      },
+      {
+        "key": "sns",
+        "en": "SNS MANAGEMENT",
+        "name": "SNS運用代行",
+        "cards": [
+          ["sns", "SNS運用代行"]
+        ]
+      },
+      {
+        "key": "system",
+        "en": "SYSTEM DEVELOPMENT",
+        "name": "システム開発",
+        "cards": [
+          ["system", "業務システム開発・|自動化"],
+          ["ai", "生成AIの|業務組み込み"],
+          ["game", "ゲーム・アプリ制作"]
+        ]
+      }
+    ]
+  },
   "flow": {
     "title": "PROJECT FLOW",
     "lead": "制作・業務の進め方",

@@ -206,40 +206,6 @@ const workCard = (w, { h = "h3", cls = "", tall = false } = {}) => {
 </a>`;
 };
 
-// できること：左に名前と説明（PC では画面に付いてくる）、右に作品の画面
-const serviceRow = (s, { h = "h3" } = {}) => {
-  // services.json の art_sheet が true なら、最初の作品の「場面の一覧」（works.json の sheet）を画面にする（同じ札が隣の章と並ばないように）
-  const ws = s.works.map((k) => workBy[k]).filter(Boolean).map((w, i) => (i === 0 && s.art_sheet && w.sheet ? w : { ...w, sheet: null }));
-  const art = (w, extra = "") => w.sheet
-    ? `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.sheet}"${srcset(w.sheet, "(max-width: 1000px) 92vw, 56vw")} alt="${esc(w.sheet_alt || w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></a>`
-    : w.vertical
-    ? `<a class="frame frame-dark${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}" alt="${esc(w.alt)}" class="tall" loading="lazy" width="540" height="960"><img src="${w.image_sp}" alt="" class="tall" loading="lazy" width="540" height="960"></a>`
-    : `<a class="frame${extra}" href="/works/${w.slug}/" aria-label="${esc(w.name)}"><img src="${w.image}"${srcset(w.image, "(max-width: 1000px) 92vw, 56vw")} alt="${esc(w.alt)}" loading="lazy" width="1600" height="1000" decoding="async"></a>`;
-  const tags = (s.plans.length ? s.plans.map((p) => p.name) : s.why.map((p) => p.name)).slice(0, 4);
-  return `
-<div class="svc-row" id="svc-${s.slug}">
-  <div class="svc-side">
-    <${h}><a href="/services/${s.slug}/">${nameHtml(s)}</a></${h}>
-    <p>${esc(s.short)}</p>
-    <p class="svc-menu">${tags.map((t, i) => `<span class="nb">${esc(t)}${i < tags.length - 1 ? "／" : ""}</span>`).join("<wbr>")}</p>
-    <span class="price">${priceHtml(s.price_line, s.price_note)}</span>
-    <a class="link" href="/services/${s.slug}/">くわしく見る ${icon.arrow}</a>
-  </div>
-  <div class="svc-art">
-    ${ws[0] ? `<div class="svc-main">${art(ws[0])}<span class="cap">${esc(ws[0].name)}</span></div>` : ""}
-    ${ws[1] ? art(ws[1], " second") : ""}
-  </div>
-</div>`;
-};
-// 地はヘッダーと同じクリーム（2026-12-31 オーナー指示。前の黄色の面・上の曲線から変更）
-// 見出し「できること」と一文は、同日のオーナー指示で外した（下の SVC_HERO のヒーローに差し替え）
-const servicesBlock = () => `
-<section class="sec svc-index" id="services" data-theme="light">
-  <div class="wrap">
-    <div class="svc-rows">${services.map((s) => serviceRow(s, { h: "h2" })).join("")}</div>
-  </div>
-</section>`;
-
 // 進め方。トップ（top）だけ、見出しを WHAT WE DO と同じ作り（大きな英字＋日本語の一文、右揃え）にする（2026-12-30 オーナー指示）。サービスなどのページは、ほかの見出しとそろう今までの形
 const flow = (top = false) => `
 <section class="sec${top ? " sec-flow" : ""}" id="flow" data-theme="light">
@@ -518,6 +484,25 @@ const menuPrice = () => { const d = site.menu_price; return `
   </div>
 </section>`; };
 
+// サービス一覧（2027-01-02 オーナー支給の画像を、料金表のすぐ下に。サービスごとの紹介7つ（説明・料金・作品の画面）は「つくったもの」と重なるため外した）。
+// 英字の見出し＝Figtree 800 の輪郭の SVG・写真＝webp（どちらも tools/service-menu/）、ほかは本物の文字。札を押すとサービスの詳細ページへ
+const SM_W = { title: 426, design: 146, sns: 385, system: 470 }; // 見出しの SVG の幅（高さは title が 45、ほかは 34）
+const smArrow = '<svg class="sm-ar" viewBox="0 0 28 20" aria-hidden="true"><path d="M1.2 10h25M17.6 1.4 26.2 10l-8.6 8.6" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const serviceMenu = () => { const d = site.service_menu; return `
+<section class="sm" id="services" data-theme="light" aria-labelledby="sm-title">
+  <div class="wrap">
+    <h2 class="sm-title fade" id="sm-title"><img src="/images/service-menu/title.svg" alt="${esc(d.en)}" width="${SM_W.title}" height="45" loading="lazy" decoding="async"><span>${esc(d.name)}</span></h2>
+    <div class="sm-cols">${d.items.map((x, i) => `
+      <div class="sm-col fade" style="--i:${i}">
+        <h3><img src="/images/service-menu/${x.key}.svg" alt="${esc(x.en)}" width="${SM_W[x.key]}" height="34" style="--w:${SM_W[x.key]}" loading="lazy" decoding="async"><span>${esc(x.name)}</span></h3>
+        <ul>${x.cards.map(([slug, t]) => `
+          <li><a class="sm-card" href="/services/${slug}/"><img src="/images/service-menu/${slug}.webp" alt="" width="380" height="245" loading="lazy" decoding="async"><span class="sm-name">${t.split("|").map(dots).join("<br>")}</span>${smArrow}</a></li>`).join("")}
+        </ul>
+      </div>`).join("")}
+    </div>
+  </div>
+</section>`; };
+
 const servicesIndex = () => `
 <section class="hero hero-svc" data-theme="lemon">
   <div class="hero-stage">
@@ -526,7 +511,7 @@ const servicesIndex = () => `
   </div>
 </section>
 ${menuPrice()}
-${servicesBlock()}
+${serviceMenu()}
 ${flow()}`;
 
 const servicePage = (s) => {
