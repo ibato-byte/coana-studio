@@ -74,7 +74,7 @@
       {
         "key": "system",
         "en": "SYSTEM DEVELOPMENT",
-        "name": "システム開発・AI活用",
+        "name": "システム開発・AI導入",
         "price": ["部分開発5万円〜"],
         "text": "テクノロジーを活用し、ビジネスをもっとスマートに。現場の課題に合わせた仕組みづくりを支援します。",
         "list": [
@@ -177,11 +177,45 @@
       {
         "key": "system",
         "en": "SYSTEM DEVELOPMENT",
-        "name": "システム開発・AI活用",
+        "name": "システム開発・AI導入",
         "rows": [
           ["業務自動化", "50,000円〜"],
           ["業務システム開発", "200,000円〜"],
           ["生成AI導入", "100,000円〜"]
+        ]
+      }
+    ]
+  },
+  "service_menu": {
+    "en": "SERVICE MENU",
+    "name": "サービス一覧",
+    "items": [
+      {
+        "key": "design",
+        "en": "DESIGN",
+        "name": "デザイン制作",
+        "cards": [
+          ["web", "LP・Webサイト制作"],
+          ["design", "ロゴ・チラシ・|パッケージ制作"],
+          ["video", "動画・アニメ制作"]
+        ]
+      },
+      {
+        "key": "sns",
+        "en": "SNS MANAGEMENT",
+        "name": "SNS運用代行",
+        "cards": [
+          ["sns", "SNS運用代行"]
+        ]
+      },
+      {
+        "key": "system",
+        "en": "SYSTEM DEVELOPMENT",
+        "name": "システム開発・AI導入",
+        "cards": [
+          ["system", "業務システム開発・|自動化"],
+          ["ai", "生成AIの|業務組み込み"],
+          ["game", "ゲーム・アプリ制作"]
         ]
       }
     ]
@@ -260,7 +294,7 @@
       "生成AIの業務組み込み",
       "SNS運用代行",
       "動画・アニメ制作",
-      "ゲーム・キャラクター制作",
+      "ゲーム・アプリ制作",
       "その他"
     ],
     "done_title": "送信しました",

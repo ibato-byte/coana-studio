@@ -27,7 +27,7 @@ a,button{-webkit-tap-highlight-color:transparent}
   .hd,.menu,.cta,.loader,.cur,.demo-sec,  body{background:#fff}
   /* 紙では動きの途中の見た目を残さない：字・カード・札をすべて完成形で出し、FAQ の答えも開く */
   *,*::before,*::after{animation:none!important;transition:none!important}
-  .js .split .ch,.js .fade,.js .card,.js .plan,.js .pt,.js .steps li,.js .svc-row{opacity:1!important;transform:none!important;translate:none!important;scale:none!important}
+  .js .split .ch,.js .fade,.js .card,.js .plan,.js .pt,.js .steps li{opacity:1!important;transform:none!important;translate:none!important;scale:none!important}
   .js .frame,.js .card .frame{clip-path:none!important}
   .js .frame img{scale:1!important}
   .faq-a{grid-template-rows:1fr!important;visibility:visible!important}
@@ -336,10 +336,6 @@ body.menu-open{overflow:hidden}
 .js .is-in>.card,.js .card.is-in{opacity:1;transform:none}
 /* カードの傾き（PC・マウスだけ） */
 /* ボタンが指に少し寄る */
-/* できること：スクロールに合わせて2枚目が少し起き上がる（--p は -1〜1） */
-.svc-art{--p:0}
-.svc-art .svc-main{transform:translateY(calc(var(--p)*18px));transition:transform .2s linear}
-.svc-art .frame.second{transform:rotate(calc(-3deg + var(--p)*5deg)) translateY(calc(var(--p)*-36px));transition:transform .2s linear}
 
 /* ───────── 章 ───────── */
 .sec{padding:112px 0 120px;position:relative}
@@ -445,26 +441,49 @@ body.menu-open{overflow:hidden}
   .mp-card dd{font-size:28px}
   .mp-card .mp-ask{font-size:21px;line-height:1.73}
 }
-.sec.svc-index{padding:0}
-.svc-index .svc-rows{padding-bottom:0} /* 地が「進め方」と続くので、黄色の面だったころの下のあき（140px）はいらない */
-.svc-rows{display:flex;flex-direction:column;gap:0;padding-bottom:140px}
-.svc-row{padding:clamp(48px,6vw,88px) 0;border-top:1px solid rgba(22,51,77,.22)}
-.svc-row{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:56px;align-items:start}
-.svc-side{position:sticky;top:96px;display:flex;flex-direction:column;gap:20px;align-items:flex-start}
-.svc-side h2,.svc-side h3{font-family:var(--disp);font-weight:400;font-size:clamp(30px,3vw,44px);line-height:1.15}
-.svc-side p{font-size:17px;line-height:1.85;max-width:460px}
-.svc-side .price{font-weight:700;font-size:17px;line-height:1.6;padding-top:14px;border-top:2px solid var(--ink);align-self:stretch;max-width:460px}
-.svc-side .price small{font-weight:500;font-size:12.5px;margin-left:6px;opacity:.9}
-.svc-menu{font-size:15px;font-weight:700;line-height:1.8;max-width:460px}
-.svc-side .link{border-color:var(--ink)}
-.svc-art{position:relative;display:flex;flex-direction:column;gap:28px}
-.svc-art .frame{aspect-ratio:16/10;border:6px solid var(--cream);border-radius:var(--r);box-shadow:0 24px 50px rgba(22,51,77,.18);transition:box-shadow .5s var(--ease)}
-.svc-art .frame:hover{box-shadow:0 34px 60px rgba(22,51,77,.26)}
-.svc-art .frame:hover img{transform:scale(1.03)}
-.svc-art .frame.second{width:72%;align-self:flex-end;margin-top:-6%;aspect-ratio:16/10}
-.svc-art .frame.frame-dark .tall{height:auto;max-height:100%}
-.svc-main{position:relative}
-.svc-main .cap{position:absolute;left:18px;bottom:18px;background:var(--cream);color:var(--ink);font-size:13px;font-weight:700;padding:8px 14px;border-radius:999px;z-index:2}
+/* サービス一覧（2027-01-02 オーナー支給の画像、1774×887。料金表のすぐ下）。--mu は料金表と同じ（3列の端が、上の料金表の札とそろう）。
+   地はこのページの地（クリーム）のまま、札の地と黄色は料金表とそろえる */
+.sm{--mu:calc((min(100vw,var(--wrap)) - 2*var(--gut))/1678);padding:clamp(20px,2.6vw,40px) 0 clamp(8px,1.6vw,24px);color:#0a0a0a}
+.sm h2,.sm h3{margin:0;font-family:var(--sans);font-weight:500;line-height:0;color:inherit}
+.sm h2 img,.sm h3 img{display:block;max-width:100%;height:auto}
+.sm h2 span,.sm h3 span{display:block;line-height:1.4;letter-spacing:.01em}
+.sm-title{position:relative;padding:max(7px,calc(var(--mu)*8)) 0 max(1px,calc(var(--mu)*2)) max(20px,calc(var(--mu)*35))}
+.sm-title::before{content:"";position:absolute;left:0;top:0;bottom:0;width:max(5px,calc(var(--mu)*8));background:var(--milk-line)}
+.sm h2 img{width:max(270px,calc(var(--mu)*426))}
+.sm h2 span{margin-top:max(5px,calc(var(--mu)*8));font-size:max(17px,calc(var(--mu)*33.5))}
+.sm-cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--mu)*28);margin-top:max(40px,calc(var(--mu)*66))}
+.sm h3 img{width:calc(var(--w)*var(--mu))}
+.sm h3 span{margin-top:max(7px,calc(var(--mu)*12));font-size:max(15px,calc(var(--mu)*31))}
+.sm h3::after{content:"";display:block;width:max(72px,calc(var(--mu)*126));height:max(4px,calc(var(--mu)*6));margin-top:max(14px,calc(var(--mu)*22));background:var(--milk-line)}
+.sm ul{list-style:none;margin:max(22px,calc(var(--mu)*40)) 0 0;padding:0;display:grid;gap:max(12px,calc(var(--mu)*18))}
+.sm-card{display:grid;grid-template-columns:calc(var(--mu)*190) minmax(0,1fr) auto;align-items:center;column-gap:calc(var(--mu)*9);padding:calc(var(--mu)*10) calc(var(--mu)*18) calc(var(--mu)*10) calc(var(--mu)*10);background:#fffefb;border-radius:max(5px,calc(var(--mu)*6));box-shadow:inset 0 0 0 1px #d5d1c6;color:inherit;text-decoration:none;transition:box-shadow .25s}
+.sm-card img{display:block;width:100%;height:auto;aspect-ratio:380/245;object-fit:cover;border-radius:max(3px,calc(var(--mu)*4))}
+.sm-name{padding-left:calc(var(--mu)*13);font-size:calc(var(--mu)*27.3);line-height:1.38;font-weight:500;word-break:keep-all;overflow-wrap:anywhere}
+.sm-ar{display:block;width:calc(var(--mu)*28);height:auto;transition:transform .25s var(--ease)}
+.sm-card:hover{box-shadow:inset 0 0 0 1.5px #0a0a0a}
+.sm-card:hover .sm-ar{transform:translateX(4px)}
+/* 961px より狭い画面：見出しを左、札を右に */
+@media (max-width:960px){
+  .sm-cols{grid-template-columns:minmax(0,1fr);gap:44px;margin-top:44px}
+  .sm-col{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);column-gap:28px;align-items:start}
+  .sm h3 img{width:calc(var(--w)/470*min(100%,290px))}
+  .sm h3 span{font-size:17px;margin-top:9px}
+  .sm ul{margin-top:0;gap:14px}
+  .sm-card{grid-template-columns:clamp(118px,17.2vw,148px) minmax(0,1fr) auto;column-gap:9px;padding:9px 18px 9px 9px}
+  .sm-name{padding-left:9px;font-size:17px}
+  .sm-ar{width:22px}
+}
+/* スマホ：見出しの下に札を縦に */
+@media (max-width:640px){
+  .sm{padding:8px 0 0}
+  .sm-cols{gap:48px;margin-top:40px}
+  .sm-col{display:block}
+  .sm h3 img{width:calc(var(--w)/470*min(100%,300px))}
+  .sm ul{margin-top:22px;gap:12px}
+  .sm-card{grid-template-columns:clamp(92px,31vw,150px) minmax(0,1fr) auto;column-gap:clamp(5px,1.6vw,9px);padding:8px clamp(12px,3.8vw,18px) 8px 8px}
+  .sm-name{padding-left:clamp(5px,2vw,10px);font-size:clamp(13.5px,4.2vw,18px)}
+  .sm-ar{width:clamp(17px,5.2vw,22px)}
+}
 
 /* 進め方 */
 .steps-line{display:block;width:100%;height:2px;color:var(--ink);margin-bottom:28px}
@@ -621,7 +640,7 @@ body.menu-open{overflow:hidden}
 
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.001s!important;animation-delay:0s!important;transition-duration:.001s!important}
-  .js .split .ch,.js .fade,.js .svc-row,.js .grid2 .card{opacity:1;transform:none}
+  .js .split .ch,.js .fade,.js .grid2 .card{opacity:1;transform:none}
   .js .grid2 .card .frame{clip-path:none}
   .js .grid2 .card .frame img{scale:1}
   .loader{display:none}
@@ -629,7 +648,6 @@ body.menu-open{overflow:hidden}
 
 /* 幅 */
 @media (max-width:1180px){
-  .svc-row{gap:36px}
 }
 
 /* 広い画面（1800px 以上。27インチ級）：入れ物・見出し・札の上限を上げて、紺の中で小さく見えないように */
@@ -652,9 +670,6 @@ body.menu-open{overflow:hidden}
   .flowline li:not(:last-child)::after{right:auto;left:16px;top:34px;bottom:4px;width:2px;height:auto;border:0;background:var(--hair);transform:none}
   .nav{display:none}
   .hd-in{grid-template-columns:1fr auto} /* ナビが消えるので2列に。3列のままだと、ボタンが真ん中の列に入ってロゴのすぐ横に来る */
-  .svc-row{grid-template-columns:1fr;gap:28px}
-  .svc-side{position:static}
-  .svc-art .frame.second{width:64%}
   .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
   .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
           .about-row,.contact-row{grid-template-columns:1fr;gap:36px}
@@ -667,7 +682,7 @@ body.menu-open{overflow:hidden}
       :root{--gut:20px;--r:18px}
   body{font-size:15.5px}
   .lead{font-size:16px}
-  .sec-head p,.svc-side p{font-size:15.5px}
+  .sec-head p{font-size:15.5px}
   .hd-in{padding-top:14px;padding-bottom:10px;grid-template-columns:1fr auto;gap:12px}
   .hd-cta{display:none}
   .menu-btn{width:44px;height:44px}
@@ -684,9 +699,6 @@ body.menu-open{overflow:hidden}
   .sec{padding:64px 0 72px}
   .sec-top{padding-top:110px}
   .sec-head{margin-bottom:28px;gap:16px}
-  .svc-rows{gap:64px;padding-bottom:80px}
-  .svc-side h2,.svc-side h3{font-size:30px}
-  .svc-art .frame.second{display:none}
   .steps{grid-template-columns:1fr;gap:28px}
   .steps .step-n{font-family:var(--disp);font-size:56px;line-height:1;color:var(--ink)}
   .grid2{grid-template-columns:1fr;gap:32px}
@@ -728,7 +740,9 @@ body.menu-open{overflow:hidden}
   .btn-oc:hover{color:var(--cream)}
   .btn:hover .i,.link:hover .i{transform:none}
   .card:hover .frame{transform:none;box-shadow:none}
-  .card:hover .frame img,.svc-art .frame:hover img{transform:none}
+  .card:hover .frame img,.sm-card:hover .sm-ar{transform:none}
+  .sm-card:hover{box-shadow:inset 0 0 0 1px #d5d1c6}
+  .sm-card:active{box-shadow:inset 0 0 0 1.5px #0a0a0a}
   .card:hover h2,.card:hover h3{transform:none}
   .menu-list a:hover{padding-left:0}
   .menu-btn:hover,.logo:hover svg,.menu-close:hover{transform:none}
@@ -984,7 +998,7 @@ h1,h2,h3,.lead{text-spacing-trim:trim-start}
 @media print{.filter{display:none}}
 
 /* トップ（body.top）と、サービス・料金のページ（/services/ と詳細ページ6つ。body.sans）：見出し・番号・相談の帯・フッターの言葉の書体を、トップの上の章（キャッチコピー＝Noto Sans JP 900、WHAT WE DO・WORKS＝同 700）にそろえる（トップ＝2026-12-30、/services/＝2026-12-31、詳細ページ＝2027-01-01 オーナー指示）。ほかのページは Dela Gothic One のまま */
-:is(.top,.sans) .steps .step-n,:is(.top,.sans) .cta h2,.sans .sec-head h2,.sans .svc-side h2,.sans .svc-hero h1{font-family:var(--sans);font-weight:900}
+:is(.top,.sans) .steps .step-n,:is(.top,.sans) .cta h2,.sans .sec-head h2,.sans .svc-hero h1{font-family:var(--sans);font-weight:900}
 :is(.top,.sans) .steps strong,:is(.top,.sans) .ft-tag,.sans .notes dt,.sans .rate-h h3,.sans .rate-price b,.sans .card h2,.sans .card h3{font-family:var(--sans);font-weight:700;letter-spacing:.02em}
 /* 詳細ページの「選ばれる理由」：黄色の面をやめて、地をほかの章と同じクリームに（2027-01-01 オーナー指示）。すぐ上の見出しの章と地が続くので、上のあきを詰める */
 .svc-page + .why{padding-top:40px}

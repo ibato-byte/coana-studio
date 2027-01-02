@@ -29,8 +29,7 @@ for (const [w, h] of sizes) {
     await page.addStyleTag({ content: FREEZE });
     // 動きの完成形にする：全部 is-in、字の分割済み、2枚目の札は中立
     await page.evaluate(() => {
-      document.querySelectorAll(".split, .fade, .svc-row, .grid2, .grid3, .steps, .steps-line, .plans, .hero, .card").forEach((el) => el.classList.add("is-in"));
-      document.querySelectorAll(".svc-art").forEach((a) => a.style.setProperty("--p", "0"));
+      document.querySelectorAll(".split, .fade, .grid2, .grid3, .steps, .steps-line, .plans, .hero, .card").forEach((el) => el.classList.add("is-in"));
       document.querySelector(".hd")?.classList.remove("is-away");
       window.scrollTo(0, 0);
     });
@@ -217,6 +216,20 @@ for (const [w, h] of sizes) {
           if (vw > 960 && (Math.abs(R[0].top - R[2].top) > 1 || Math.abs(R[0].bottom - R[1].bottom) > 1)) out.onTile.push("料金表の札の高さがそろっていない");
           if (vw > 960) for (const s of ["h2 span", "dl > div:nth-child(1) dd", "dl > div:nth-child(2) dt", "dl > div:nth-child(3) dt", "dl > div:nth-child(3) dd"]) { const y = mc.map((c) => c.querySelector(s).getBoundingClientRect().bottom); if (Math.max(...y) - Math.min(...y) > 1.5) out.onTile.push(`料金表の行（${s}）の高さが、札どうしでそろっていない`); }
         }
+        // サービス一覧（2027-01-02 オーナー指示。料金表のすぐ下）：順番・見出し・札7枚・写真・札からのはみ出し・961px 以上は3列の端が料金表とそろう・札の高さが同じ／前の「サービスごとの紹介」が戻っていない
+        const sm = document.querySelector("main > .mp + .sm"), sc = sm ? [...sm.querySelectorAll(".sm-card")] : [];
+        if (sc.length !== 7 || [...sm.querySelectorAll("h2 img, h3 img, .sm-card img")].some((i) => i.complete && !(i.naturalWidth > 0))) out.onTile.push("サービス一覧が、料金表のすぐ下に7枚そろって出ていない");
+        else {
+          const hs = sc.map((c) => c.getBoundingClientRect().height); if (Math.max(...hs) - Math.min(...hs) > 1) out.onTile.push(`サービス一覧の札の高さがそろっていない（${hs.map(Math.round)}）`);
+          for (const c of sc) {
+            const [img, name, ar] = [c.querySelector("img"), c.querySelector(".sm-name"), c.querySelector(".sm-ar")].map((e) => e.getBoundingClientRect()), b = c.getBoundingClientRect(), t = document.createRange(); t.selectNodeContents(c.querySelector(".sm-name")); const r = t.getBoundingClientRect();
+            if (r.left < img.right + 6 || r.right > ar.left - 4 || ar.right > b.right - 8 || name.height > b.height - 8) out.onTile.push(`サービス一覧の「${c.textContent.trim()}」が、写真か矢印に近すぎる`);
+            const want = c.querySelectorAll(".sm-name br").length + 1, got = Math.round(name.height / parseFloat(getComputedStyle(c.querySelector(".sm-name")).lineHeight)); if (want !== got) out.onTile.push(`サービス一覧の「${c.textContent.trim()}」が、決めた所以外で折れている（${got}行）`);
+          }
+          const cols = [...sm.querySelectorAll(".sm-col")].map((c) => c.getBoundingClientRect()), P = mc.map((c) => c.getBoundingClientRect());
+          if (vw > 960 && mc.length === 3 && cols.some((c, i) => Math.abs(c.left - P[i].left) > 1 || Math.abs(c.right - P[i].right) > 1)) out.onTile.push("サービス一覧の3列が、上の料金表の列とそろっていない");
+        }
+        if (document.querySelector(".svc-row") || document.querySelector('main a[href^="/works/"]')) out.onTile.push("サービスごとの紹介（作品の画面つき）が戻っている");
         if (document.querySelector("#services .sec-head") || /外注や分業をはさまず/.test(document.querySelector("main").textContent)) out.onTile.push("「できること」の前の見出しか一文が戻っている");
       }
       if (vw >= 1000) for (const el of document.querySelectorAll("p, li, dd")) {
