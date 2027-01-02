@@ -664,7 +664,7 @@ for (const w of works) add(`/works/${w.slug}/`, {
   title: w.name, description: `${w.name}（${w.kind}）─ ${w.summary} 担当範囲：${w.scope}`, body: workPage(w), image: `/images/og/${w.slug}.jpg`, type: "ItemPage", demo: Boolean(w.demo),
   jsonld: { "@context": "https://schema.org", "@type": "CreativeWork", name: w.name, description: w.summary, image: site.url + w.image, url: site.url + `/works/${w.slug}/`, creator: { "@type": "Organization", name: site.brand } },
 });
-add("/services/", { title: "サービス・料金", description: "LP・Webサイト制作、ロゴ・チラシ・パッケージ制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・キャラクター制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
+add("/services/", { title: "サービス・料金", description: "LP・Webサイト制作、ロゴ・チラシ・パッケージ制作、業務システム開発・自動化、生成AIの業務組み込み、SNS運用代行、動画・アニメ制作、ゲーム・アプリ制作。企画から公開後の運用まで、同じチームで。", body: servicesIndex(), type: "CollectionPage", sans: true });
 for (const s of services) add(`/services/${s.slug}/`, {
   title: s.name, description: `${s.lead}`, body: servicePage(s), type: "ItemPage", image: `/images/og/svc-${s.slug}.jpg`, sans: true,
   jsonld: { "@context": "https://schema.org", "@type": "Service", name: s.name, description: s.short, provider: { "@type": "Organization", name: site.operator.name, url: site.operator.url }, areaServed: "JP", url: site.url + `/services/${s.slug}/` },
